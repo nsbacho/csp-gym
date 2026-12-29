@@ -40,7 +40,7 @@ One Cloudflare Worker serves both the app and its server. In the Cloudflare dash
 1. Create a Worker by importing this repository, with the name `csp-gym`. Use `npm run build` as the build command and `npx wrangler deploy` as the deploy command.
 2. Under Settings, Variables and Secrets, add the secrets `PASSCODE` (yours), `AI_KEY` (the Gemini key) and, for other people, `PEOPLE`. See "Sync" for its form.
 
-From then on, every push to `main` updates the app.
+From then on, every push to `main` updates the app. If pushes stop reaching the live app, check the Worker's build settings for a notice that it is disconnected from GitHub, and reconnect it.
 
 ## Where things are
 
