@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#16202b"/><g stroke-width="34" stroke-linecap="round" fill="none"><path d="M128 158h150" stroke="#8fb4ff"/><path d="M176 230h208" stroke="#eef1f4"/><path d="M176 302h112" stroke="#ffd166"/><path d="M128 374h60" stroke="#8fb4ff"/></g><path d="M316 302h68" stroke="#ffd166" stroke-width="34" stroke-linecap="round" opacity=".45"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a50e0"/><stop offset=".36" stop-color="#1f6cff"/><stop offset=".68" stop-color="#0848cf"/><stop offset="1" stop-color="#0a50e0"/></linearGradient>
+    <linearGradient id="steel" gradientUnits="userSpaceOnUse" x1="76" y1="161" x2="436" y2="351"><stop offset="0" stop-color="#ffffff"/><stop offset=".36" stop-color="#ffffff"/><stop offset=".62" stop-color="#d5dff2"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+    <!-- C, S and P as one stroke each, with the corners cut like the app's headings. -->
+    <path id="csp" d="M180 178H115L93 200V312L115 334H180M304 178H243L221 200V234L243 256H269L291 278V312L269 334H208M349 351V178H397L419 200V234L397 256H349" fill="none" stroke-width="34" stroke-linejoin="miter"/>
+  </defs>
+  <rect width="512" height="512" fill="url(#blue)"/>
+  <use href="#csp" y="9" stroke="#05338f"/>
+  <use href="#csp" stroke="url(#steel)"/>
+</svg>
