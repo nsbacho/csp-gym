@@ -1,0 +1,22 @@
+{
+  // The secrets AI_KEY and PASSCODE are set in the Cloudflare dashboard. Never write them here.
+  // READ_KEY is an optional secret for reading open flags and question ratings. See "Flagged problems" in README.md.
+  // PEOPLE is an optional secret with more people. See server/src/people.ts.
+  "name": "code-reading-gym",
+  "main": "server/src/index.ts",
+  // The server checks a passcode itself, so its address can be public.
+  "workers_dev": true,
+  "preview_urls": false,
+  "compatibility_date": "2026-12-01",
+  // Google refuses requests from some places, such as Hong Kong, so the server always runs in the United States.
+  "placement": { "region": "gcp:us-east4" },
+  "observability": { "enabled": true },
+  "vars": { "APP_ORIGIN": "https://nsbacho.github.io", "AI_MODEL": "gemini-4-neon" },
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 15, "period": 60 } },
+    { "name": "SYNC_LIMIT", "namespace_id": "1002", "simple": { "limit": 40, "period": 60 } }
+  ],
+  // Progress records, one per person. Renaming or removing the class deletes everyone's synced progress.
+  "durable_objects": { "bindings": [{ "name": "RECORDS", "class_name": "ProgressRecord" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ProgressRecord"] }]
+}
