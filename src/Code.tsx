@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { Item } from "./content";
 import { IconButton } from "./Icon";
+import { RobotGrid } from "./RobotGrid";
 
-const TOKEN = /(\/\/.*)|("(?:\\.|[^"\\])*")|\b(public|private|static|class|void|int|double|boolean|new|return|if|else|for|while|true|false|null|this)\b|\b([A-Z]\w*)\b|\b(\d+(?:\.\d+)?)\b/g;
-const KINDS = ["comment", "string", "keyword", "type", "number"];
+const TOKEN = /("[^"]*")|\b(IF|ELSE|REPEAT|TIMES|UNTIL|FOR|EACH|IN|PROCEDURE|RETURN|NOT|AND|OR|MOD|true|false)\b|\b([A-Z][A-Z_]+)\b|\b(\d+(?:\.\d+)?)\b/g;
+const KINDS = ["string", "keyword", "type", "number"];
+/** What students get with the exam. It explains every instruction that the pseudocode uses. */
+const SHEET = "https://apcentral.collegeboard.org/media/pdf/ap-computer-science-principles-exam-reference-sheet.pdf";
 
 function Line({ text }: { text: string }) {
   const pieces = [];
@@ -22,15 +25,15 @@ function Line({ text }: { text: string }) {
 export const Prose = ({ children }: { children: string }) =>
   children.split("`").map((piece, i) => (i % 2 ? <code key={i}>{piece}</code> : piece));
 
-const Lines = ({ lines, label }: { lines: string[]; label: string }) => (
+export const Lines = ({ lines, label }: { lines: string[]; label: string }) => (
   <pre className="code" tabIndex={0} aria-label={label}><code>{lines.map((l, i) => <Line key={i} text={l} />)}</code></pre>
 );
 
 function Listing({ item }: { item: Item }) {
   return (
     <>
-      <Lines lines={item.code} label="Java code" />
-      {item.usage && <><p className="code-label">Code that uses it</p><Lines lines={item.usage} label="Code that uses it" /></>}
+      {item.grid && <RobotGrid grid={item.grid} />}
+      {item.code.length > 0 && <Lines lines={item.code} label="Pseudocode" />}
     </>
   );
 }
@@ -53,8 +56,9 @@ export function CodePanel({ item }: { item: Item }) {
   return (
     <>
       <div className="code-panel" ref={panel}><Listing item={item} /></div>
-      {away && <IconButton icon="code" label="Show code" className="show-code" onClick={() => dialog.current!.showModal()} />}
-      <dialog ref={dialog} className="code-dialog" aria-label="Code" onClick={(e) => e.target === dialog.current && dialog.current!.close()}>
+      <p className="sheet"><a href={SHEET} target="_blank" rel="noreferrer">Exam reference sheet</a></p>
+      {away && <IconButton icon="code" label={item.code.length > 0 ? "Show code" : "Show the grid"} className="show-code" onClick={() => dialog.current!.showModal()} />}
+      <dialog ref={dialog} className="code-dialog" aria-label={item.code.length > 0 ? "Code" : "Grid"} onClick={(e) => e.target === dialog.current && dialog.current!.close()}>
         <div>
           <IconButton icon="cross" label="Back to the question" onClick={() => dialog.current!.close()} />
           <Listing item={item} />

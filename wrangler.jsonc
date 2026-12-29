@@ -2,8 +2,10 @@
   // The secrets AI_KEY and PASSCODE are set in the Cloudflare dashboard. Never write them here.
   // READ_KEY is an optional secret for reading open flags and question ratings. See "Flagged problems" in README.md.
   // PEOPLE is an optional secret with more people. See server/src/people.ts.
-  "name": "code-reading-gym",
+  "name": "csp-gym",
   "main": "server/src/index.ts",
+  // The app and its server share one address. The app is what `npm run build` makes.
+  "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
   // The server checks a passcode itself, so its address can be public.
   "workers_dev": true,
   "preview_urls": false,
@@ -11,10 +13,11 @@
   // Google refuses requests from some places, such as Hong Kong, so the server always runs in the United States.
   "placement": { "region": "gcp:us-east4" },
   "observability": { "enabled": true },
-  "vars": { "APP_ORIGIN": "https://nsbacho.github.io", "AI_MODEL": "gemini-4-neon" },
+  "vars": { "AI_MODEL": "gemini-4-neon" },
+  // The numbers must differ from those of other Workers in the same account, or they would share their limits.
   "ratelimits": [
-    { "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 15, "period": 60 } },
-    { "name": "SYNC_LIMIT", "namespace_id": "1002", "simple": { "limit": 40, "period": 60 } }
+    { "name": "LIMIT", "namespace_id": "2001", "simple": { "limit": 15, "period": 60 } },
+    { "name": "SYNC_LIMIT", "namespace_id": "2002", "simple": { "limit": 40, "period": 60 } }
   ],
   // Progress records, one per person. Renaming or removing the class deletes everyone's synced progress.
   "durable_objects": { "bindings": [{ "name": "RECORDS", "class_name": "ProgressRecord" }] },

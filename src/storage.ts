@@ -1,7 +1,7 @@
 import { emptyProgress, type Progress } from "./progress";
 
-const KEY = "code-reading-gym/progress";
-const DAMAGED = "code-reading-gym/unreadable-progress";
+const KEY = "csp-gym/progress";
+const DAMAGED = "csp-gym/unreadable-progress";
 
 export interface Loaded { progress: Progress; problem: "blocked" | "unreadable" | null }
 

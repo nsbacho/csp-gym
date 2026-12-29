@@ -28,8 +28,8 @@ export function isAiReply(value: unknown): value is AiReply {
 /** The server's address. While this is empty, the app has no sync or AI feedback and shows no sign of them. */
 export const SERVER: string = import.meta.env?.VITE_FEEDBACK_SERVER ?? "";
 
-const PASSCODE = "code-reading-gym/passcode";
-const NO_AI = "code-reading-gym/no-ai";
+const PASSCODE = "csp-gym/passcode";
+const NO_AI = "csp-gym/no-ai";
 export function readPasscode(): string {
   try { return localStorage.getItem(PASSCODE) ?? ""; } catch { return ""; }
 }

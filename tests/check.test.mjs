@@ -1,132 +1,59 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { checkPack } from "../tools/check.mjs";
 
-// A small, correct pack that each test breaks in one way.
-function goodPack() {
-  const why = {
-    prompt: "Why?",
-    answer: { kind: "explain", model: "Because.", lookFor: ["Did you say why?"], slips: [{ says: "No reason.", why: "There is one." }] },
-  };
-  const call = {
-    prompt: "What does this call return?", input: "twice(3)", explanation: "3 * 2",
-    answer: { kind: "value", expected: "6", commonWrong: [{ text: "9", why: "That is 3 * 3." }] },
-  };
-  return {
-    format: "draft-6", packId: "test.pack", title: "Test", language: "java",
-    snippets: [{
-      id: "double", status: "draft", level: 1, title: "Double", topics: ["1.9"], trap: "None.",
-      code: ["public static int twice(int n)", "{", "    return n * 2;", "}"],
-      takeaway: "Multiply.",
-      questions: [
-        { id: "call", type: "code-tracing", ...call, deeper: why },
-        { id: "why", type: "edge-cases", ...structuredClone(why), deeper: structuredClone(call) },
-      ],
-      followUp: {
-        code: ["int x = 0;", "for (int i = 0; i < 2; i++)", "{", "    x += i;", "    // checkpoint", "}"],
-        question: {
-          id: "trace", type: "code-tracing", prompt: "Trace.", explanation: "Two passes.",
-          answer: { kind: "trace", columns: ["i", "x"], rows: [["0", "0"], ["1", "1"]], commonWrong: [] },
-        },
-      },
-    }],
-  };
+const pack = JSON.parse(await readFile(new URL("../content/pseudocode/algorithms.json", import.meta.url), "utf8"));
+/** Changes a copy of one exercise and returns the problems that the checker finds. */
+function problems(id, change) {
+  const copy = structuredClone(pack);
+  change(copy.snippets.find((s) => s.id === id));
+  return checkPack(copy).problems;
 }
-
-async function problemsAfter(change, options) {
-  const pack = goodPack();
-  change(pack.snippets[0], pack);
-  return (await checkPack(pack, options)).problems;
-}
-const noRun = { run: false };
-
-test("accepts a correct pack and runs its answers", async () => {
-  const { problems, ran } = await checkPack(goodPack());
-  assert.deepEqual(problems, []);
-  assert.equal(ran, 3);
-});
-
-test("catches a wrong value", async () => {
-  const problems = await problemsAfter((e) => { e.questions[0].answer.expected = "7"; });
-  assert.equal(problems.length, 1);
-  assert.match(problems[0], /answer key says "7", but Java gives "6"/);
-});
-
-test("catches a wrong trace", async () => {
-  const problems = await problemsAfter((e) => { e.followUp.question.answer.rows.pop(); });
-  assert.equal(problems.length, 1);
-  assert.match(problems[0], /follow-up: the answer key says/);
-});
-
-test("catches code that does not compile", async () => {
-  const problems = await problemsAfter((e) => { e.code[2] = "    return n * 2"; });
-  assert.ok(problems.some((p) => /does not compile/.test(p)));
-});
-
-test("catches an error the key does not expect, and an expected one that never happens", async () => {
-  const unexpected = await problemsAfter((e) => { e.questions[0].input = "twice(1 / 0)"; });
-  assert.match(unexpected.join(), /stopped with ArithmeticException/);
-  const missing = await problemsAfter((e) => {
-    e.questions[0].answer = { kind: "value", throws: "ArithmeticException", canError: true, commonWrong: [] };
-  });
-  assert.match(missing.join(), /expected ArithmeticException, but got "6"/);
-});
-
-test("accepts the exact error the key expects", async () => {
-  assert.deepEqual(await problemsAfter((e) => {
-    e.questions[0].input = "twice(1 / 0)";
-    e.questions[0].answer = { kind: "value", throws: "ArithmeticException", canError: true, commonWrong: [] };
-  }), []);
-});
-
-test("stops a loop that never ends", async () => {
-  const problems = await problemsAfter((e) => { e.followUp.code[1] = "for (int i = 0; i < 2; i += 0)"; }, { timeout: 3000 });
-  assert.match(problems.join(), /did not finish in 3 seconds/);
-});
-
-test("proves changed code and claims", async () => {
-  const change = (expected) => (e) => {
-    e.questions[0].change = [["n * 2", "n * 3"]];
-    e.questions[0].answer = { kind: "value", expected: "9", commonWrong: [] };
-    e.questions[1].deeper.check = { replace: [["n * 2", "n * 4"]] };
-    e.questions[1].deeper.answer.expected = "12";
-    e.proofs = [{ claim: "Twice 5 is 10.", run: "System.out.print(twice(5));", expected }];
-  };
-  assert.deepEqual(await problemsAfter(change("10")), []);
-  assert.match((await problemsAfter(change("11"))).join(), /proof "Twice 5 is 10\."/);
-});
-
-const structural = {
-  "an unknown field": [(e) => { e.hint = "x"; }, /unknown field "hint"/],
-  "a missing follow-up": [(e) => { delete e.followUp; }, /missing "followUp"/],
-  "a missing deeper question": [(e) => { delete e.questions[0].deeper; }, /missing "deeper"/],
-  "code that can't come back": [(e) => { e.questions.pop(); }, /at least two questions/],
-  "an error answer without the Error button": [(e) => { e.questions[0].answer = { kind: "value", throws: "ArithmeticException", commonWrong: [] }; }, /needs "canError"/],
-  "an unmatched backtick": [(e) => { e.questions[0].prompt = "What is `x?"; }, /unmatched `/],
-  "an unknown question type": [(e) => { e.questions[0].type = "quiz"; }, /unknown type "quiz"/],
-  "a repeated question id": [(e) => { e.questions[1].id = "call"; }, /repeats the question id/],
-  "a repeated snippet id": [(e, pack) => { pack.snippets.push(structuredClone(e)); }, /used twice/],
-  "a written answer with no likely misreading": [(e) => { e.questions[1].answer.slips = []; }, /at least one likely misreading/],
-  "replacement text that is not in the code": [(e) => { e.questions[0].check = { replace: [["n * 9", "n"]] }; }, /appears 0 times/],
-  "a trace row with a missing value": [(e) => { e.followUp.question.answer.rows[0] = ["0"]; }, /one text value per column/],
-  "a right answer listed as wrong": [(e) => {
-    e.followUp.question.answer.commonWrong = [{ rows: [["0", "0"], ["1", "1"]], why: "x" }];
-  }, /lists the right answer as a wrong one/],
-  "a line too wide for a phone": [(e) => { e.code[2] = "    return n * 2; // This comment makes the line too long."; }, /only 44 fit on a phone/],
-  "a type outside AP CSA": [(e) => { e.code[0] = "public static int twice(long n)"; }, /primitive type other than/],
-  "++ before a variable": [(e) => { e.followUp.code[1] = "for (int i = 0; i < 2; ++i)"; }, /before a variable/],
+const finds = (id, change, ...patterns) => {
+  const found = problems(id, change).join("\n");
+  for (const pattern of patterns) assert.match(found, pattern);
 };
-for (const [name, [change, message]] of Object.entries(structural)) {
-  test(`catches ${name}`, async () => {
-    assert.match((await problemsAfter(change, noRun)).join("\n"), message);
-  });
-}
 
-test("ignores AP limits inside text and comments", async () => {
-  assert.deepEqual(await problemsAfter((e) => { e.code[2] = '    return n * 2; // a long, "do" comment'; }, noRun), []);
+test("the exercises as they are have no problems", () => assert.deepEqual(checkPack(pack).problems, []));
+
+test("wrong answer keys are caught, whatever kind they are", () => {
+  finds("three-ifs", (s) => { s.questions[0].answer.expected = "pass"; }, /says "pass", but the code gives "pass merit"/);
+  finds("remove-in-loop", (s) => { s.questions[0].deeper.answer.rows[2][1] = "[7]"; }, /deeper: the answer key says/);
+  finds("remove-in-loop", (s) => { s.followUp.question.answer.expected = "[1]"; }, /follow-up: the answer key says/);
+  finds("mystery-position", (s) => { s.questions[0].deeper.answer.expected = "4"; }, /says "4", but the code gives "2"/);
 });
 
-test("reports a method name without parentheses, but not a variable", async () => {
-  const problems = await problemsAfter((s) => { s.takeaway = "`twice` doubles `n`, and `twice(1)` is 2. So does `twice()`."; }, { run: false });
-  assert.deepEqual(problems, ["double: write the method name `twice` as `twice()`"]);
+test("the wrong option marked correct is caught, for output, code, calls and descriptions", () => {
+  const move = (from, to) => (s) => { const o = s.questions[0].answer.options; delete o[from].correct; o[to].correct = true; };
+  finds("two-assignments", move(2, 1), /option B: is marked correct/, /option C: is marked wrong/);
+  finds("not-or", move(0, 1), /option A: is marked wrong/, /option B: is marked correct/);
+  finds("robot-stairs", move(1, 0), /option A: is marked correct/, /option B: is marked wrong/);
+  finds("all-positive", move(0, 1), /option A: is marked wrong/, /option B: is marked correct/);
+  finds("mystery-position", move(2, 1), /option B: is marked correct/, /option C: is marked wrong/);
+});
+
+test("a call is checked against what it should return", () => {
+  finds("all-positive", (s) => { s.questions[0].answer.options[1].should = "true"; }, /option B: is marked wrong/);
+});
+
+test("two answers that are the same, too few options and unnamed pairs are caught", () => {
+  finds("two-assignments", (s) => { s.questions[0].answer.options[0].text = "`8 5`"; }, /two answers are the same/);
+  finds("two-assignments", (s) => { s.questions[0].answer.options.pop(); }, /needs four options/);
+  finds("not-or", (s) => { s.questions[0].prompt = "Which statements are the same?"; }, /should say that there are two/);
+});
+
+test("mistakes in the form are caught", () => {
+  finds("two-assignments", (s) => { s.level = 2; delete s.trap; s.topics = ["9.1"]; s.difficulty = "tough"; }, /unknown field "level"/, /missing "trap"/);
+  finds("two-assignments", (s) => { s.topics = ["9.1"]; s.difficulty = "tough"; }, /"9.1" is not an AP CSP topic/, /easy, medium or hard/);
+  finds("count-until", (s) => { s.questions[0].deeper.tests[0].replace[0][0] = "count"; }, /appears \d times, not once/);
+  finds("robot-stairs", (s) => { s.grid.rows[0] = "####"; }, /exactly one G/);
+});
+
+test("code outside AP CSP is caught", () => {
+  finds("two-assignments", (s) => { s.code[0] = "a = 5;"; }, /two-assignments/);
+  finds("two-assignments", (s) => { s.code[5] = `DISPLAY(b + ${"0 + ".repeat(12)}0)`; }, /more than 44/);
+  finds("two-assignments", (s) => {
+    s.code = ["a ← [1, 2]", "b ← [1, 2]", "i ← 1", "REPEAT 2 TIMES", "{", "  a[i] ← b[i]", "  i ← i + 1", "}", "DISPLAY(a[1])", "DISPLAY(a[2])"];
+  }, /two lists with the same index/);
 });

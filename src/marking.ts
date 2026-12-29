@@ -1,4 +1,4 @@
-import type { AnswerKey, CaseRow } from "./content";
+import type { AnswerKey } from "./content";
 
 export type Verdict = "correct" | "partly" | "missed";
 
@@ -7,22 +7,23 @@ export type Answer =
   | { kind: "explain"; text: string }
   | { kind: "output"; text: string }
   | { kind: "value"; text: string; error: boolean }
-  | { kind: "cases"; rows: { text: string; error: boolean }[] }
+  /** The indexes of the chosen options, in order. */
+  | { kind: "choice"; picked: number[] }
   | { kind: "trace"; rows: string[][] };
 
 export function emptyAnswer(key: AnswerKey): Answer {
   switch (key.kind) {
-    case "cases": return { kind: "cases", rows: key.rows.map(() => ({ text: "", error: false })) };
+    case "choice": return { kind: "choice", picked: [] };
     case "trace": return { kind: "trace", rows: [key.columns.map(() => "")] };
     case "value": return { kind: "value", text: "", error: false };
     default: return { kind: key.kind, text: "" };
   }
 }
 
-/** True when nothing was entered, or when some inputs of a list were left out. */
-export function isIncomplete(answer: Answer): boolean {
+/** True when nothing was entered, or when too few options were chosen. */
+export function isIncomplete(key: AnswerKey, answer: Answer): boolean {
   switch (answer.kind) {
-    case "cases": return answer.rows.some((r) => !r.error && r.text.trim() === "");
+    case "choice": return answer.picked.length < (key.kind === "choice" ? key.pick ?? 1 : 1);
     case "trace": return answer.rows.every((r) => r.every((c) => c.trim() === ""));
     case "value": return !answer.error && answer.text.trim() === "";
     default: return answer.text.trim() === "";
@@ -60,22 +61,22 @@ type Same = (entered: string, expected: string) => boolean;
 const forgiving = (same: Same): Same => (entered, expected) =>
   same(entered, expected) || (addsCapital(entered, expected) && same(entered.replace(/[a-z]/i, (c) => c.toLowerCase()), expected));
 
-export const CAPITAL_NOTE = "You have a capital first letter where the exact answer has a lowercase one. It still counts as correct, because iPad handwriting can add it, but Java treats the two as different.";
+export const CAPITAL_NOTE = "You have a capital first letter where the exact answer has a lowercase one. It still counts as correct, because iPad handwriting can add it.";
 const correct = (capital: boolean): Marked => (capital ? { verdict: "correct", note: CAPITAL_NOTE } : { verdict: "correct" });
 
 const saysError = (text: string) => /^(an?\s+)?(error|exception|throws|\w*exception|runtime error)\b/i.test(text.trim());
 
-export function caseIsRight(row: Pick<CaseRow, "expected" | "throws">, entered: { text: string; error: boolean } | undefined, same = forgiving(sameValue)): boolean {
+export function valueIsRight(row: { expected?: string; throws?: string }, entered: { text: string; error: boolean } | undefined, same = forgiving(sameValue)): boolean {
   if (!entered) return false;
   const error = entered.error || saysError(entered.text);
   return row.throws !== undefined ? error : !error && same(entered.text, row.expected!);
 }
 
-const outputLines = (text: string) => plainKeys(text).replace(/\s+$/, "").split("\n").map((l) => l.trimEnd()).join("\n").trimStart();
-
-export const sameOutput = (entered: string, expected: string) => outputLines(entered) === outputLines(expected);
-const sameButForSpaces = (entered: string, expected: string) =>
-  plainKeys(entered).replace(/\s/g, "") === expected.replace(/\s/g, "");
+// DISPLAY puts a space after each value and never starts a new line, so any spaces between values count as one.
+const outputText = (text: string) => plainKeys(text).trim().replace(/\s+/g, " ");
+export const sameOutput = (entered: string, expected: string) => outputText(entered) === outputText(expected);
+const bareOutput = (text: string) => plainKeys(text).replace(/[\s,]/g, "");
+const sameButForSpaces = (entered: string, expected: string) => bareOutput(entered) !== "" && bareOutput(entered) === bareOutput(expected);
 
 const filled = (rows: string[][]) => rows.filter((r) => r.some((c) => c.trim() !== ""));
 const sameRow = (a: string[] | undefined, b: string[] | undefined, same = forgiving(sameValue)) =>
@@ -92,14 +93,13 @@ export interface Marked {
 /** Tries an exact match with the key and its known mistakes before forgiving an added capital, so that a mistake about capitals is still caught. */
 export function mark(key: AnswerKey, answer: Answer): Marked {
   if (key.kind === "explain") return {};
-  if (key.kind === "cases" && answer.kind === "cases") {
-    const right = key.rows.filter((row, i) => caseIsRight(row, answer.rows[i])).length;
-    return { verdict: right === key.rows.length ? "correct" : right > 0 ? "partly" : "missed" };
+  if (key.kind === "choice" && answer.kind === "choice") {
+    return { verdict: key.options.every((option, i) => (option.correct === true) === answer.picked.includes(i)) ? "correct" : "missed" };
   }
   if (key.kind === "value" && answer.kind === "value") {
     const error = answer.error || saysError(answer.text);
     for (const same of [sameValue, forgiving(sameValue)]) {
-      if (caseIsRight(key, answer, same)) return correct(!error && addsCapital(answer.text, key.expected!));
+      if (valueIsRight(key, answer, same)) return correct(!error && addsCapital(answer.text, key.expected!));
       const known = key.commonWrong.find((w) => (error ? w.error : w.text !== undefined && same(answer.text, w.text)));
       if (known) return { verdict: "missed", note: known.why };
     }
@@ -112,7 +112,7 @@ export function mark(key: AnswerKey, answer: Answer): Marked {
       if (known) return { verdict: "missed", note: known.why };
     }
     if (forgiving(sameButForSpaces)(answer.text, key.expected)) {
-      return { verdict: "partly", note: "The characters are right, but the spaces or line breaks are not exact." };
+      return { verdict: "partly", note: "The values are right, but `DISPLAY` puts one space after each value, and nothing else." };
     }
     return { verdict: "missed" };
   }

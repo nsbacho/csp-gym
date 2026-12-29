@@ -1,5 +1,5 @@
 // Sends the sample answers to the feedback server and compares its verdicts with the expected ones. This uses paid credit.
-// Usage: FEEDBACK_SERVER=https://... FEEDBACK_PASSCODE=... node tools/judge.mjs
+// Usage: FEEDBACK_SERVER=https://.../api FEEDBACK_PASSCODE=... node tools/judge.mjs
 import { readFile } from "node:fs/promises";
 
 const { FEEDBACK_SERVER: server, FEEDBACK_PASSCODE: passcode } = process.env;

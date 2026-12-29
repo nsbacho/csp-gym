@@ -6,7 +6,7 @@ export type Stroke =
   | { tool: "pen" | "eraser"; /** x, y and pressure from 0 to 100, one after another. */ points: number[] }
   | { tool: "clear" };
 
-const PREFIX = "code-reading-gym/scratch/";
+const PREFIX = "csp-gym/scratch/";
 // Bigger notes last only until the app is closed, so that they can't use up the space for saved progress.
 const LARGEST = 1_000_000;
 const open = new Map<string, Stroke[]>();

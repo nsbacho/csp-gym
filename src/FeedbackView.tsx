@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Prose } from "./Code";
-import type { Question } from "./content";
+import { OptionBody } from "./AnswerForm";
+import { LETTERS, type Question } from "./content";
 import { type AiReply, type Exchange, MAX_ANSWER } from "./feedback";
 import { Icon, IconButton, type IconName, Titled } from "./Icon";
-import { addsCapital, type Answer, CAPITAL_NOTE, caseIsRight, filledRows, mark, traceRowIsRight, type Verdict } from "./marking";
+import { type Answer, filledRows, mark, traceRowIsRight, type Verdict } from "./marking";
 import type { Rating } from "./progress";
 
 export const VERDICT_TEXT: Record<Verdict, string> = { correct: "Correct", partly: "Partly correct", missed: "Missed" };
@@ -135,26 +136,28 @@ export function Feedback({ question, answer, rating, ai, onRate }: Props) {
       </div>
     );
   }
-  const marked = mark(key, answer);
-  // An answer from before added capitals were forgiven keeps its old result, so it doesn't get the note.
-  const note = marked.verdict === "correct" && rating?.verdict !== "correct" ? undefined : marked.note;
-  if (key.kind === "cases" && answer.kind === "cases") {
+  const { note } = mark(key, answer);
+  if (key.kind === "choice" && answer.kind === "choice") {
     return (
-      <ul className="feedback case-results">
-        {key.rows.map((row, i) => {
-          const entered = answer.rows[i];
-          const right = caseIsRight(row, entered);
+      <div className="feedback">
+        {answer.picked.length === 0 && <Mine text="" />}
+        <ul className="options">{key.options.map((option, i) => {
+          const picked = answer.picked.includes(i);
+          const state = option.correct ? "correct" : picked ? "missed" : "";
           return (
-            <li key={i} className={right ? "right" : "wrong"}>
-              <code>{row.input}</code>
-              <p className="result"><strong data-name={right ? "Correct" : "Missed"}><Icon name={right ? "check" : "cross"} /><span className="unseen">{right ? "Correct:" : "Missed."}</span></strong> {!right && <span className="unseen">The answer is </span>}{row.throws ? <>an error, <code>{row.throws}</code></> : <code>{row.expected}</code>}
-                {!right && <span className="entered">You answered {entered?.error ? "error" : entered?.text.trim() ? <code>{entered.text}</code> : "nothing"}</span>}</p>
-              {right && row.expected !== undefined && addsCapital(entered!.text, row.expected) && <p className="note">{CAPITAL_NOTE}</p>}
-              <p>{row.why}</p>
+            <li key={i} className={`option ${state}`}>
+              <span className={`title-icon ${state}`}>{state && <Icon name={option.correct ? "check" : "cross"} />}</span>
+              <strong>{LETTERS[i]}</strong>
+              <div>
+                <OptionBody option={option} letter={LETTERS[i]!} />
+                {(picked || option.correct) && <p className="state">{picked ? option.correct ? "Your answer, correct" : "Your answer, not correct" : "Correct answer"}</p>}
+                <p><Prose>{option.why}</Prose></p>
+              </div>
             </li>
           );
-        })}
-      </ul>
+        })}</ul>
+        <p><Prose>{question.explanation ?? ""}</Prose></p>
+      </div>
     );
   }
   if (key.kind === "trace" && answer.kind === "trace") {

@@ -93,14 +93,14 @@ export function useSync(progress: Progress, current: RefObject<Progress>, update
     setTick((n) => n + 1);
   }, [current, update]);
 
-  const { attempts, flags, removedFlags, opinions, level, sync } = progress;
-  const waiting = useMemo(() => (on ? unsent(current.current).length : 0), [on, attempts, flags, removedFlags, opinions, level, sync, current]);
+  const { attempts, flags, removedFlags, opinions, sync } = progress;
+  const waiting = useMemo(() => (on ? unsent(current.current).length : 0), [on, attempts, flags, removedFlags, opinions, sync, current]);
   // Send changes shortly after they are made.
   useEffect(() => {
     if (waiting === 0) return;
     const timer = setTimeout(syncNow, AFTER_CHANGE);
     return () => clearTimeout(timer);
-  }, [waiting, attempts, flags, opinions, level, syncNow]);
+  }, [waiting, attempts, flags, opinions, syncNow]);
 
   useEffect(() => {
     void syncNow();

@@ -1,4 +1,4 @@
-name: Check and publish
+name: Check
 
 on:
   push:
@@ -21,10 +21,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
       - run: npm ci
       - run: npm run check
       - run: npm run test:checker
@@ -32,21 +28,3 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:app
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main'
-        with:
-          path: dist
-
-  publish:
-    if: github.ref == 'refs/heads/main'
-    needs: check
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5

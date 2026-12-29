@@ -1,4 +1,4 @@
-import { type ExerciseType, findItem, followUpOf, type Item, ITEMS, type PartName, rounds, TYPES } from "./content";
+import { type Difficulty, type ExerciseType, findItem, followUpOf, type Item, ITEMS, type PartName, TYPES } from "./content";
 import type { AiReply, Exchange } from "./feedback";
 import { type Answer, mark, type Verdict } from "./marking";
 import { isAboutOldWording, isOut, type Opinion } from "./opinions";
@@ -7,15 +7,30 @@ import { isAboutOldWording, isOut, type Opinion } from "./opinions";
 export type RatedBy = "app" | "self" | "ai";
 export interface Rating { verdict: Verdict; by: RatedBy; at: string }
 
+/**
+ * The ways to practice. A sprint is quick and stays easy. A strength session has a few hard questions, and asks for the
+ * thinking behind each answer.
+ */
+export const MODES = {
+  sprint: { name: "Sprint", size: 5, difficulties: ["easy", "medium"], about: "5 easy to medium questions, about 5 minutes" },
+  strength: { name: "Strength", size: 3, difficulties: ["hard"], about: "Up to 3 hard questions, no hurry" },
+} as const satisfies Record<string, { name: string; size: number; difficulties: Difficulty[]; about: string }>;
+export type Mode = keyof typeof MODES;
+
+/** A set of questions chosen when the learner started it. It stays on the device where it was started. */
+export interface Session { id: string; mode: Mode; startedAt: string; items: { key: string; review?: true }[] }
+
 /** One submitted item. Answers are kept in full so that they can be reviewed again later. */
 export interface Attempt {
   id: string;
-  /** The id of the item. The name dates from when an item was a whole exercise. */
+  /** The id of the item. */
   exerciseId: string;
   part: PartName;
   submittedAt: string;
   /** True when it was opened as a review. Without this, a first try at a "Go deeper" question looks the same either way. */
   review?: true;
+  /** The session it was answered in. */
+  session?: Pick<Session, "id" | "mode" | "startedAt">;
   answers: Record<string, Answer>;
   ratings: Record<string, Rating>;
   /** How the learner got an answer that the app marks, if they said. */
@@ -30,9 +45,8 @@ export interface Flag { id: string; exerciseId: string; part: PartName; note: st
 
 export interface Progress {
   version: 1;
-  level: number | null;
-  /** When the level was chosen. The newest choice counts on every device. */
-  levelAt?: string;
+  /** The latest session, finished or not. */
+  session?: Session;
   attempts: Attempt[];
   /** Answers typed but not submitted yet, by "item/part". */
   drafts: Record<string, Record<string, Answer>>;
@@ -47,12 +61,12 @@ export interface Progress {
   sync?: { person: string; rev: number; at: string; confirmed: Record<string, string>; format?: number };
 }
 
-export const emptyProgress = (): Progress => ({ version: 1, level: null, attempts: [], drafts: {}, flags: [] });
+export const emptyProgress = (): Progress => ({ version: 1, attempts: [], drafts: {}, flags: [] });
 
 export const draftKey = (item: Item) => `${item.id}/${item.part}`;
 export const itemOf = (attempt: Attempt) => findItem(attempt.exerciseId, attempt.part);
 
-export function submit(item: Item, answers: Record<string, Answer>, now: Date, id: string, thoughts: Record<string, string> = {}, review = false): Attempt {
+export function submit(item: Item, answers: Record<string, Answer>, now: Date, id: string, thoughts: Record<string, string> = {}, review = false, session?: Session): Attempt {
   const at = now.toISOString();
   const ratings: Attempt["ratings"] = {};
   for (const q of item.questions) {
@@ -60,12 +74,11 @@ export function submit(item: Item, answers: Record<string, Answer>, now: Date, i
     if (verdict) ratings[q.id] = { verdict, by: "app", at };
   }
   const thinking = Object.fromEntries(Object.entries(thoughts).filter(([, text]) => text.trim() !== ""));
-  return { id, exerciseId: item.id, part: item.part, submittedAt: at, ...(review && { review: true as const }), answers, ratings, ...(Object.keys(thinking).length > 0 && { thinking }) };
+  return { id, exerciseId: item.id, part: item.part, submittedAt: at, ...(review && { review: true as const }), ...(session && { session: { id: session.id, mode: session.mode, startedAt: session.startedAt } }), answers, ratings, ...(Object.keys(thinking).length > 0 && { thinking }) };
 }
 
 export const isRated = (attempt: Attempt, item: Item) => item.questions.every((q) => attempt.ratings[q.id]);
 
-/** The weakest rating decides the result when an item has several questions. */
 export function overall(attempt: Attempt): Verdict {
   const verdicts = Object.values(attempt.ratings).map((r) => r.verdict);
   if (verdicts.every((v) => v === "correct")) return "correct";
@@ -83,7 +96,7 @@ const daysAfter = (at: string | Date, days: number) => {
   return new Date(day.getFullYear(), day.getMonth(), day.getDate() + days);
 };
 
-export const isFollowUp = (item: Item) => item.kind === "followUp" || item.part === "followUp";
+export const isFollowUp = (item: Item) => item.kind === "followUp";
 
 interface Standing {
   /** When a question about the snippet was last answered. */
@@ -148,11 +161,10 @@ export interface Review { snippet: string; item: Item; dueOn: Date }
 /**
  * The question to review next about a snippet: its follow-up if that is still new, then the "Go deeper" questions that
  * are still new and whose main question has been answered, then whatever hasn't been reviewed yet, then the one reviewed
- * longest ago. Archived questions don't come back, because newer ones replaced them. Neither do questions that the learner
- * rated unclear or dropped, so there may be nothing left to review.
+ * longest ago. Questions that the learner rated unclear or dropped don't come back, so there may be nothing left to review.
  */
 function nextForm(progress: Progress, snippet: string, { answered }: Standing): { item: Item; again: boolean } | undefined {
-  const items = ITEMS.filter((item) => item.snippet === snippet && item.kind !== "archived" && !isOut(progress, item));
+  const items = ITEMS.filter((item) => item.snippet === snippet && !isOut(progress, item));
   const followUp = items.find((item) => item.kind === "followUp");
   if (followUp && !answered.has(draftKey(followUp))) return { item: followUp, again: false };
   const newDeeper = items.find((item) => item.kind === "deeper" && !answered.has(draftKey(item)) && answered.has(draftKey(findItem(item.id, "main")!)));
@@ -160,6 +172,18 @@ function nextForm(progress: Progress, snippet: string, { answered }: Standing): 
   const forms = items.filter((item) => answered.has(draftKey(item)))
     .map((item) => ({ item, again: answered.get(draftKey(item))!.reviewed, lastAt: answered.get(draftKey(item))!.lastAt }));
   return forms.sort((a, b) => Number(a.again) - Number(b.again) || Date.parse(a.lastAt) - Date.parse(b.lastAt))[0];
+}
+
+/** What to review about each snippet without an open mistake, however long it has been. Questions that have been reviewed before come last. */
+function reviewQueue(progress: Progress, snippets: Map<string, Standing>): Review[] {
+  return [...snippets]
+    .filter(([, s]) => s.known && !s.missedAt)
+    .flatMap(([snippet, s]) => {
+      const form = nextForm(progress, snippet, s);
+      return form ? [{ ...form, snippet, lastAt: Date.parse(s.lastAt), dueOn: daysAfter(s.lastAt, REVIEW_AFTER_DAYS) }] : [];
+    })
+    .sort((a, b) => Number(a.again) - Number(b.again) || a.lastAt - b.lastAt)
+    .map(({ snippet, item, dueOn }) => ({ snippet, item, dueOn }));
 }
 
 /**
@@ -171,14 +195,7 @@ function nextForm(progress: Progress, snippet: string, { answered }: Standing): 
 export function reviews(progress: Progress, now: Date): { ready: Review[]; next?: Review; nextOn?: Date } {
   const { snippets, reviews: done } = standings(progress);
   const today = daysAfter(now, 0);
-  const queue = [...snippets]
-    .filter(([, s]) => s.known && !s.missedAt)
-    .flatMap(([snippet, s]) => {
-      const form = nextForm(progress, snippet, s);
-      return form ? [{ ...form, snippet, lastAt: Date.parse(s.lastAt), dueOn: daysAfter(s.lastAt, REVIEW_AFTER_DAYS) }] : [];
-    })
-    .sort((a, b) => Number(a.again) - Number(b.again) || a.lastAt - b.lastAt)
-    .map(({ snippet, item, dueOn }): Review => ({ snippet, item, dueOn }));
+  const queue = reviewQueue(progress, snippets);
   const next = queue[0];
   if (!next) return { ready: [] };
   const left = REVIEWS_PER_DAY - done.filter((a) => daysAfter(a.submittedAt, 0).getTime() === today.getTime()).length;
@@ -210,56 +227,88 @@ export const latest = (progress: Progress, item: Item) =>
 export const isOpen = (progress: Progress, item: Item) =>
   !isOut(progress, item) && !progress.attempts.some((a) => a.exerciseId === item.id && a.part === item.part && !isStale(a));
 
-/** The latest answer to a round's question, leaving out reviews, so that a finished round keeps its result. */
-export function roundAnswer(progress: Progress, item: Item) {
-  const reviewed = reviewIds(progress);
-  return progress.attempts.findLast((a) => a.exerciseId === item.id && a.part === item.part && !reviewed.has(a.id) && !isStale(a));
+/**
+ * Chooses the questions of a new session: follow-ups that are due, then reviews that are ready, then new questions, and then
+ * whatever was seen longest ago. No two are about the same code. Code that was missed today waits for its follow-up, so there
+ * may be fewer questions than the mode has room for, or none.
+ */
+export function buildSession(progress: Progress, mode: Mode, now: Date, id: string): Session {
+  const { size, difficulties } = MODES[mode];
+  const missed = mistakes(progress);
+  const candidates = [
+    ...missed.filter((m) => m.dueOn <= now).map((m) => ({ item: m.followUp, review: false })),
+    ...reviews(progress, now).ready.map((r) => ({ item: r.item, review: true })),
+    ...ITEMS.filter((item) => item.kind === "question" && isOpen(progress, item) && !missed.some((m) => m.snippet === item.snippet)).map((item) => ({ item, review: false })),
+    ...reviewQueue(progress, standings(progress).snippets).map((r) => ({ item: r.item, review: true })),
+  ];
+  const chosen = new Map<string, Session["items"][number]>();
+  for (const { item, review } of candidates) {
+    if (chosen.size === size) break;
+    if (chosen.has(item.snippet) || !(difficulties as readonly Difficulty[]).includes(item.difficulty)) continue;
+    chosen.set(item.snippet, { key: draftKey(item), ...(review && { review: true as const }) });
+  }
+  return { id, mode, startedAt: now.toISOString(), items: [...chosen.values()] };
 }
 
-export interface Round { number: number; items: Item[]; next: Item | undefined }
-
-/** True when no question about any of the round's snippets has been answered yet. */
-export function isAllNew(progress: Progress, round: Item[]) {
-  const seen = new Set(progress.attempts.map((a) => itemOf(a)?.snippet));
-  return round.every((item) => !seen.has(item.snippet));
-}
+export interface SessionPlace { item: Item; review: boolean; attempt?: Attempt }
 
 /**
- * The round in progress, or the last one when every question at the level is done. A round that was started is finished
- * first. Then come rounds on new code, before older code returns with other questions, so rounds aren't always in number order.
+ * The questions of a session with their answers. An answer from another device counts too if it was given since the session
+ * started, and at any time for a question that was new, so that nothing new is asked twice.
  */
-export function currentRound(progress: Progress, level: number): Round | undefined {
-  const all = rounds(level);
-  const open = all.filter((round) => round.some((item) => isOpen(progress, item)));
-  const round = open.find((r) => r.some((item) => roundAnswer(progress, item))) ?? open.find((r) => isAllNew(progress, r)) ?? open[0];
-  const index = round ? all.indexOf(round) : all.length - 1;
-  const items = all[index];
-  return items && { number: index + 1, items, next: items.find((item) => isOpen(progress, item)) };
+export function sessionPlaces(progress: Progress, session: Session): SessionPlace[] {
+  return session.items.flatMap(({ key, review }) => {
+    const [id, part] = key.split("/") as [string, PartName];
+    const item = findItem(id, part);
+    const attempt = progress.attempts.find((a) => a.exerciseId === id && a.part === part
+      && (a.submittedAt >= session.startedAt || (item?.kind === "question" && !review && !isStale(a))));
+    return item ? [{ item, review: review === true, ...(attempt && { attempt }) }] : [];
+  });
 }
 
-/** The number of the round this question belongs to, if every question in it has now been answered or taken out. */
-export function finishedRound(progress: Progress, item: Item): number | undefined {
-  const index = rounds(item.level).findIndex((round) => round.includes(item));
-  const done = index !== -1 && rounds(item.level)[index]!.every((other) => !isOpen(progress, other));
-  return done ? index + 1 : undefined;
+/** The session that still has questions to answer, if there is one. */
+export function openSession(progress: Progress): { session: Session; places: SessionPlace[]; next: SessionPlace } | undefined {
+  const { session } = progress;
+  if (!session) return undefined;
+  const places = sessionPlaces(progress, session);
+  const next = places.find((p) => !p.attempt);
+  return next && { session, places, next };
 }
 
-/** How many of a level's practice questions are done. Reworded questions count as not answered yet, because they are asked again. */
-export function answeredSoFar(progress: Progress, level: number) {
-  const items = rounds(level).flat();
+export interface SessionResult { mode: Mode; places: SessionPlace[]; right: number; /** Until the last answer, in seconds. */ seconds: number }
+
+/** The result of a session, also one from another device. */
+export function sessionResult(progress: Progress, id: string): SessionResult | undefined {
+  const answered = progress.attempts.filter((a) => a.session?.id === id);
+  const session = progress.session?.id === id ? progress.session : answered[0]?.session;
+  if (!session) return undefined;
+  const places = "items" in session ? sessionPlaces(progress, session as Session)
+    : answered.flatMap((attempt) => { const item = itemOf(attempt); return item ? [{ item, review: attempt.review === true, attempt }] : []; });
+  const last = places.flatMap((p) => (p.attempt ? [Date.parse(p.attempt.submittedAt)] : []));
+  return {
+    mode: session.mode, places,
+    right: places.filter((p) => p.attempt && isRated(p.attempt, p.item) && overall(p.attempt) === "correct").length,
+    seconds: last.length === 0 ? 0 : Math.round((Math.max(...last) - Date.parse(session.startedAt)) / 1000),
+  };
+}
+
+/** How many of the practice questions have been answered. Reworded questions count as not answered yet, because they are asked again. */
+export function answeredSoFar(progress: Progress) {
+  const items = ITEMS.filter((item) => item.kind === "question");
   return { done: items.filter((item) => !isOpen(progress, item)).length, total: items.length };
 }
 
-/** How many practice questions were fully correct, in all and by type. The latest answer to each question counts, except reviews. */
+/** How many practice questions were fully correct, in all, by type and by mode. The latest answer to each question counts, except reviews. */
 export function results(progress: Progress) {
-  const answers = new Map<string, { type: ExerciseType; correct: boolean }>();
+  const answers = new Map<string, { type: ExerciseType; mode?: Mode; correct: boolean }>();
   const reviewed = reviewIds(progress);
   for (const attempt of progress.attempts) {
     const item = itemOf(attempt);
-    if (item?.kind === "question" && !reviewed.has(attempt.id) && isRated(attempt, item)) answers.set(item.id, { type: item.type, correct: overall(attempt) === "correct" });
+    if (item?.kind === "question" && !reviewed.has(attempt.id) && isRated(attempt, item)) answers.set(item.id, { type: item.type, mode: attempt.session?.mode, correct: overall(attempt) === "correct" });
   }
   const count = (list: { correct: boolean }[]) => ({ right: list.filter((a) => a.correct).length, total: list.length });
   const all = [...answers.values()];
   const types = (Object.keys(TYPES) as ExerciseType[]).map((type) => ({ type, ...count(all.filter((a) => a.type === type)) }));
-  return { ...count(all), types: types.filter((t) => t.total > 0) };
+  const modes = (Object.keys(MODES) as Mode[]).map((mode) => ({ mode, ...count(all.filter((a) => a.mode === mode)) }));
+  return { ...count(all), types: types.filter((t) => t.total > 0), modes: modes.filter((m) => m.total > 0) };
 }

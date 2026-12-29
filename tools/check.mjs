@@ -1,81 +1,78 @@
-// Checks packs of code snippets: their structure, AP CSA limits, and every answer that Java can prove.
-// Usage: node tools/check.mjs [--no-run] pack.json [more.json]
-import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { availableParallelism, tmpdir } from "node:os";
-import { join } from "node:path";
+// Checks packs of exercises: their structure, AP CSP limits, and every answer that running the pseudocode can prove.
+// Usage: node tools/check.mjs pack.json [more.json]
+import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
+import { parse, run, runAll, seen, Unclear } from "./pseudocode.mjs";
 
-export const TYPES = [
-  "output-prediction",
-  "code-tracing",
-  "references",
-  "algorithm-recognition",
-  "summarizing",
-  "logical-error",
-  "edge-cases",
-  "comparing-solutions",
-];
+export const TYPES = ["output-prediction", "code-tracing", "algorithm-recognition", "logical-error", "comparing-solutions", "completing-code", "summarizing"];
+const DIFFICULTIES = ["easy", "medium", "hard"];
 
 // What each object may contain. A trailing "?" marks an optional field.
 const SHAPES = {
-  pack: { format: "string", packId: "string", title: "string", language: "string", snippets: "list" },
+  pack: { format: "string", packId: "string", title: "string", language: "string", section: "string", snippets: "list" },
   snippet: {
-    id: "string", status: "string", level: "number", title: "string", topics: "strings", trap: "string", "intro?": "string",
-    code: "lines", "usage?": "lines", takeaway: "string", questions: "list", "proofs?": "list", followUp: "object",
+    id: "string", status: "string", difficulty: "string", title: "string", topics: "strings", trap: "string", "intro?": "string",
+    "grid?": "object", code: "lines", takeaway: "string", questions: "list", followUp: "object",
   },
-  followUp: { "intro?": "string", code: "lines", "usage?": "lines", question: "object", "proofs?": "list" },
-  followUpQuestion: { id: "string", type: "string", prompt: "string", "input?": "string", answer: "object", "explanation?": "string", "check?": "object" },
+  followUp: { "intro?": "string", "grid?": "object", code: "lines", question: "object" },
   question: {
     id: "string", type: "string", "intro?": "string", "change?": "list", prompt: "string", "input?": "string", answer: "object",
-    "explanation?": "string", "picture?": "lines", "check?": "object", deeper: "object",
+    "explanation?": "string", "picture?": "lines", "tests?": "list", "deeper?": "object",
   },
-  deeper: { prompt: "string", "input?": "string", answer: "object", "explanation?": "string", "check?": "object" },
-  check: { "replace?": "list", "run?": "string" },
+  deeper: { prompt: "string", "input?": "string", answer: "object", "explanation?": "string", "tests?": "list" },
+  grid: { rows: "strings", start: "list", facing: "string" },
+  test: { "before?": "lines", "replace?": "list", "after?": "lines", "value?": "string", "expected?": "string" },
   explain: { kind: "string", "code?": "boolean", model: "string", lookFor: "strings", slips: "list" },
   slip: { says: "string", why: "string" },
   value: { kind: "string", "expected?": "string", "throws?": "string", "canError?": "boolean", commonWrong: "list" },
   wrongValue: { "text?": "string", "error?": "boolean", why: "string" },
   output: { kind: "string", expected: "string", commonWrong: "list" },
   wrongOutput: { text: "string", why: "string" },
-  trace: { kind: "string", columns: "strings", rows: "list", commonWrong: "list" },
+  trace: { kind: "string", after: "string", columns: "strings", rows: "list", commonWrong: "list" },
   wrongTrace: { rows: "list", why: "string" },
-  proof: { claim: "string", "replace?": "list", "useUsage?": "boolean", "run?": "string", expected: "string" },
+  choice: { kind: "string", "pick?": "number", "random?": "string", options: "list" },
+  option: { "text?": "string", "code?": "lines", "call?": "string", "should?": "string", "predicts?": "texts", "correct?": "boolean", why: "string" },
 };
 
 const isText = (v) => typeof v === "string" && v.trim() !== "";
-const isStrings = (v) => Array.isArray(v) && v.length > 0 && v.every(isText);
 // The longest line that an iPhone shows without sideways scrolling.
 const WIDEST = 44;
+const LONGEST = 20;
 const TESTS = {
   string: isText,
   number: Number.isInteger,
   boolean: (v) => typeof v === "boolean",
   object: (v) => v !== null && typeof v === "object" && !Array.isArray(v),
   list: Array.isArray,
-  strings: isStrings,
-  lines: (v) => Array.isArray(v) && v.some(isText) && v.every((l) => typeof l === "string" && !l.includes("\n")),
+  strings: (v) => Array.isArray(v) && v.length > 0 && v.every(isText),
+  texts: (v) => Array.isArray(v) && v.length > 0 && v.every((t) => typeof t === "string"),
+  lines: (v) => Array.isArray(v) && v.every((l) => typeof l === "string" && !l.includes("\n")),
 };
 
-const OUTSIDE_AP = [
-  [/\b(long|short|byte|float|char)\b/, "uses a primitive type other than int, double or boolean"],
-  [/(\+\+|--)\w/, "uses ++ or -- before a variable"],
-  [/\[[^\]]*(\+\+|--)[^\]]*\]/, "uses ++ or -- inside an index"],
-  [/\b(extends|implements|interface|switch|do|try|catch)\b/, "uses a language feature outside AP CSA"],
-  [/\b(StringBuilder|charAt|HashMap|HashSet|Iterator|stream)\b/, "uses a class or method outside AP CSA"],
-  [/->/, "uses a lambda"],
-];
-const withoutTextAndComments = (code) => code.replace(/"(\\.|[^"\\])*"/g, '""').replace(/\/\/.*$/gm, "");
-
-// Java prints a string without its quotes.
-const printed = (text) => /^".*"$/.exec(text) ? text.slice(1, -1) : text;
-
 const quoted = (value) => (value === undefined ? "nothing" : JSON.stringify(value));
+const tidy = (text) => text.replace(/\s+/g, "").toLowerCase();
 
-/** Returns structural problems, plus the Java jobs that prove the answers. */
-export function inspectPack(pack) {
+/** Two lists read with the same index. College Board leaves this out of the exam. */
+function readsListsTogether(code) {
+  let found = false;
+  const look = (node, loop) => {
+    if (node === null || typeof node !== "object") return;
+    const inside = ["until", "times", "each"].includes(node.is) ? new Map() : loop;
+    if (inside && ["item", "setItem"].includes(node.is) && node.index.is === "name") {
+      const lists = inside.get(node.index.name) ?? new Set();
+      inside.set(node.index.name, lists.add(node.name));
+      if (lists.size > 1) found = true;
+    }
+    for (const part of Object.values(node)) look(part, inside);
+  };
+  look(parse(code), undefined);
+  return found;
+}
+
+/** Checks a parsed pack. Returns its problems and how many answers were proved by running code. */
+export function checkPack(pack) {
   const problems = [];
-  const jobs = [];
+  let ran = 0;
   const say = (where, message) => problems.push(`${where}: ${message}`);
 
   function shape(value, name, where) {
@@ -85,16 +82,11 @@ export function inspectPack(pack) {
     }
     let ok = true;
     const allowed = new Map(Object.entries(SHAPES[name]).map(([k, t]) => [k.replace("?", ""), [t, k.endsWith("?")]]));
-    for (const key of Object.keys(value)) {
-      if (!allowed.has(key)) { say(where, `has an unknown field "${key}"`); ok = false; }
-    }
+    for (const key of Object.keys(value)) if (!allowed.has(key)) { say(where, `has an unknown field "${key}"`); ok = false; }
     for (const [key, [type, optional]] of allowed) {
       if (value[key] === undefined) {
         if (!optional) { say(where, `is missing "${key}"`); ok = false; }
-      } else if (!TESTS[type](value[key])) {
-        say(where, `"${key}" is not a valid ${type}`);
-        ok = false;
-      }
+      } else if (!TESTS[type](value[key])) { say(where, `"${key}" is not a valid ${type}`); ok = false; }
     }
     return ok;
   }
@@ -115,205 +107,161 @@ export function inspectPack(pack) {
     return code;
   }
 
-  // Replacements may touch the main code or the code that uses it.
-  function swapParts({ code, usage }, pairs, where) {
-    const divider = "\n//// usage ////\n";
-    const joined = swap(usage === undefined ? code : code + divider + usage, pairs, where);
-    if (joined === null) return null;
-    const [newCode, newUsage] = joined.split(divider);
-    return { code: newCode, usage: newUsage };
+  /** Runs something that may turn out not to be valid pseudocode. */
+  function attempt(where, work) {
+    try {
+      return work();
+    } catch (error) {
+      if (!(error instanceof Unclear)) throw error;
+      say(where, error.message);
+      return undefined;
+    }
   }
 
-  function sameRows(rows, columns, where) {
-    if (rows.length > 0 && rows.every((r) => Array.isArray(r) && r.length === columns.length && r.every((c) => typeof c === "string"))) return true;
-    say(where, "each row needs one text value per column");
+  function codeLimits(lines, where) {
+    if (lines.length > LONGEST) say(where, `the code has ${lines.length} lines, more than ${LONGEST}`);
+    for (const line of lines) if (line.length > WIDEST) say(where, `a line has ${line.length} characters, more than ${WIDEST}: ${line}`);
+    const code = lines.join("\n");
+    attempt(where, () => { if (readsListsTogether(code)) say(where, "goes through two lists with the same index, which is outside AP CSP"); });
+  }
+
+  function gridIsFine(grid, where) {
+    if (grid === undefined) return true;
+    if (!shape(grid, "grid", where)) return false;
+    const { rows, start, facing } = grid;
+    if (!rows.every((r) => /^[.#G]+$/.test(r) && r.length === rows[0].length)) say(where, "grid rows need the same length, and only . # and G");
+    else if (rows.join("").split("G").length !== 2) say(where, "the grid needs exactly one G");
+    else if (!["up", "right", "down", "left"].includes(facing)) say(where, "the robot faces an unknown direction");
+    else if (rows[start[0] - 1]?.[start[1] - 1] !== ".") say(where, "the robot doesn't start on an open square");
+    else return true;
     return false;
   }
 
-  /** Checks one prompt and its answer against the code it is shown with. */
-  function ask(q, name, { code: shownCode, usage: shownUsage }, where) {
-    if (!shape(q, name, where)) return;
-    if (q.check && !shape(q.check, "check", `${where} check`)) return;
-    if (q.prompt.split("`").length % 2 === 0) say(where, "has an unmatched ` in its prompt");
-    const a = q.answer;
-    if (!["explain", "value", "output", "trace"].includes(a.kind)) return say(where, `has an unknown answer kind ${quoted(a.kind)}`);
-    if (!shape(a, a.kind, where)) return;
-    const changed = swapParts({ code: shownCode, usage: shownUsage }, q.check?.replace, where);
-    if (changed === null) return;
-    const { code, usage } = changed;
+  const wrongs = (list, name, where) => list.forEach((w, i) => shape(w, name, `${where} / commonWrong ${i + 1}`));
+  const distinct = (texts, where) => {
+    const all = texts.filter((t) => t !== undefined).map(tidy);
+    if (new Set(all).size !== all.length) say(where, "two answers are the same");
+  };
 
-    if (a.kind === "explain") {
-      if (a.slips.length === 0) say(where, "needs at least one likely misreading");
-      a.slips.forEach((s, i) => shape(s, "slip", `${where} slip ${i + 1}`));
-      return;
-    }
-    if (!isText(q.explanation)) say(where, "needs an explanation");
-    if (a.kind === "value") {
-      if ((a.expected === undefined) === (a.throws === undefined)) return say(where, 'needs either "expected" or "throws"');
-      if (a.throws && !a.canError) say(where, 'needs "canError" so that the learner can choose an error');
-      a.commonWrong.forEach((w, i) => {
-        const at = `${where} wrong answer ${i + 1}`;
-        if (!shape(w, "wrongValue", at)) return;
-        if ((w.text === undefined) === (w.error === undefined)) say(at, 'needs either "text" or "error"');
-        if (w.error ? a.throws : w.text === a.expected) say(where, "lists the right answer as a wrong one");
-      });
-      const run = q.check?.run ?? (q.input && `System.out.print(${q.input});`);
-      if (!run) return say(where, 'needs an "input" or a check that can be run');
-      jobs.push({ where, code, body: `${usage ?? ""}\n${run}`, expected: q.check?.run || a.throws ? a.expected : printed(a.expected), throws: a.throws });
-      return;
-    }
-    if (a.kind === "output") {
-      a.commonWrong.forEach((w, i) => {
-        if (shape(w, "wrongOutput", `${where} wrong answer ${i + 1}`) && w.text === a.expected) say(where, "lists the right answer as a wrong one");
-      });
-      const body = (usage ? `${usage}\n` : "") + (q.check?.run ?? "");
-      jobs.push({ where, code, body, expected: a.expected });
-      return;
-    }
-    if (!sameRows(a.rows, a.columns, where)) return;
-    a.commonWrong.forEach((w, i) => {
-      const at = `${where} wrong answer ${i + 1}`;
-      if (shape(w, "wrongTrace", at) && sameRows(w.rows, a.columns, at) && quoted(w.rows) === quoted(a.rows)) say(where, "lists the right answer as a wrong one");
+  function checkChoice(q, code, grid, where) {
+    const { options, pick = 1, random } = q.answer;
+    if (!options.every((o, i) => shape(o, "option", `${where} / option ${i + 1}`))) return;
+    if (options.length !== 4) say(where, "needs four options, like the exam");
+    if (![1, 2].includes(pick)) say(where, '"pick" should be 1 or 2');
+    if (options.filter((o) => o.correct).length !== pick) say(where, `needs exactly ${pick} correct`);
+    if (pick === 2 && !/\btwo\b/.test(q.prompt)) say(where, "the prompt should say that there are two answers");
+    distinct(options.map((o) => o.text ?? o.call ?? o.code?.join("\n")), where);
+    const tests = q.tests ?? [{}];
+    options.forEach((option, i) => {
+      const at = `${where} / option ${"ABCD"[i]}`;
+      if ([option.text, option.code, option.call].filter((x) => x !== undefined).length !== 1) return say(at, "needs exactly one of text, code and call");
+      if (option.code) for (const line of option.code) if (line.length > WIDEST) say(at, `a line has more than ${WIDEST} characters: ${line}`);
+      let right;
+      if (option.call) {
+        if (option.should === undefined) return say(at, 'a call needs "should", the value it is meant to return');
+        const actual = attempt(at, () => seen(run(code, { grid, value: option.call })));
+        if (actual === undefined) return;
+        // These questions ask which calls go wrong.
+        right = actual !== option.should;
+      } else if (random) {
+        const possible = attempt(at, () => new Set(runAll(code, { grid, value: tests[0].value }).map(seen)));
+        if (!possible) return;
+        if (option.predicts?.length !== 1) return say(at, 'needs one text in "predicts"');
+        right = possible.has(option.predicts[0]) === (random === "possible");
+      } else {
+        if (!option.code && option.predicts?.length !== tests.length) return say(at, `"predicts" needs one text for each test`);
+        const results = tests.map((t, n) => {
+          const spot = `${at} / test ${n + 1}`;
+          const original = swap(code, t.replace, spot);
+          if (original === null) return undefined;
+          const whole = (middle) => [...(t.before ?? []), middle, ...(t.after ?? [])].join("\n");
+          const go = (middle) => attempt(spot, () => seen(run(whole(middle), { grid, value: t.value })));
+          // An option with code either completes the task or does the same as the code on the page.
+          if (option.code) {
+            const mine = go(option.code.join("\n"));
+            const wanted = t.expected ?? go(original);
+            return mine === undefined || wanted === undefined ? undefined : mine === wanted;
+          }
+          const actual = go(original);
+          return actual === undefined ? undefined : actual === option.predicts[n];
+        });
+        if (results.includes(undefined)) return;
+        right = results.every(Boolean);
+      }
+      ran++;
+      if (right !== (option.correct === true)) say(at, right ? "is marked wrong, but running the code shows that it is right" : "is marked correct, but running the code shows that it is wrong");
     });
-    const whole = usage ? `${code}\n${usage}` : code;
-    if (whole.split("// checkpoint").length !== 2) return say(where, "a trace needs exactly one // checkpoint line in its code");
-    const print = `System.out.println(${a.columns.map((c) => `(${c})`).join(' + "\\t" + ')});`;
-    const mark = (text) => text.replace("// checkpoint", () => print);
-    jobs.push({ where, code: mark(code), body: usage ? mark(usage) : "", expected: a.rows.map((r) => r.join("\t")).join("\n") });
   }
 
-  function limits({ code, usage }, where) {
-    for (const line of `${code}\n${usage ?? ""}`.split("\n")) {
-      if (line.length > WIDEST) say(where, `has a line of ${line.length} characters, but only ${WIDEST} fit on a phone: ${line.trim()}`);
+  function ask(q, name, code, grid, where) {
+    if (!shape(q, name, where)) return;
+    const key = q.answer;
+    if (!["explain", "value", "output", "trace", "choice"].includes(key.kind)) return say(where, `unknown kind of answer ${quoted(key.kind)}`);
+    if (!shape(key, key.kind, `${where} / answer`)) return;
+    if (key.kind !== "explain" && !q.explanation) say(where, 'is missing "explanation"');
+    for (const [i, t] of (q.tests ?? []).entries()) if (!shape(t, "test", `${where} / test ${i + 1}`)) return;
+    if (key.kind === "explain") { key.slips.forEach((s, i) => shape(s, "slip", `${where} / slip ${i + 1}`)); return; }
+    if (key.kind === "choice") return checkChoice(q, code, grid, where);
+    const [t = {}] = q.tests ?? [];
+    const tested = swap(code, t.replace, where);
+    if (tested === null) return;
+    const whole = [...(t.before ?? []), tested, ...(t.after ?? [])].join("\n");
+    if (key.kind === "trace") {
+      wrongs(key.commonWrong, "wrongTrace", where);
+      const result = attempt(where, () => run(whole, { grid, record: { after: key.after, columns: key.columns } }));
+      if (!result) return;
+      ran++;
+      if (JSON.stringify(result.rows) !== JSON.stringify(key.rows)) say(where, `the answer key says ${JSON.stringify(key.rows)}, but the code gives ${JSON.stringify(result.rows)}`);
+      return;
     }
-    const plain = withoutTextAndComments(`${code}\n${usage ?? ""}`);
-    for (const [pattern, message] of OUTSIDE_AP) if (pattern.test(plain)) say(where, message);
-    // The code must compile as shown, even if none of its answers can be run.
-    jobs.push({ where: `${where} (compiles)`, code, body: `if (false) {\n${usage ?? ""}\n}`, expected: undefined, compileOnly: true });
+    wrongs(key.commonWrong, key.kind === "value" ? "wrongValue" : "wrongOutput", where);
+    distinct([key.expected, ...key.commonWrong.map((w) => w.text)], where);
+    const value = key.kind === "value" ? t.value ?? q.input : undefined;
+    if (key.kind === "value" && value === undefined) return say(where, "needs a value to work out, in a test or as input");
+    if (key.kind === "value" && (key.expected === undefined) === (key.throws === undefined)) return say(where, 'needs either "expected" or "throws"');
+    const actual = attempt(where, () => seen(run(whole, { grid, value })));
+    if (actual === undefined) return;
+    ran++;
+    const wanted = key.throws !== undefined ? "error" : key.expected;
+    if (actual !== wanted) say(where, `the answer key says ${quoted(wanted)}, but the code gives ${quoted(actual)}`);
   }
 
-  function proofs(list = [], text, where) {
-    for (const p of list) {
-      const at = `${where} / proof "${p?.claim}"`;
-      if (!shape(p, "proof", at)) continue;
-      const changed = swapParts(text, p.replace, at);
-      if (changed) jobs.push({ where: at, code: changed.code, body: `${p.useUsage ? `${changed.usage}\n` : ""}${p.run ?? ""}`, expected: p.expected });
-    }
-  }
-
-  // Method names are written with parentheses, so that they stand out from variables.
-  function names(value, methods, where) {
-    if (typeof value === "string") {
-      for (const [, name] of value.matchAll(/`(\w+)`/g)) if (methods.has(name)) say(where, `write the method name \`${name}\` as \`${name}()\``);
-    } else if (value !== null && typeof value === "object") for (const inner of Object.values(value)) names(inner, methods, where);
-  }
-
-  const textOf = (value) => ({ code: value.code.join("\n"), usage: value.usage?.join("\n") });
-  const knownType = (type, where) => { if (!TYPES.includes(type)) say(where, `has an unknown type ${quoted(type)}`); };
-
-  function snippet(s, where) {
-    const text = textOf(s);
-    const declared = [...`${text.code}\n${(s.followUp.code ?? []).join("\n")}`.matchAll(/\bpublic (?:static )?[\w[\]<>]+ (\w+)\(/g)].map((m) => m[1]);
-    names(s, new Set([...declared, "substring", "indexOf", "length", "equals", "println", "size", "add", "get", "set", "remove"]), where);
-    limits(text, where);
-    proofs(s.proofs, text, where);
-    if (s.questions.length < 2) say(where, "needs at least two questions, so that the code can come back");
-    const seen = new Set();
-    for (const q of s.questions) {
-      const at = `${where} / ${q?.id}`;
-      if (seen.has(q?.id)) say(where, `repeats the question id ${quoted(q.id)}`);
-      seen.add(q?.id);
-      if (q?.id === "follow-up") say(at, 'can\'t use the id "follow-up"');
-      if (!TESTS.object(q)) { say(at, "should be an object"); continue; }
-      const shown = swapParts(text, q.change, at);
-      if (shown === null) continue;
-      if (q.change) limits(shown, at);
-      ask(q, "question", shown, at);
-      knownType(q.type, at);
-      if (q.deeper) ask(q.deeper, "deeper", shown, `${at} / deeper`);
-    }
-    const at = `${where} / follow-up`;
-    if (!shape(s.followUp, "followUp", at)) return;
-    const other = textOf(s.followUp);
-    limits(other, at);
-    proofs(s.followUp.proofs, other, at);
-    ask(s.followUp.question, "followUpQuestion", other, at);
-    knownType(s.followUp.question.type, at);
-  }
-
-  if (!shape(pack, "pack", "pack")) return { problems, jobs };
+  if (!shape(pack, "pack", "pack")) return { problems, ran };
+  if (pack.language !== "pseudocode") say("pack", 'the language should be "pseudocode"');
   const ids = new Set();
   for (const s of pack.snippets) {
-    const where = s?.id ?? "snippet with no id";
-    if (ids.has(s?.id)) say(where, "this snippet id is used twice");
+    const where = s?.id ?? "exercise with no id";
+    if (ids.has(s?.id)) say(where, "this id is used twice");
     ids.add(s?.id);
     if (!shape(s, "snippet", where)) continue;
     if (!["draft", "ready"].includes(s.status)) say(where, 'status should be "draft" or "ready"');
-    if (s.level < 1 || s.level > 5) say(where, "level should be from 1 to 5");
-    for (const t of s.topics) if (!/^[1-4]\.\d{1,2}$/.test(t)) say(where, `topic ${quoted(t)} is not an AP CSA topic number`);
-    snippet(s, where);
-  }
-  return { problems, jobs };
-}
-
-const DECLARATION = /^\s*public\s+(static|class)\b/m;
-
-export function javaSource({ code, body }) {
-  // Code that declares methods or classes goes beside main. Loose statements go inside it.
-  const declares = DECLARATION.test(code);
-  const members = declares ? code.replace(/^(\s*)public class /gm, "$1static class ") : "";
-  return `import java.util.*;\npublic class Main\n{\n${members}\npublic static void main(String[] args)\n{\n${declares ? "" : code}\n${body}\n}\n}\n`;
-}
-
-function runJava(file, timeout) {
-  return new Promise((done) => {
-    execFile("java", ["-XX:TieredStopAtLevel=1", file], { timeout, killSignal: "SIGKILL", maxBuffer: 1 << 20 }, (error, stdout, stderr) =>
-      done({ error, stdout: stdout.replace(/\r\n/g, "\n").replace(/\n$/, ""), stderr }));
-  });
-}
-
-async function runJob(job, folder, index, timeout) {
-  const file = join(folder, `Job${index}.java`);
-  await writeFile(file, javaSource(job));
-  const { error, stdout, stderr } = await runJava(file, timeout);
-  if (error?.code === "ENOENT") throw new Error("Java was not found. Install JDK 17 or later, then run this again.");
-  if (error?.killed) return `${job.where}: did not finish in ${timeout / 1000} seconds`;
-  if (/error: compilation failed/.test(stderr)) {
-    return `${job.where}: does not compile\n    ${stderr.split("\n").filter((l) => /error:/.test(l)).join("\n    ")}`;
-  }
-  const thrown = /Exception in thread "main" (?:[\w.]+\.)?(\w+)/.exec(stderr)?.[1];
-  if (job.throws) return thrown === job.throws ? null : `${job.where}: expected ${job.throws}, but got ${thrown ?? quoted(stdout)}`;
-  if (error) return `${job.where}: stopped with ${thrown ?? error.message}`;
-  if (job.compileOnly || stdout === job.expected) return null;
-  return `${job.where}: the answer key says ${quoted(job.expected)}, but Java gives ${quoted(stdout)}`;
-}
-
-/** Checks a parsed pack. Returns its problems and how many answers were run. */
-export async function checkPack(pack, { run = true, timeout = 20000 } = {}) {
-  const { problems, jobs } = inspectPack(pack);
-  if (!run) return { problems, ran: 0 };
-  const folder = await mkdtemp(join(tmpdir(), "gym-check-"));
-  const results = new Array(jobs.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < jobs.length) {
-      const i = next++;
-      results[i] = await runJob(jobs[i], folder, i, timeout);
+    if (!DIFFICULTIES.includes(s.difficulty)) say(where, "difficulty should be easy, medium or hard");
+    for (const t of s.topics) if (!/^[1-5]\.\d{1,2}$/.test(t)) say(where, `topic ${quoted(t)} is not an AP CSP topic number`);
+    const asked = new Set();
+    if (gridIsFine(s.grid, where)) for (const q of s.questions) {
+      const at = `${where} / ${q?.id}`;
+      if (asked.has(q?.id) || ["follow-up", "deeper"].includes(q?.id)) say(at, "this question id can't be used");
+      asked.add(q?.id);
+      const code = swap(s.code.join("\n"), q.change, at);
+      if (code === null) continue;
+      codeLimits(code.split("\n"), at);
+      ask(q, "question", code, s.grid, at);
+      if (!TYPES.includes(q.type)) say(at, `unknown type ${quoted(q.type)}`);
+      if (q.deeper) ask(q.deeper, "deeper", code, s.grid, `${at} / deeper`);
     }
-  };
-  try {
-    await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, worker));
-  } finally {
-    await rm(folder, { recursive: true, force: true });
+    if (s.questions.length === 0) say(where, "needs a question");
+    const at = `${where} / follow-up`;
+    if (!shape(s.followUp, "followUp", at) || !gridIsFine(s.followUp.grid, at)) continue;
+    codeLimits(s.followUp.code, at);
+    ask(s.followUp.question, "question", s.followUp.code.join("\n"), s.followUp.grid, at);
+    if (!TYPES.includes(s.followUp.question.type)) say(at, `unknown type ${quoted(s.followUp.question.type)}`);
   }
-  return { problems: [...problems, ...results.filter(Boolean)], ran: jobs.filter((j) => !j.compileOnly).length };
+  return { problems, ran };
 }
 
-async function main(args) {
-  const run = !args.includes("--no-run");
-  const files = args.filter((a) => a !== "--no-run");
+async function main(files) {
   if (files.length === 0) {
-    console.error("Usage: node tools/check.mjs [--no-run] pack.json [more.json]");
+    console.error("Usage: node tools/check.mjs pack.json [more.json]");
     return 2;
   }
   let failed = false;
@@ -326,18 +274,13 @@ async function main(args) {
       failed = true;
       continue;
     }
-    const { problems, ran } = await checkPack(pack, { run });
+    const { problems, ran } = checkPack(pack);
     failed ||= problems.length > 0;
     console.log(problems.length === 0
-      ? `${file}: ${pack.snippets.length} snippets OK, ${ran} answers and claims run in Java`
+      ? `${file}: ${pack.snippets.length} exercises OK, ${ran} answers and choices proved by running the code`
       : `${file}: ${problems.length} problem${problems.length === 1 ? "" : "s"}\n${problems.map((p) => `  - ${p}`).join("\n")}`);
   }
   return failed ? 1 : 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  process.exitCode = await main(process.argv.slice(2)).catch((error) => {
-    console.error(error.message);
-    return 2;
-  });
-}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = await main(process.argv.slice(2));

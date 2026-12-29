@@ -1,0 +1,369 @@
+{
+  "format": "csp-1",
+  "packId": "pseudocode.algorithms",
+  "title": "Algorithms and Programming",
+  "language": "pseudocode",
+  "section": "algorithms",
+  "snippets": [
+    {
+      "id": "two-assignments", "status": "draft", "difficulty": "easy", "title": "Two assignments in a row", "topics": ["3.1"],
+      "trap": "Thinking that the second assignment still sees the old value of the first variable, so that the values swap.",
+      "code": ["a ← 5", "b ← 8", "a ← b", "b ← a", "DISPLAY(a)", "DISPLAY(b)"],
+      "takeaway": "Assignments run one at a time. Once a variable gets a new value, its old value is gone.",
+      "questions": [
+        {
+          "id": "result", "type": "output-prediction", "prompt": "What is displayed?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "`5 8`", "predicts": ["5 8"], "why": "These are the starting values. `a ← b` changes `a` to 8." },
+              { "text": "`8 5`", "predicts": ["8 5"], "why": "The values don't swap. When `b ← a` runs, `a` is already 8, so the 5 is gone." },
+              { "text": "`8 8`", "predicts": ["8 8"], "correct": true, "why": "Both variables end up with the value that `b` had." },
+              { "text": "`5 5`", "predicts": ["5 5"], "why": "`a ← b` copies from `b` to `a`, not the other way." }
+            ]
+          },
+          "explanation": "`a ← b` makes `a` 8. Then `b ← a` copies that 8 back into `b`."
+        }
+      ],
+      "followUp": {
+        "code": ["x ← 2", "y ← x + 3", "x ← 10", "DISPLAY(y)"],
+        "question": {
+          "id": "later", "type": "output-prediction", "prompt": "What is displayed?",
+          "answer": { "kind": "output", "expected": "5", "commonWrong": [
+            { "text": "13", "why": "`y` got its value when `x` was 2. Changing `x` later doesn't work out `y` again." },
+            { "text": "10", "why": "That is `x`. The code displays `y`." }
+          ] },
+          "explanation": "`y ← x + 3` runs while `x` is 2, so it stores 5. It doesn't store a link to `x`."
+        }
+      }
+    },
+    {
+      "id": "three-ifs", "status": "draft", "difficulty": "easy", "title": "Three checks on a score", "topics": ["3.6", "3.7"],
+      "trap": "Thinking that separate IF statements work like a chain, where the first true condition ends the checking.",
+      "code": ["score ← 85", "IF(score > 60)", "{", "  DISPLAY(\"pass\")", "}", "IF(score > 80)", "{", "  DISPLAY(\"merit\")", "}", "IF(score > 90)", "{", "  DISPLAY(\"star\")", "}"],
+      "takeaway": "Separate `IF` statements are all checked. Only `ELSE` makes one block shut out another.",
+      "questions": [
+        {
+          "id": "shown", "type": "output-prediction", "prompt": "What is displayed?",
+          "answer": { "kind": "output", "expected": "pass merit", "commonWrong": [
+            { "text": "pass", "why": "The first true condition doesn't end the checking. The next `IF` is a separate statement, so it runs too." },
+            { "text": "merit", "why": "The code doesn't look for the best match. `score > 60` is also true, so `pass` is displayed first." },
+            { "text": "pass merit star", "why": "`85 > 90` is false, so the last block is skipped." }
+          ] },
+          "explanation": "All three conditions are checked. `85 > 60` and `85 > 80` are true, and `85 > 90` is false."
+        }
+      ],
+      "followUp": {
+        "code": ["temp ← 30", "IF(temp > 20)", "{", "  DISPLAY(\"warm\")", "}", "ELSE", "{", "  IF(temp > 25)", "  {", "    DISPLAY(\"hot\")", "  }", "}"],
+        "question": {
+          "id": "nested", "type": "output-prediction", "prompt": "What is displayed?",
+          "answer": { "kind": "choice", "options": [
+            { "text": "`warm`", "predicts": ["warm"], "correct": true, "why": "The first condition is true, so the whole `ELSE` block is skipped." },
+            { "text": "`hot`", "predicts": ["hot"], "why": "`30 > 25` is true, but that check is inside the `ELSE` block, which is skipped." },
+            { "text": "`warm hot`", "predicts": ["warm hot"], "why": "This would need two separate `IF` statements. Here the second check is inside `ELSE`." },
+            { "text": "Nothing is displayed.", "predicts": [""], "why": "`30 > 20` is true, so `warm` is displayed." }
+          ] },
+          "explanation": "`temp > 20` is true, so only the first block runs. The second `IF` is reached only when `temp` is 20 or less, so it can never display `hot`."
+        }
+      }
+    },
+    {
+      "id": "count-until", "status": "draft", "difficulty": "easy", "title": "Counting with REPEAT UNTIL", "topics": ["3.8"],
+      "trap": "Reading REPEAT UNTIL as if the loop runs while its condition is true.",
+      "code": ["count ← 1", "REPEAT UNTIL(count > 4)", "{", "  DISPLAY(count)", "  count ← count + 1", "}"],
+      "takeaway": "`REPEAT UNTIL` keeps going while its condition is false, and stops when it becomes true.",
+      "questions": [
+        {
+          "id": "numbers", "type": "code-tracing", "prompt": "What is displayed?",
+          "answer": { "kind": "choice", "options": [
+            { "text": "`1 2 3 4 5`", "predicts": ["1 2 3 4 5"], "why": "When `count` becomes 5, the condition is checked before the block runs again. `5 > 4` is true, so the loop stops." },
+            { "text": "`1 2 3 4`", "predicts": ["1 2 3 4"], "correct": true, "why": "The block runs for 1, 2, 3 and 4, and the loop stops at 5." },
+            { "text": "`1 2 3`", "predicts": ["1 2 3"], "why": "`4 > 4` is false, so the block runs for 4 as well." },
+            { "text": "Nothing is displayed.", "predicts": [""], "why": "This reads the loop as \"repeat while `count > 4`\". `REPEAT UNTIL` does the opposite." }
+          ] },
+          "explanation": "The block runs as long as `count > 4` is false. That covers 1, 2, 3 and 4.",
+          "deeper": {
+            "prompt": "Suppose the condition were `count = 4`. What would be displayed?",
+            "answer": { "kind": "output", "expected": "1 2 3", "commonWrong": [
+              { "text": "1 2 3 4", "why": "When `count` becomes 4, the condition is true, so the loop stops before it displays 4." },
+              { "text": "4", "why": "That is the value that stops the loop, not one that it displays." }
+            ] },
+            "tests": [{ "replace": [["count > 4", "count = 4"]] }],
+            "explanation": "The loop stops as soon as `count` is 4, before the block runs again."
+          }
+        }
+      ],
+      "followUp": {
+        "code": ["n ← 20", "REPEAT UNTIL(n < 5)", "{", "  n ← n / 2", "}", "DISPLAY(n)"],
+        "question": {
+          "id": "halves", "type": "code-tracing", "prompt": "What is displayed?",
+          "answer": { "kind": "output", "expected": "2.5", "commonWrong": [
+            { "text": "20", "why": "This reads the loop as \"repeat while `n < 5`\". It repeats until `n < 5` becomes true." },
+            { "text": "5", "why": "`5 < 5` is false, so the loop runs once more." },
+            { "text": "2", "why": "Division in the exam's pseudocode keeps the decimals, so `5 / 2` is 2.5." }
+          ] },
+          "explanation": "`n` goes from 20 to 10, 5 and 2.5. The loop stops at 2.5, the first value that is less than 5."
+        }
+      }
+    },
+    {
+      "id": "for-each-copy", "status": "draft", "difficulty": "medium", "title": "Doubling each number", "topics": ["3.2", "3.10"],
+      "trap": "Thinking that changing the FOR EACH variable changes the list.",
+      "code": ["nums ← [3, 6, 9]", "FOR EACH n IN nums", "{", "  n ← n * 2", "}", "DISPLAY(nums[1])", "DISPLAY(nums[3])"],
+      "takeaway": "In `FOR EACH`, the variable gets the value of each element. Changing the variable doesn't change the list.",
+      "questions": [
+        {
+          "id": "after", "type": "output-prediction", "prompt": "What is displayed?",
+          "answer": { "kind": "choice", "options": [
+            { "text": "`3 9`", "predicts": ["3 9"], "correct": true, "why": "The list never changes. Only `n` does." },
+            { "text": "`6 18`", "predicts": ["6 18"], "why": "`n ← n * 2` changes `n`, not the element it came from." },
+            { "text": "`3 18`", "predicts": ["3 18"], "why": "No element changes, not even the last one." },
+            { "text": "`6 9`", "predicts": ["6 9"], "why": "Lists start at index 1, so `nums[1]` is 3 and `nums[3]` is 9. Neither has changed." }
+          ] },
+          "explanation": "`n` gets the value 3, then 6, then 9. Each time, the doubled value goes into `n` and is then replaced. `nums` stays `[3, 6, 9]`."
+        }
+      ],
+      "followUp": {
+        "code": ["first ← [1, 2, 3]", "second ← first", "APPEND(second, 4)", "DISPLAY(LENGTH(first))", "DISPLAY(LENGTH(second))"],
+        "question": {
+          "id": "copied", "type": "output-prediction", "prompt": "What is displayed?",
+          "answer": { "kind": "output", "expected": "3 4", "commonWrong": [
+            { "text": "4 4", "why": "`second ← first` makes a copy of the list, so changing `second` leaves `first` alone. Some languages, such as Python, work differently." },
+            { "text": "3 3", "why": "`APPEND` adds an element to `second`, so its length grows to 4." }
+          ] },
+          "explanation": "`second` is a copy. `APPEND` adds the 4 to that copy only."
+        }
+      }
+    },
+    {
+      "id": "not-or", "status": "draft", "difficulty": "medium", "title": "Good weather for a walk", "topics": ["3.5"],
+      "trap": "Moving NOT into the parentheses without changing OR to AND.",
+      "intro": "`rain` and `cold` are Boolean variables that already have values.",
+      "code": ["walk ← NOT (rain OR cold)"],
+      "takeaway": "`NOT (a OR b)` means that both are false: `(NOT a) AND (NOT b)`.",
+      "questions": [
+        {
+          "id": "same", "type": "comparing-solutions", "prompt": "Which two statements give `walk` the same value for every value of `rain` and `cold`?",
+          "answer": { "kind": "choice", "pick": 2, "options": [
+            { "code": ["walk ← (NOT rain) AND (NOT cold)"], "correct": true, "why": "Both have to be false, which is what `NOT (rain OR cold)` says." },
+            { "code": ["walk ← (NOT rain) OR (NOT cold)"], "why": "With rain but no cold, this is true. The original is false, because `rain OR cold` is true." },
+            { "code": ["walk ← NOT rain OR cold"], "why": "Without parentheses, `NOT` applies only to `rain`. When it's cold, this is true and the original is false." },
+            { "code": ["walk ← (rain = false) AND (cold = false)"], "correct": true, "why": "This spells out that both are false." }
+          ] },
+          "tests": [
+            { "before": ["rain ← true", "cold ← true"], "value": "walk" },
+            { "before": ["rain ← true", "cold ← false"], "value": "walk" },
+            { "before": ["rain ← false", "cold ← true"], "value": "walk" },
+            { "before": ["rain ← false", "cold ← false"], "value": "walk" }
+          ],
+          "explanation": "`rain OR cold` is true if at least one is true. `NOT` turns that around, so `walk` is true only when both are false."
+        }
+      ],
+      "followUp": {
+        "code": ["x ← 1", "count ← 0", "REPEAT 10 TIMES", "{", "  IF(NOT ((x > 3) AND (x < 8)))", "  {", "    count ← count + 1", "  }", "  x ← x + 1", "}", "DISPLAY(count)"],
+        "question": {
+          "id": "outside", "type": "code-tracing", "prompt": "What is displayed?",
+          "answer": { "kind": "output", "expected": "6", "commonWrong": [
+            { "text": "4", "why": "Those are the numbers between 3 and 8: 4, 5, 6 and 7. `NOT` counts all the others." },
+            { "text": "0", "why": "This reads the condition as `(x ≤ 3) AND (x ≥ 8)`, which is never true. Moving `NOT` inside also changes `AND` to `OR`." },
+            { "text": "4 numbers", "why": "Those are the numbers between 3 and 8. `NOT` counts all the others." }
+          ] },
+          "explanation": "The condition is the same as `(x ≤ 3) OR (x ≥ 8)`. That is true for 1, 2, 3, 8, 9 and 10."
+        }
+      }
+    },
+    {
+      "id": "early-return", "status": "draft", "difficulty": "medium", "title": "Checking a size", "topics": ["3.12"],
+      "trap": "Thinking that a procedure keeps running after RETURN.",
+      "code": ["PROCEDURE check(n)", "{", "  DISPLAY(\"start\")", "  IF(n > 10)", "  {", "    RETURN(\"big\")", "  }", "  DISPLAY(\"end\")", "  RETURN(\"small\")", "}", "", "DISPLAY(check(12))"],
+      "takeaway": "`RETURN` leaves the procedure at once. Nothing after it runs in that call.",
+      "questions": [
+        {
+          "id": "shown", "type": "output-prediction", "prompt": "What is displayed?",
+          "answer": { "kind": "choice", "options": [
+            { "text": "`big`", "predicts": ["big"], "why": "The procedure also displays `start` before it returns." },
+            { "text": "`start end big`", "predicts": ["start end big"], "why": "`RETURN(\"big\")` leaves the procedure at once, so `DISPLAY(\"end\")` doesn't run." },
+            { "text": "`start end small`", "predicts": ["start end small"], "why": "`12 > 10` is true, so the first `RETURN` runs and the second is never reached." },
+            { "text": "`start big`", "predicts": ["start big"], "correct": true, "why": "The procedure displays `start`, then returns `big`, which is displayed by the last line." }
+          ] },
+          "explanation": "`check(12)` displays `start` and leaves at `RETURN(\"big\")`. The last line then displays the returned value."
+        }
+      ],
+      "followUp": {
+        "code": ["PROCEDURE find(list)", "{", "  FOR EACH n IN list", "  {", "    IF(n > 5)", "    {", "      RETURN(n)", "    }", "    ELSE", "    {", "      RETURN(0)", "    }", "  }", "}", "", "DISPLAY(find([2, 9, 4]))"],
+        "question": {
+          "id": "first", "type": "code-tracing", "prompt": "What is displayed?",
+          "answer": { "kind": "output", "expected": "0", "commonWrong": [
+            { "text": "9", "why": "The loop never gets to 9. For the first element, 2, the `ELSE` block returns 0 and ends the procedure." },
+            { "text": "0 9 0", "why": "One call returns only one value. The first `RETURN` ends the procedure and its loop." },
+            { "text": "2", "why": "2 is the first element, but `2 > 5` is false, so the procedure returns 0, not `n`." }
+          ] },
+          "explanation": "The first element is 2. `2 > 5` is false, so `RETURN(0)` runs, and the loop ends after one element."
+        }
+      }
+    },
+    {
+      "id": "robot-stairs", "status": "draft", "difficulty": "medium", "title": "A robot on the stairs", "topics": ["3.8", "3.9"],
+      "trap": "Forgetting that the robot keeps facing the way it last turned.",
+      "intro": "The robot starts in the bottom left square, facing right. It has to reach the gray square without entering a black square.",
+      "grid": { "rows": ["###G", "##..", "#..#", "..##"], "start": [4, 1], "facing": "right" },
+      "code": [],
+      "takeaway": "Turning changes only the way the robot faces, and it keeps facing that way until it turns again.",
+      "questions": [
+        {
+          "id": "path", "type": "completing-code", "prompt": "Which code moves the robot to the gray square?",
+          "answer": { "kind": "choice", "options": [
+            { "code": ["REPEAT 3 TIMES", "{", "  MOVE_FORWARD()", "  ROTATE_LEFT()", "  MOVE_FORWARD()", "}"], "why": "After one pass, the robot faces up instead of right. In the second pass it tries to move up into a black square." },
+            { "code": ["REPEAT 3 TIMES", "{", "  MOVE_FORWARD()", "  ROTATE_LEFT()", "  MOVE_FORWARD()", "  ROTATE_RIGHT()", "}"], "correct": true, "why": "Each pass goes one square right and one square up, and ends with the robot facing right again." },
+            { "code": ["REPEAT 3 TIMES", "{", "  ROTATE_LEFT()", "  MOVE_FORWARD()", "  ROTATE_RIGHT()", "  MOVE_FORWARD()", "}"], "why": "This goes up first, and the square above the start is black." },
+            { "code": ["REPEAT 3 TIMES", "{", "  MOVE_FORWARD()", "  ROTATE_RIGHT()", "  MOVE_FORWARD()", "  ROTATE_LEFT()", "}"], "why": "After moving right, this turns to face down, and the robot would leave the grid." }
+          ] },
+          "tests": [{ "expected": "goal" }],
+          "explanation": "The path repeats: one right, one up. To repeat the same steps, the robot has to face right again at the end of each pass, so it needs `ROTATE_RIGHT()`."
+        }
+      ],
+      "followUp": {
+        "intro": "The robot starts in the top left square, facing down. It has to reach the gray square without entering a black square.",
+        "grid": { "rows": [".##", ".##", "..G"], "start": [1, 1], "facing": "down" },
+        "code": [],
+        "question": {
+          "id": "corner", "type": "completing-code", "prompt": "Which code moves the robot to the gray square?",
+          "answer": { "kind": "choice", "options": [
+            { "code": ["REPEAT 2 TIMES", "{", "  MOVE_FORWARD()", "}", "ROTATE_RIGHT()", "REPEAT 2 TIMES", "{", "  MOVE_FORWARD()", "}"], "why": "The robot faces down, so its own right is the left side of the grid. It would leave the grid." },
+            { "code": ["REPEAT 4 TIMES", "{", "  MOVE_FORWARD()", "}"], "why": "The robot never turns, so its third move would leave the grid." },
+            { "code": ["REPEAT 2 TIMES", "{", "  MOVE_FORWARD()", "}", "ROTATE_LEFT()", "REPEAT 2 TIMES", "{", "  MOVE_FORWARD()", "}"], "correct": true, "why": "The robot faces down, so turning left makes it face the right side of the grid." },
+            { "code": ["REPEAT 2 TIMES", "{", "  MOVE_FORWARD()", "  ROTATE_LEFT()", "  MOVE_FORWARD()", "}"], "why": "The robot turns after its first move and then faces a black square." }
+          ] },
+          "tests": [{ "expected": "goal" }],
+          "explanation": "Left and right are from the robot's point of view. For a robot that faces down, `ROTATE_LEFT()` points it to the right side of the grid."
+        }
+      }
+    },
+    {
+      "id": "remove-in-loop", "status": "draft", "difficulty": "hard", "title": "Removing every 4", "topics": ["1.4", "3.10"],
+      "trap": "Forgetting that REMOVE shifts the later elements left, so that the next element is skipped.",
+      "intro": "This code is meant to remove every 4 from the list.",
+      "code": ["list ← [4, 4, 7, 4]", "i ← 1", "REPEAT UNTIL(i > LENGTH(list))", "{", "  IF(list[i] = 4)", "  {", "    REMOVE(list, i)", "  }", "  i ← i + 1", "}"],
+      "takeaway": "`REMOVE` shifts later elements to the left. If the index also moves on, the next element is skipped.",
+      "questions": [
+        {
+          "id": "left", "type": "logical-error", "prompt": "What is in `list` after the code runs?",
+          "answer": { "kind": "choice", "options": [
+            { "text": "`[7]`", "predicts": ["[7]"], "why": "That is what the code is meant to do. After the first 4 is removed, the second 4 moves to index 1, but `i` moves on to 2." },
+            { "text": "`[4, 7]`", "predicts": ["[4, 7]"], "correct": true, "why": "The second 4 is skipped, because it moves to index 1 just as `i` becomes 2." },
+            { "text": "`[4, 7, 4]`", "predicts": ["[4, 7, 4]"], "why": "This stops too early. The last 4 is at index 3 when `i` is 3, so it is removed." },
+            { "text": "The code stops with an error.", "predicts": ["error"], "why": "`LENGTH(list)` is worked out again before every pass, so `i` never goes past the end." }
+          ] },
+          "tests": [{ "value": "list" }],
+          "explanation": "With `i` at 1, the first 4 is removed and the list becomes `[4, 7, 4]`. Now `i` is 2, so the 4 at index 1 is never checked. At `i` = 3, the last 4 is removed.",
+          "deeper": {
+            "prompt": "Trace the code. Add a row each time `i ← i + 1` has run.",
+            "answer": { "kind": "trace", "after": "i ← i + 1", "columns": ["i", "list"], "rows": [["2", "[4, 7, 4]"], ["3", "[4, 7, 4]"], ["4", "[4, 7]"]], "commonWrong": [
+              { "rows": [["2", "[4, 7, 4]"], ["3", "[7, 4]"], ["4", "[7]"]], "why": "When `i` is 2, `list[2]` is 7, not 4, because the elements have shifted. Nothing is removed in that pass." }
+            ] },
+            "explanation": "The list gets shorter in the first and third passes. In the second pass, `list[2]` is 7."
+          }
+        }
+      ],
+      "followUp": {
+        "code": ["words ← [\"a\", \"b\", \"c\"]", "INSERT(words, 2, \"x\")", "REMOVE(words, 3)"],
+        "question": {
+          "id": "shift", "type": "code-tracing", "prompt": "What is in `words` after the code runs?",
+          "answer": { "kind": "value", "expected": "[\"a\", \"x\", \"c\"]", "commonWrong": [
+            { "text": "[\"a\", \"x\", \"b\"]", "why": "`c` was at index 3 before `INSERT`. Afterward `b` is at index 3, so `b` is removed." },
+            { "text": "[\"a\", \"b\", \"x\"]", "why": "`INSERT(words, 2, \"x\")` puts `x` at index 2 and moves `b` and `c` to the right." },
+            { "text": "[\"a\", \"x\", \"b\", \"c\"]", "why": "That is the list after `INSERT`. `REMOVE` still has to take out index 3." }
+          ] },
+          "tests": [{ "value": "words" }],
+          "explanation": "After `INSERT`, the list is `[\"a\", \"x\", \"b\", \"c\"]`. The element at index 3 is now `b`."
+        }
+      }
+    },
+    {
+      "id": "mystery-position", "status": "draft", "difficulty": "hard", "title": "A mystery procedure", "topics": ["3.10", "3.12"],
+      "trap": "Seeing a search for the largest value and missing what is returned, and which one counts when there is a tie.",
+      "intro": "`list` holds at least one number.",
+      "code": ["PROCEDURE mystery(list)", "{", "  best ← list[1]", "  pos ← 1", "  i ← 1", "  FOR EACH n IN list", "  {", "    IF(n ≥ best)", "    {", "      best ← n", "      pos ← i", "    }", "    i ← i + 1", "  }", "  RETURN(pos)", "}"],
+      "takeaway": "When you name what code does, check what it returns and what happens when two values are equal.",
+      "questions": [
+        {
+          "id": "returns", "type": "algorithm-recognition", "prompt": "What does the procedure return?",
+          "answer": { "kind": "choice", "options": [
+            { "text": "The largest value in the list", "predicts": ["9", "3", "4", "7"], "why": "`best` holds the largest value, but the procedure returns `pos`." },
+            { "text": "The position of the first place where the largest value appears", "predicts": ["2", "1", "1", "2"], "why": "Because of `≥`, an equal value later in the list replaces the earlier position." },
+            { "text": "The position of the last place where the largest value appears", "predicts": ["4", "1", "3", "3"], "correct": true, "why": "`pos` changes every time a value is at least as large as the best so far, so the last one wins." },
+            { "text": "The number of times that the largest value appears", "predicts": ["2", "1", "3", "2"], "why": "Nothing is counted. `pos` is set to `i`, the position of the current element." }
+          ] },
+          "tests": [{ "value": "mystery([5, 9, 2, 9])" }, { "value": "mystery([3, 1])" }, { "value": "mystery([4, 4, 4])" }, { "value": "mystery([1, 7, 7, 3])" }],
+          "explanation": "`best` keeps the largest value so far, and `pos` keeps where it was. For `[5, 9, 2, 9]`, `pos` goes 1, 2, 4, so the procedure returns 4.",
+          "deeper": {
+            "prompt": "Suppose `n ≥ best` were `n > best`. What would `mystery([5, 9, 2, 9])` return?",
+            "answer": { "kind": "value", "expected": "2", "commonWrong": [
+              { "text": "4", "why": "`9 > 9` is false, so the second 9 no longer replaces the first." },
+              { "text": "9", "why": "That is the largest value. The procedure returns its position." }
+            ] },
+            "tests": [{ "replace": [["n ≥ best", "n > best"]], "value": "mystery([5, 9, 2, 9])" }],
+            "explanation": "With `>`, only a larger value changes `pos`, so it stays at the first 9, which is at index 2."
+          }
+        }
+      ],
+      "followUp": {
+        "intro": "`list` holds at least one number.",
+        "code": ["PROCEDURE mystery(list)", "{", "  total ← 0", "  prev ← list[1]", "  FOR EACH n IN list", "  {", "    IF(n > prev)", "    {", "      total ← total + 1", "    }", "    prev ← n", "  }", "  RETURN(total)", "}"],
+        "question": {
+          "id": "counts", "type": "algorithm-recognition", "prompt": "What does the procedure return?",
+          "answer": { "kind": "choice", "options": [
+            { "text": "How many elements are larger than the element just before them", "predicts": ["2", "2", "2", "2"], "correct": true, "why": "`prev` moves along with the loop, so each element is compared with its neighbor." },
+            { "text": "How many elements are larger than the first element", "predicts": ["1", "3", "1", "2"], "why": "`prev` starts as the first element, but `prev ← n` changes it in every pass." },
+            { "text": "How many elements are larger than every element before them", "predicts": ["1", "2", "1", "2"], "why": "This would need a variable that keeps the largest value so far. `prev` is replaced even when `n` is smaller." },
+            { "text": "The length of the longest run of increasing elements", "predicts": ["2", "2", "2", "3"], "why": "`total` is never set back to 0, so it counts increases in the whole list, not in one run." }
+          ] },
+          "tests": [{ "value": "mystery([3, 5, 2, 3])" }, { "value": "mystery([3, 5, 4, 6])" }, { "value": "mystery([4, 1, 6, 2, 3])" }, { "value": "mystery([1, 2, 3])" }],
+          "explanation": "`prev` is always the element just before `n`. For `[3, 5, 2, 3]`, the increases are from 3 to 5 and from 2 to 3, so the result is 2."
+        }
+      }
+    },
+    {
+      "id": "all-positive", "status": "draft", "difficulty": "hard", "title": "Are they all positive?", "topics": ["1.4", "3.10"],
+      "trap": "Trusting a loop that forgets an earlier result, because it works for some lists.",
+      "intro": "The procedure is meant to return `true` if every number in the list is greater than 0, and `false` otherwise. It has an error.",
+      "code": ["PROCEDURE allPositive(list)", "{", "  result ← true", "  FOR EACH n IN list", "  {", "    IF(n > 0)", "    {", "      result ← true", "    }", "    ELSE", "    {", "      result ← false", "    }", "  }", "  RETURN(result)", "}"],
+      "takeaway": "To check that everything passes, start with `true` and never set it back to `true` after a failure.",
+      "questions": [
+        {
+          "id": "reveals", "type": "logical-error", "prompt": "Which two calls return the wrong value, and so show the error?",
+          "answer": { "kind": "choice", "pick": 2, "options": [
+            { "call": "allPositive([-2, 5])", "should": "false", "correct": true, "why": "It should return `false`, but the 5 sets `result` back to `true`." },
+            { "call": "allPositive([4, -1])", "should": "false", "why": "The last number is negative, so this correctly returns `false`. The error stays hidden." },
+            { "call": "allPositive([3, -6, 8])", "should": "false", "correct": true, "why": "It should return `false`, but the 8 sets `result` back to `true`." },
+            { "call": "allPositive([-1, -7])", "should": "false", "why": "Both numbers are negative, so this correctly returns `false`." }
+          ] },
+          "explanation": "Each number replaces the result of the one before it, so only the last number counts. The error shows when an earlier number isn't positive and the last one is.",
+          "deeper": {
+            "prompt": "How would you correct the procedure? Answer in one sentence.",
+            "answer": { "kind": "explain", "model": "Remove `result ← true` from inside the loop, so that once `result` is `false` it stays `false`.",
+              "lookFor": ["Did you stop the loop from setting `result` back to `true`?", "Did you keep the part that sets `result` to `false`?"],
+              "slips": [
+                { "says": "Start with `result ← false`.", "why": "The loop still replaces the result each time. `[-2, 5]` would still return `true`." },
+                { "says": "Change `n > 0` to `n ≥ 0`.", "why": "That only changes what happens with 0. `[-2, 5]` would still return `true`." }
+              ] }
+          }
+        }
+      ],
+      "followUp": {
+        "intro": "The procedure is meant to return the largest number in the list. It has an error.",
+        "code": ["PROCEDURE largest(list)", "{", "  max ← 0", "  FOR EACH n IN list", "  {", "    IF(n > max)", "    {", "      max ← n", "    }", "  }", "  RETURN(max)", "}"],
+        "question": {
+          "id": "reveals", "type": "logical-error", "prompt": "Which call returns the wrong value, and so shows the error?",
+          "answer": { "kind": "choice", "options": [
+            { "call": "largest([0, 5])", "should": "5", "why": "`5 > 0` is true, so this correctly returns 5." },
+            { "call": "largest([7])", "should": "7", "why": "One element is enough. `7 > 0` is true, so this correctly returns 7." },
+            { "call": "largest([-4, 2])", "should": "2", "why": "The -4 is ignored, but the 2 is the largest, so this correctly returns 2." },
+            { "call": "largest([-3, -8])", "should": "-3", "correct": true, "why": "It should return -3, but neither number is greater than 0, so it returns 0." }
+          ] },
+          "explanation": "`max` starts at 0, which might not be in the list. If every number is negative, nothing replaces it. Starting with `max ← list[1]` corrects this."
+        }
+      }
+    }
+  ]
+}

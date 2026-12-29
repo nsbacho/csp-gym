@@ -1,15 +1,15 @@
 import { expect, test } from "vitest";
 import { ProgressRecord } from "../server/src/record";
 import { recordStorage } from "../tests/record-storage.mjs";
-import { rounds } from "./content";
+import { ITEMS } from "./content";
 import { clearHandled } from "./flags";
 import { applyReply, unsent } from "./merge";
-import { type Attempt, currentRound, emptyProgress, mistakes, type Progress } from "./progress";
+import { type Attempt, emptyProgress, mistakes, type Progress } from "./progress";
 
 const at = (minute: number) => new Date(Date.UTC(2027, 0, 4, 10, minute)).toISOString();
-const [round] = rounds(2);
+const questions = ITEMS.filter((item) => item.kind === "question");
 const attempt = (index: number, minute: number, verdict: "correct" | "missed" = "correct", id = `${index}-${minute}`): Attempt => {
-  const item = round![index]!;
+  const item = questions[index]!;
   const q = item.questions[0]!.id;
   return { id, exerciseId: item.id, part: "main", submittedAt: at(minute), answers: {}, ratings: { [q]: { verdict, by: "app", at: at(minute) } } };
 };
@@ -21,7 +21,7 @@ function sync(record: ProgressRecord, progress: Progress, during: (p: Progress) 
   const reply = record.sync(JSON.parse(JSON.stringify({ since: progress.sync?.rev ?? 0, items })));
   return applyReply(during(progress), items, { person: "owner", ai: true, ...reply }, new Date());
 }
-const shared = ({ attempts, flags, removedFlags, level }: Progress) => ({ attempts, flags, removedFlags, level });
+const shared = ({ attempts, flags, removedFlags }: Progress) => ({ attempts, flags, removedFlags });
 const newRecord = () => new ProgressRecord({ storage: recordStorage() });
 
 test("the first sync combines three devices without losing anything, in the order of answering", () => {
@@ -40,7 +40,6 @@ test("the first sync combines three devices without losing anything, in the orde
   expect(shared(pad)).toEqual(shared(mac));
   expect(shared(phone)).toEqual(shared(mac));
   for (const p of [mac, pad, phone]) {
-    expect(currentRound(p, 2)!.next).toBe(round![4]);
     expect(mistakes(p)).toHaveLength(2);
     expect(unsent(p)).toEqual([]);
   }
@@ -73,16 +72,16 @@ test("changes to the same answer on two devices are combined, and the learner's 
   expect([...unsent(mac), ...unsent(pad)]).toEqual([]);
 });
 
-test("a removed flag disappears everywhere, and the newest level counts", () => {
+test("a removed flag disappears everywhere", () => {
   const record = newRecord();
   const flag = { id: "f", exerciseId: "x", part: "main" as const, note: "", at: at(1) };
-  let mac = sync(record, { ...device(), flags: [flag], level: 2, levelAt: at(1) });
-  let pad = sync(record, { ...device(), level: 3, levelAt: at(2) });
+  let mac = sync(record, { ...device(), flags: [flag] });
+  let pad = sync(record, device());
   expect(pad.flags).toEqual([flag]);
   pad = sync(record, { ...pad, flags: [], removedFlags: ["f"] });
   mac = sync(record, mac);
   expect(shared(mac)).toEqual(shared(pad));
-  expect(mac).toMatchObject({ flags: [], level: 3 });
+  expect(mac.flags).toEqual([]);
 });
 
 test("a handled flag disappears everywhere, even on a device with an older app, and other flags stay", () => {

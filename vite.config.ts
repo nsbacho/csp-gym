@@ -3,18 +3,18 @@ import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  // Relative addresses let the app run from any folder, such as a GitHub Pages project site.
+  // Relative addresses let the app run from any folder.
   base: "./",
   plugins: [
     react(),
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["apple-touch-icon.png", "icon.svg"],
-      workbox: { globPatterns: ["**/*.{js,css,html,woff2,png,svg}"] },
+      workbox: { globPatterns: ["**/*.{js,css,html,woff2,png,svg}"], navigateFallbackDenylist: [/^\/api\//] },
       manifest: {
-        name: "Code Reading Gym",
-        short_name: "Code Reading",
-        description: "Practice reading Java, offline.",
+        name: "CSP Gym",
+        short_name: "CSP Gym",
+        description: "Practice for the AP Computer Science Principles exam.",
         display: "standalone",
         start_url: "./",
         scope: "./",

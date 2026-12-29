@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
+import { Lines, Prose } from "./Code";
 import { CodeBox } from "./CodeBox";
-import type { AnswerKey } from "./content";
+import { type AnswerKey, LETTERS, type Option } from "./content";
 import { IconButton } from "./Icon";
 import type { Answer } from "./marking";
 import { plain } from "./plain";
@@ -11,27 +12,30 @@ interface Props { answerKey: AnswerKey; answer: Answer; labelledBy: string; extr
 /** These answers fit in one box, with the check button beside it. */
 export const isOneLine = (key: AnswerKey) => key.kind === "value" || key.kind === "output";
 
+/** What an option shows after its letter. */
+export const OptionBody = ({ option: { text, code, call }, letter }: { option: Option; letter: string }) =>
+  code ? <Lines lines={code} label={`Option ${letter}`} /> : <span><Prose>{text ?? `\`${call}\``}</Prose></span>;
+
 export function AnswerForm({ answerKey: key, answer, labelledBy, extra, onChange }: Props) {
-  if (key.kind === "cases" && answer.kind === "cases") {
-    const set = (i: number, change: Partial<{ text: string; error: boolean }>) =>
-      onChange({ kind: "cases", rows: answer.rows.map((r, j) => (j === i ? { ...r, ...change } : r)) });
+  if (key.kind === "choice" && answer.kind === "choice") {
+    const { pick = 1, options } = key;
+    const choose = (i: number) => onChange({
+      kind: "choice",
+      picked: pick === 1 ? [i] : answer.picked.includes(i) ? answer.picked.filter((p) => p !== i) : [...answer.picked, i].sort((a, b) => a - b),
+    });
     return (
-      <ul className="cases">
-        {key.rows.map((row, i) => {
-          const entered = answer.rows[i] ?? { text: "", error: false };
+      <div className="options" role={pick === 1 ? "radiogroup" : "group"} aria-labelledby={labelledBy}>
+        {options.map((option, i) => {
+          const picked = answer.picked.includes(i);
           return (
-            <li key={i}>
-              <code>{row.input}</code>
-              <span className="field">
-                <input {...plain} className="mono" aria-label={`Result for ${row.input}`} disabled={entered.error}
-                  value={entered.error ? "" : entered.text} placeholder={entered.error ? "causes an error" : ""}
-                  onChange={(e) => set(i, { text: e.target.value })} />
-                <IconButton icon="error" label={`${row.input} causes an error`} aria-pressed={entered.error} onClick={() => set(i, { error: !entered.error })} />
-              </span>
-            </li>
+            <label key={i} className={picked ? "option picked" : "option"}>
+              <input type={pick === 1 ? "radio" : "checkbox"} name={labelledBy} checked={picked} disabled={pick > 1 && !picked && answer.picked.length === pick} onChange={() => choose(i)} />
+              <strong>{LETTERS[i]}</strong>
+              <OptionBody option={option} letter={LETTERS[i]!} />
+            </label>
           );
         })}
-      </ul>
+      </div>
     );
   }
   if (key.kind === "value" && answer.kind === "value") {

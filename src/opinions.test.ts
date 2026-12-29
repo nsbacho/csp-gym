@@ -1,19 +1,20 @@
 import { expect, test, vi } from "vitest";
 import { ProgressRecord } from "../server/src/record";
 import { recordStorage } from "../tests/record-storage.mjs";
-import { findItem, followUpOf, type Item, rounds } from "./content";
+import { findItem, followUpOf, type Item, ITEMS } from "./content";
 import { applyReply, type Item as SyncItem, SYNC_FORMAT, syncedUpTo, unsent } from "./merge";
 import { type Choice, isBackReworded, isOut, opinionOf, setOpinion } from "./opinions";
-import { type Attempt, currentRound, emptyProgress, finishedRound, isOpen, mistakes, type Progress, results, reviews, roundAnswer } from "./progress";
+import { answeredSoFar, type Attempt, buildSession, emptyProgress, isOpen, mistakes, type Progress, results, reviews } from "./progress";
 
-const items = rounds(2)[0]!;
-const [first, second] = items as [Item, Item];
+const items = ITEMS.filter((item) => item.kind === "question");
+const first = findItem("count-until.numbers", "main")!;
+const second = findItem("for-each-copy.after", "main")!;
 const followUp = followUpOf(first.snippet);
 const deeper = findItem(first.id, "deeper")!;
 
 const reworded = vi.hoisted(() => [
-  { exerciseId: "account-update.array", part: "main", until: "2027-01-05T10:00:00.000Z" },
-  { exerciseId: "account-update.follow-up", part: "main", until: "2027-01-05T10:00:00.000Z" },
+  { exerciseId: "count-until.numbers", part: "main", until: "2027-01-05T10:00:00.000Z" },
+  { exerciseId: "count-until.follow-up", part: "main", until: "2027-01-05T10:00:00.000Z" },
 ]);
 vi.mock("../content/reworded.json", () => ({ default: reworded }));
 
@@ -56,24 +57,22 @@ test("without its follow-up, a missed snippet comes back for review instead", ()
   expect(reviews(dropped, on(20)).ready.map((r) => r.item)).toEqual([deeper]);
 });
 
-test("an unclear question returns to its round once it is reworded, for a new answer and a new rating", () => {
+test("an unclear question is asked again once it is reworded, for a new answer and a new rating", () => {
   const before = rate(withAttempts(...items.map((item) => answer(item, 4))), first, "unclear", 5, "What is n?");
   expect(opinionOf(before, first)).toBeUndefined();
   expect(isBackReworded(before, first)).toBe(true);
-  expect(roundAnswer(before, first)).toBeUndefined();
-  expect(currentRound(before, 2)).toMatchObject({ number: 1, next: first });
-  expect(finishedRound(before, second)).toBeUndefined();
+  expect(answeredSoFar(before)).toEqual({ done: items.length - 1, total: items.length });
+  expect(buildSession(before, "sprint", on(6), "s").items[0]!.key).toBe(`${first.id}/main`);
   const again = rate({ ...before, attempts: [...before.attempts, answer(first, 6)] }, first, "good", 6);
   expect(isBackReworded(again, first)).toBe(false);
   expect(opinionOf(again, first)).toMatchObject({ choice: "good" });
-  expect(currentRound(again, 2)!.number).toBe(4);
+  expect(isOpen(again, first)).toBe(false);
 });
 
 test("a question rated unclear after the rewording stays away until the next one", () => {
   const progress = rate(withAttempts(answer(first, 6)), first, "unclear", 6);
   expect(isOut(progress, first)).toBe(true);
   expect(isOpen(progress, first)).toBe(false);
-  expect(currentRound(progress, 2)!.next).toBe(second);
 });
 
 test("a reworded follow-up counts as new", () => {

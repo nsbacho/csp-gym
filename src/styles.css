@@ -80,7 +80,7 @@ button:disabled { opacity: .4; cursor: default; }
 button.primary { color: var(--on-accent); }
 button.quiet { background: none; color: var(--accent); padding-inline: 0; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-input:not([type=checkbox]), textarea {
+input:not([type=checkbox], [type=radio]), textarea {
   font: inherit; font-size: max(1rem, 16px); width: 100%; min-height: 2.75rem; padding: .55rem .7rem;
   color: inherit; background: light-dark(#ffffff, #0b0e13); border: 1px solid light-dark(#8d96a3, #596475); border-radius: .2rem; box-shadow: var(--sunk);
 }
@@ -130,7 +130,7 @@ textarea[rows="2"] { min-height: calc(2lh + 1.2rem); } textarea[rows="3"] { min-
 .metal::before { content: ""; position: absolute; inset: 0; background: url("./brushed.png") 0 0 / 768px 256px; opacity: .42; pointer-events: none; }
 @media (prefers-color-scheme: dark) { .metal::before { opacity: .26; } }
 /* The title's font size is one unit of the grid that its letters are drawn on. */
-.home h1 { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2em; padding-block: clamp(1.5rem, 5.5dvh, 3.25rem); font-size: 2.25cqw; line-height: 1; }
+.home h1 { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2em; padding-block: clamp(1.5rem, 5.5dvh, 3.25rem); font-size: 3.6cqw; line-height: 1; }
 .home h1 svg { display: block; flex: none; height: 7.2em; fill: none; stroke-width: .84; stroke-miterlimit: 2; }
 .home h1 stop { stop-color: var(--cut); } .home h1 .shine { stop-color: var(--cut-shine); }
 .home h1 .lip { stroke: var(--lip); }
@@ -148,12 +148,12 @@ textarea[rows="2"] { min-height: calc(2lh + 1.2rem); } textarea[rows="3"] { min-
 .home nav .main-choice span { color: var(--ink); }
 .home nav .main-choice::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--accent); box-shadow: 0 0 18px 2px var(--accent); }
 @media (min-width: 40rem) {
-  .home h1 { flex-flow: row wrap; justify-content: center; gap: 2.2em 3.15em; padding-inline: 1rem; font-size: 1.22cqw; }
+  .home h1 { flex-flow: row wrap; justify-content: center; gap: 2.2em 3.15em; padding-inline: 1rem; font-size: 1.9cqw; }
 }
 @media (min-width: 40rem) and (min-height: 40rem) { .home h1 { padding-block: clamp(2.5rem, 8dvh, 6.5rem); } }
 @media (min-width: 36rem) and (orientation: landscape) {
   .home .middle { max-width: 69rem; }
-  .home h1 { flex-flow: row; justify-content: center; gap: 3.15em; font-size: .93cqw; }
+  .home h1 { flex-flow: row; justify-content: center; gap: 3.15em; font-size: 1.35cqw; }
   .home nav { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--seam); box-shadow: inset 0 1px var(--seam-edge); }
   .home nav a { flex-direction: column; justify-content: center; gap: .6rem; min-height: clamp(6rem, 25dvh, 13.75rem); padding: .75rem; border-top: 0; box-shadow: none; }
   .home nav a + a { border-left: 1px solid var(--seam); box-shadow: inset 1px 0 var(--seam-edge); }
@@ -432,3 +432,24 @@ th { text-align: left; font-weight: 600; padding: .25rem .5rem; }
   .answering .answers { padding-bottom: .5rem; }
   .answering .scratch { margin: 0; padding: .75rem var(--pad) 1.75rem; }
 }
+
+/* Multiple choice. The chosen option has the blue light, like the next row of a list. */
+.options { display: grid; gap: .6rem; }
+.option { position: relative; display: flex; align-items: flex-start; gap: .7rem; min-width: 0; padding: .75rem .9rem; background: var(--recess); border: 1px solid var(--groove); border-radius: .2rem; }
+.option > :last-child { flex: 1; min-width: 0; }
+.option input { flex: none; width: 1.25rem; height: 1.25rem; margin: .15rem 0 0; accent-color: var(--accent); }
+label.option { cursor: pointer; }
+label.option:has(:disabled) { cursor: default; }
+label.option:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; } label.option :focus-visible { outline: none; }
+.option.picked { border-color: var(--accent); box-shadow: inset 4px 0 var(--accent); }
+.option.correct { border-color: var(--correct); box-shadow: inset 4px 0 var(--correct); } .option.missed { border-color: var(--missed); box-shadow: inset 4px 0 var(--missed); }
+.option .title-icon { width: 1.375rem; min-height: 1px; }
+.page .option .code { white-space: pre-wrap; padding: 0; margin: 0; border: 0; box-shadow: none; background: none; }
+.option div > * + * { margin-top: .35rem; }
+
+.robot-grid { display: block; width: 100%; margin-block: .25rem .75rem; }
+.robot-grid rect { stroke: #111827; stroke-width: .5; } .robot-grid .open { fill: #ffffff; } .robot-grid .wall { fill: #111827; } .robot-grid .goal { fill: #a9b1bd; }
+@media (prefers-color-scheme: dark) { .robot-grid rect { stroke: #6b7686; } }
+.robot-grid .robot { fill: #0a5cff; }
+.sheet { margin-top: .6rem; font-size: .9375rem; }
+.card .actions { align-items: center; } .card .list .primary { width: auto; }

@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 
-const { snippets } = JSON.parse(readFileSync("content/java/level-2.json", "utf8"));
-const archive = JSON.parse(readFileSync("content/archive/level-2-first-version.json", "utf8")).exercises;
+const { snippets } = JSON.parse(readFileSync("content/pseudocode/algorithms.json", "utf8"));
 const find = (snippet: string, id: string) => snippets.find((s: any) => s.id === snippet).questions.find((q: any) => q.id === id);
 
 /** Fills in the question on the screen from the answer key, or leaves it blank. */
@@ -12,6 +11,7 @@ async function answer(page: Page, question: any, right: boolean) {
   const key = question.answer;
   if (right) {
     if (key.kind === "explain") await item.getByRole("textbox").fill(key.model);
+    if (key.kind === "choice") for (const [i, option] of key.options.entries()) if (option.correct) await item.getByRole(key.pick === 2 ? "checkbox" : "radio").nth(i).check();
     if (key.kind === "output") await item.getByRole("textbox").fill(key.expected);
     if (key.kind === "value") {
       if (key.throws) await item.getByRole("button", { name: "Error" }).click();
@@ -29,6 +29,13 @@ async function answer(page: Page, question: any, right: boolean) {
   await expect(page.getByRole("heading", { name: "Takeaway" })).toBeVisible();
   if (key.kind === "explain") await page.locator(".rate").getByRole("button", { name: right ? "Correct" : "Missed it", exact: true }).click();
 }
+const mainPath = (snippet: any) => `/#/do/${snippet.id}.${snippet.questions[0].id}/main`;
+const codeFits = async (page: Page) => {
+  for (const box of await page.locator(".code").all()) expect(await box.evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
+};
+const easier = snippets.filter((s: any) => s.difficulty !== "hard");
+const hard = snippets.filter((s: any) => s.difficulty === "hard");
+const withDeeper = snippets.find((s: any) => s.questions[0].deeper);
 
 const noSidewaysScroll = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
@@ -37,57 +44,96 @@ test.beforeEach(async ({ page }) => {
   page.on("pageerror", (error) => { throw error; });
 });
 
-test("every round, with the code coming back and changing", async ({ page }) => {
-  test.setTimeout(300_000);
+test("a sprint gives five questions one after the other, with the results at the end", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Practice" }).click();
-  // The first round of each set of eight comes first. Then the sets come back, one after the other.
-  const sets = Array.from({ length: snippets.length / 8 }, (_, set) => set);
-  const order = [...sets.map((set) => [set, 0]), ...sets.flatMap((set) => [[set, 1], [set, 2]])] as [number, number][];
-  for (const [round, [set, turn]] of order.entries()) {
-    const look = ["New code", "Second look", "Third look"][turn]!;
-    await expect(page.getByRole("heading", { name: `${look}, question 1 of 8` })).toBeVisible();
-    await expect(page.getByText(`${round * 8} of ${snippets.length * 3} questions answered`)).toBeVisible();
-    await page.getByRole("button", { name: "Start", exact: true }).click();
-    for (let i = 0; i < 8; i++) {
-      const snippet = snippets[set * 8 + (turn * 3 + i) % 8];
-      const question = snippet.questions[turn];
-      await expect(page.getByRole("heading", { level: 1, name: snippet.title })).toBeVisible();
-      await expect(page.getByText("Something is different this time.")).toHaveCount(question.change && turn > 0 ? 1 : 0);
-      await noSidewaysScroll(page);
-      for (const box of await page.locator(".code").all()) expect(await box.evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
-      await answer(page, question, i !== 2);
-      await noSidewaysScroll(page);
-      await page.getByRole("button", { name: i === 7 ? "See your results" : "Next question" }).click();
-    }
-    await expect(page.getByRole("heading", { name: "7 of 8 correct" })).toBeVisible();
-    await expect(page.getByText("Next comes new code.")).toHaveCount(round < sets.length - 1 ? 1 : 0);
-    await expect(page.locator(".eyebrow")).toHaveText(look);
-    await expect(page.getByText(/\bround\b/i)).toHaveCount(0);
-    await page.getByRole("button", { name: "Back to Practice" }).click();
+  await noSidewaysScroll(page);
+  await page.getByRole("button", { name: "Start Sprint" }).click();
+  for (const [i, snippet] of easier.slice(0, 5).entries()) {
+    await expect(page.getByRole("heading", { level: 1, name: snippet.title })).toBeVisible();
+    await expect(page.getByText(`Sprint, ${i + 1} of 5`)).toBeVisible();
+    await answer(page, snippet.questions[0], i !== 2);
+    await expect(page.getByText(`Sprint, ${i + 1} of 5`)).toBeVisible();
+    await page.getByRole("button", { name: i === 4 ? "See your results" : "Next question" }).click();
   }
-  await expect(page.getByText("You've answered every level 2 question.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "4 of 5 correct" })).toBeVisible();
+  await expect(page.getByText(/^It took \d+ s/)).toBeVisible();
+  await noSidewaysScroll(page);
+  await page.getByRole("button", { name: "Back to Practice" }).click();
+  await expect(page.getByText(`5 of ${snippets.length} questions answered`)).toBeVisible();
+  await page.goto("/#/stats");
+  await expect(page.locator(".bars li").first()).toHaveText(/^Sprint4 of 5/);
 });
 
-// One test for each set of eight snippets, so that they can run side by side.
-for (let set = 0; set < snippets.length / 8; set++) test(`every Go deeper question and follow-up in set ${set + 1} works`, async ({ page }) => {
+test("a strength session asks for the thinking, also without AI, and can be continued or ended", async ({ page }) => {
+  await page.goto("/#/practice");
+  await page.getByRole("button", { name: "Start Strength" }).click();
+  await page.getByLabel("How did you get your answer?").fill("The index moves on after each REMOVE.");
+  await answer(page, hard[0].questions[0], true);
+  await expect(page.getByText("The index moves on after each REMOVE.")).toBeVisible();
+  // A "Go deeper" question leads back to the session.
+  await page.getByRole("button", { name: "Go deeper with this code" }).click();
+  await answer(page, hard[0].questions[0].deeper, true);
+  await page.getByRole("button", { name: "Next question" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: hard[1].title })).toBeVisible();
+  await page.goto("/#/");
+  await page.reload();
+  await expect(page.getByRole("link", { name: "Practice" })).toContainText("Strength, 2 of 3");
+  await page.getByRole("link", { name: "Practice" }).click();
+  await page.getByRole("button", { name: "End this strength session" }).click();
+  await expect(page.getByText(`1 of ${snippets.length} questions answered`)).toBeVisible();
+  await page.goto("/#/past");
+  await expect(page.locator(".list li")).toHaveCount(2);
+});
+
+test("a mode with nothing left for today can't be started", async ({ page }) => {
+  for (const snippet of hard) {
+    await page.goto(mainPath(snippet));
+    await answer(page, snippet.questions[0], false);
+  }
+  await page.goto("/#/practice");
+  await expect(page.getByRole("button", { name: "Start Strength" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Start Sprint" })).toBeEnabled();
+});
+
+test("every question, Go deeper question and follow-up works", async ({ page }) => {
   test.setTimeout(180_000);
-  for (const snippet of snippets.slice(set * 8, (set + 1) * 8)) {
+  for (const snippet of snippets) {
+    await page.goto(mainPath(snippet));
+    await expect(page.locator(".code, .robot-grid").first()).toBeVisible();
+    await noSidewaysScroll(page);
+    await codeFits(page);
+    await answer(page, snippet.questions[0], true);
+    await noSidewaysScroll(page);
+    if (snippet.questions[0].deeper) {
+      await page.getByRole("button", { name: "Go deeper with this code" }).click();
+      await answer(page, snippet.questions[0].deeper, true);
+      await noSidewaysScroll(page);
+    }
     await page.goto(`/#/do/${snippet.id}.follow-up/main`);
-    await expect(page.locator(".code").first()).toBeVisible();
-    for (const box of await page.locator(".code").all()) expect(await box.evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
+    await codeFits(page);
     await answer(page, snippet.followUp.question, true);
     await noSidewaysScroll(page);
-    for (const question of snippet.questions) {
-      await page.goto(`/#/do/${snippet.id}.${question.id}/main`);
-      await answer(page, question, true);
-      await expect(page.getByRole("button", { name: /Next question|See your results|Back to Practice/ })).toBeVisible();
-      await page.getByRole("button", { name: "Go deeper with this code" }).click();
-      await answer(page, question.deeper, true);
-      await noSidewaysScroll(page);
-      await expect(page.getByRole("button", { name: "Go deeper with this code" })).toHaveCount(0);
-    }
   }
+});
+
+test("a question with two answers stops at two, and the feedback explains every option", async ({ page }) => {
+  const snippet = snippets.find((s: any) => s.id === "not-or");
+  await page.goto(mainPath(snippet));
+  const boxes = page.getByRole("checkbox");
+  await boxes.nth(0).check();
+  await page.getByRole("button", { name: "Check my answer" }).click();
+  await expect(page.getByText("You haven't finished answering")).toBeVisible();
+  await boxes.nth(1).check();
+  await expect(boxes.nth(2)).toBeDisabled();
+  await page.reload();
+  await expect(boxes.nth(1)).toBeChecked();
+  await page.getByRole("button", { name: "Check my answer" }).click();
+  await expect(page.locator(".badge")).toHaveText("Missed");
+  await expect(page.getByText("Your answer, correct", { exact: true })).toHaveCount(1);
+  await expect(page.getByText("Your answer, not correct")).toHaveCount(1);
+  await expect(page.getByText("Correct answer", { exact: true })).toHaveCount(1);
+  for (const { why } of snippet.questions[0].answer.options) await expect(page.locator(".options")).toContainText(why.replaceAll("`", ""));
 });
 
 test("a missed question comes back the next day and clears", async ({ page }) => {
@@ -142,7 +188,7 @@ test("something answered correctly comes back for review a week later", async ({
 
 test("a review can be brought up right away, again and again", async ({ page }) => {
   await page.clock.setFixedTime(new Date(2027, 0, 4, 20));
-  const [snippet] = snippets;
+  const snippet = withDeeper;
   await page.goto("/#/follow-ups");
   await expect(page.getByRole("button", { name: "Review one now" })).toHaveCount(0);
   await page.goto(`/#/do/${snippet.id}.${snippet.questions[0].id}/main`);
@@ -167,58 +213,16 @@ test("a review can be brought up right away, again and again", async ({ page }) 
   await expect(page.getByRole("link", { name: "Stats" })).toContainText("1 of 1 correct");
 });
 
-test("progress from the first version of the app is kept", async ({ page }) => {
-  await page.clock.setFixedTime(new Date(2027, 0, 5, 7));
-  const rating = (verdict: string, by: string) => ({ verdict, by, at: "2027-01-04T10:00:00.000Z" });
-  const saved = {
-    version: 1, level: null,
-    attempts: [
-      {
-        id: "old-1", exerciseId: "branch-order", part: "main", submittedAt: "2027-01-04T10:00:00.000Z",
-        answers: { output: { kind: "output", text: "7 4" }, branches: { kind: "output", text: "2 1 3" }, order: { kind: "explain", text: "My old words" } },
-        ratings: { output: rating("missed", "app"), branches: rating("correct", "app"), order: rating("correct", "self") },
-      },
-      {
-        id: "old-2", exerciseId: "new-highs", part: "main", submittedAt: "2027-01-04T10:05:00.000Z",
-        answers: { trace: { kind: "trace", rows: [["1", "5", "0"]] }, purpose: { kind: "explain", text: "Not rated yet" }, equal: { kind: "output", text: "9 3" } },
-        ratings: { trace: rating("missed", "app"), equal: rating("correct", "app") },
-      },
-    ],
-    drafts: { "account-update/main": { output: { kind: "output", text: "30" } } },
-    flags: [{ id: "f", exerciseId: "branch-order", part: "main", note: "Confusing", at: "2027-01-04T10:00:00.000Z" }],
-  };
-  await page.addInitScript((text) => { if (!localStorage.getItem("code-reading-gym/progress")) localStorage.setItem("code-reading-gym/progress", text); }, JSON.stringify(saved));
-  await page.goto("/");
-  await expect(page.getByRole("link", { name: "Practice" })).toContainText("1 answer to rate");
-  await page.goto("/#/practice");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Not rated yet")).toBeVisible();
-  await page.locator(".rate").getByRole("button", { name: "Correct", exact: true }).click();
-  await page.goto("/#/past");
-  await page.getByRole("link", { name: archive[0].title }).click();
-  await expect(page.getByText("My old words")).toBeVisible();
-  await expect(page.locator(".questions > li")).toHaveCount(3);
-  await page.goto("/#/flags");
-  await expect(page.getByText(archive[0].title)).toBeVisible();
-  await page.goto("/#/follow-ups");
-  await expect(page.getByRole("button", { name: "Try follow-up" })).toHaveCount(2);
-  await page.goto("/#/practice");
-  await expect(page.getByRole("button", { name: "Start", exact: true })).toBeVisible();
-  const after = await page.evaluate(() => JSON.parse(localStorage.getItem("code-reading-gym/progress")!));
-  expect(after.attempts).toHaveLength(2);
-  expect(after.attempts[0]).toEqual(saved.attempts[0]);
-});
-
 test("drafts and unrated answers survive closing the app", async ({ page }) => {
-  const question = find("shared-pairs", "call");
-  await page.goto("/#/do/shared-pairs.call/main");
-  await page.getByRole("textbox").fill("0");
+  const question = find("three-ifs", "shown");
+  await page.goto("/#/do/three-ifs.shown/main");
+  await page.getByRole("textbox").fill("pass");
   await page.reload();
-  await expect(page.getByRole("textbox")).toHaveValue("0");
+  await expect(page.getByRole("textbox")).toHaveValue("pass");
   await page.getByRole("button", { name: "Check my answer" }).click();
   await expect(page.locator(".note")).toHaveText(question.answer.commonWrong[0].why.replaceAll("`", ""));
-  await page.goto("/#/do/shared-pairs.purpose/main");
-  await page.getByRole("textbox").fill("It counts equal pairs.");
+  await page.goto("/#/do/all-positive.reveals/deeper");
+  await page.getByRole("textbox").fill("Take it out of the loop.");
   await page.getByRole("button", { name: "Check my answer" }).click();
   await page.goto("/#/practice");
   await page.reload();
@@ -228,14 +232,14 @@ test("drafts and unrated answers survive closing the app", async ({ page }) => {
 
 test("copying for a chat, and flagging a problem", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  const question = find("trim-ends", "two-letters");
-  await page.goto("/#/do/trim-ends.two-letters/main");
+  const question = find("three-ifs", "shown");
+  await page.goto("/#/do/three-ifs.shown/main");
   await answer(page, question, true);
   await page.getByRole("button", { name: "Copy for chat" }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(question.prompt);
   await expect(page.getByRole("button", { name: "Flag a problem" })).toHaveCount(0);
-  await page.goto("/#/do/trim-ends.two-letters/main");
+  await page.goto("/#/do/three-ifs.shown/main");
   await page.getByRole("button", { name: "Flag a problem" }).click();
   await expect(page.getByLabel("What's wrong or confusing?")).toHaveAttribute("autocapitalize", "none");
   await page.getByLabel("What's wrong or confusing?").fill("Unclear prompt");
@@ -244,11 +248,11 @@ test("copying for a chat, and flagging a problem", async ({ page, context }) => 
   await expect(page.getByText("Unclear prompt")).toBeVisible();
   await page.getByRole("button", { name: "Copy all" }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\(trim-ends\.two-letters, #[0-9a-f]{8}\): Unclear prompt$/);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\(three-ifs\.shown, #[0-9a-f]{8}\): Unclear prompt$/);
 });
 
 test("rating a question takes one tap, and a dropped one doesn't come back", async ({ page }) => {
-  const [first] = snippets;
+  const first = withDeeper;
   await page.goto(`/#/do/${first.id}.${first.questions[0].id}/main`);
   await expect(page.getByRole("group", { name: "Rate this question" })).toHaveCount(0);
   await answer(page, first.questions[0], true);
@@ -298,8 +302,8 @@ test("dropping a missed follow-up doesn't claim that it was answered correctly",
 
 test("an added first capital counts as correct, and the feedback says so", async ({ page }) => {
   const note = page.getByText("You have a capital first letter where the exact answer has a lowercase one.");
-  const { expected } = find("word-change", "prints").answer;
-  await page.goto("/#/do/word-change.prints/main");
+  const { expected } = find("three-ifs", "shown").answer;
+  await page.goto("/#/do/three-ifs.shown/main");
   await page.getByRole("textbox").fill(expected[0].toUpperCase() + expected.slice(1));
   await page.getByRole("button", { name: "Check my answer" }).click();
   await expect(page.locator(".badge")).toHaveText("Correct");
@@ -309,17 +313,17 @@ test("an added first capital counts as correct, and the feedback says so", async
 
 test("the code can be brought back while reading the feedback", async ({ page, isMobile }) => {
   test.skip(!isMobile, "On a wide screen the code stays beside the question.");
-  await page.goto("/#/do/shared-pairs.purpose/main");
-  await answer(page, find("shared-pairs", "purpose"), true);
-  await page.getByRole("button", { name: "Next question" }).scrollIntoViewIfNeeded();
+  await page.goto("/#/do/remove-in-loop.left/main");
+  await answer(page, find("remove-in-loop", "left"), true);
+  await page.getByRole("button", { name: "Back to Practice", exact: true }).scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Show code" }).click();
-  await expect(page.getByRole("dialog").getByLabel("Java code")).toBeVisible();
+  await expect(page.getByRole("dialog").getByLabel("Pseudocode")).toBeVisible();
   await page.getByRole("button", { name: "Back to the question" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
 });
 
 test("an icon shows its name when pointed at or held, and holding it doesn't press it", async ({ page }) => {
-  await page.goto("/#/do/shared-pairs.purpose/main");
+  await page.goto("/#/do/remove-in-loop.left/main");
   const name = page.locator(".icon-name");
   const flag = page.getByRole("button", { name: "Flag a problem" });
   await flag.hover();
@@ -356,13 +360,13 @@ test("the app opens with no connection", async ({ page, context }) => {
   // Every alphabet's file includes the space, which is what check() tests by default, so name some letters.
   await expect.poll(() => page.evaluate(() => document.fonts.check('16px "Inter Variable"', "Practice"))).toBe(true);
   await page.getByRole("link", { name: "Practice" }).click();
-  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "Start Sprint" }).click();
   await expect(page.getByRole("heading", { level: 1, name: snippets[0].title })).toBeVisible();
   expect(await page.evaluate(() => document.fonts.check('16px "JetBrains Mono Variable"'))).toBe(true);
 });
 
-const written = "/#/do/filtered-average.purpose/main";
-const reply = { verdict: "partly", right: "You saw that it is an `average`.", fix: "Only positive numbers count.", counterexample: "" };
+const written = "/#/do/all-positive.reveals/deeper";
+const reply = { verdict: "partly", right: "You saw that `result` is the problem.", fix: "The loop still replaces it.", counterexample: "" };
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
 async function turnOnAi(page: Page) {
   await page.goto("/#/");
@@ -382,7 +386,7 @@ test("the AI checks a written answer, and the learner can overrule it", async ({
   await turnOnAi(page);
   await page.goto(written);
   await expect(page.getByRole("textbox")).toHaveAttribute("autocapitalize", "none");
-  await page.getByRole("textbox").fill("It gives the average.");
+  await page.getByRole("textbox").fill("Start with false.");
   await page.getByRole("button", { name: "Check my answer" }).click();
   await expect(page.getByRole("heading", { name: "What to fix" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Try this example" })).toHaveCount(0);
@@ -391,21 +395,21 @@ test("the AI checks a written answer, and the learner can overrule it", async ({
   await page.getByRole("button", { name: "Correct", exact: true }).click();
   await expect(page.locator(".badge")).toHaveText("Correct");
   await page.reload();
-  await expect(page.getByText("Only positive numbers count.")).toBeVisible();
+  await expect(page.getByText("The loop still replaces it.")).toBeVisible();
   await expect(page.locator(".badge")).toHaveText("Correct");
-  expect(requests).toEqual([{ passcode: "Bearer open%20sesame", body: { item: "filtered-average.purpose", part: "main", question: "purpose", answer: "It gives the average." } }]);
+  expect(requests).toEqual([{ passcode: "Bearer open%20sesame", body: { item: "all-positive.reveals", part: "deeper", question: "deeper", answer: "Start with false." } }]);
 });
 
 test("a fully correct answer isn't described as partly right, and a missing fix is admitted", async ({ page }) => {
-  let next = { verdict: "correct", right: "You saw that only positive numbers count.", fix: "", counterexample: "" };
+  let next = { verdict: "correct", right: "You saw that the loop replaces it.", fix: "", counterexample: "" };
   await page.route("https://feedback.test/feedback", (route) => route.request().method() === "OPTIONS"
     ? route.fulfill({ status: 204, headers: cors }) : route.fulfill({ json: next, headers: cors }));
   await turnOnAi(page);
   const check = async () => {
     await page.goto(written);
-    await page.getByRole("textbox").fill("The average of the positive numbers.");
+    await page.getByRole("textbox").fill("Take it out of the loop.");
     await page.getByRole("button", { name: "Check my answer" }).click();
-    await expect(page.getByText("You saw that only positive numbers count.")).toBeVisible();
+    await expect(page.getByText("You saw that the loop replaces it.")).toBeVisible();
   };
   await check();
   await expect(page.getByRole("heading", { name: "The AI found nothing to fix." })).toBeVisible();
@@ -417,15 +421,6 @@ test("a fully correct answer isn't described as partly right, and a missing fix 
   await expect(page.getByText("The AI didn't say what was missing.")).toBeVisible();
 });
 
-test("handled flags are removed when the app opens, and newer ones on the same question stay", async ({ page }) => {
-  const flag = (id: string, at: string, note: string) => ({ id, exerciseId: "starts-with-a.banana", part: "deeper", note, at });
-  const saved = { version: 1, level: null, attempts: [], drafts: {}, flags: [flag("a", "2026-12-26T17:00:00.000Z", "Handled"), flag("b", "2026-12-28T10:00:00.000Z", "Still open")] };
-  await page.addInitScript((text) => localStorage.setItem("code-reading-gym/progress", text), JSON.stringify(saved));
-  await page.goto("/#/flags");
-  await expect(page.getByText("Still open")).toBeVisible();
-  await expect(page.getByText("Handled", { exact: true })).toHaveCount(0);
-});
-
 test("when the AI can't be reached, the learner can rate the answer or try again", async ({ page }) => {
   let online = false;
   await page.route("https://feedback.test/feedback", (route) => {
@@ -434,7 +429,7 @@ test("when the AI can't be reached, the learner can rate the answer or try again
   });
   await turnOnAi(page);
   await page.goto(written);
-  await page.getByRole("textbox").fill("It gives the average.");
+  await page.getByRole("textbox").fill("Start with false.");
   await page.getByRole("button", { name: "Check my answer" }).click();
   await expect(page.getByText("You may be offline.")).toBeVisible();
   await expect(page.getByText("Check your wording")).toBeVisible();
@@ -442,7 +437,7 @@ test("when the AI can't be reached, the learner can rate the answer or try again
   await expect(page.locator(".badge")).toHaveText("Missed");
   online = true;
   await page.getByRole("button", { name: "Try the AI again" }).click();
-  await expect(page.getByText("Only positive numbers count.")).toBeVisible();
+  await expect(page.getByText("The loop still replaces it.")).toBeVisible();
   await expect(page.locator(".badge")).toHaveText("Missed");
 });
 
@@ -452,12 +447,12 @@ test("the app shows why the AI couldn't answer", async ({ page }) => {
     : route.fulfill({ status: 502, json: { error: "Google didn't accept the server's AI key. (Error 400)" }, headers: cors }));
   await turnOnAi(page);
   await page.goto(written);
-  await page.getByRole("textbox").fill("It gives the average.");
+  await page.getByRole("textbox").fill("Start with false.");
   await page.getByRole("button", { name: "Check my answer" }).click();
   await expect(page.getByText("Google didn't accept the server's AI key. (Error 400)")).toBeVisible();
 });
 
-const chain = "/#/do/branch-order.chain/main";
+const chain = "/#/do/count-until.follow-up/main";
 /** Stands in for the feedback server. Each address has its own reply, and `sent` collects the requests. */
 async function standIn(page: Page, replies: Record<string, () => object>) {
   const sent: { path: string; body: any }[] = [];
@@ -472,23 +467,23 @@ async function standIn(page: Page, replies: Record<string, () => object>) {
 }
 
 test("the AI responds to the thinking behind a marked answer, without changing the mark", async ({ page }) => {
-  const thinking = { verdict: "missed", right: "", fix: "The first `if` runs, not the second.", counterexample: "With 7 it still prints 1." };
+  const thinking = { verdict: "missed", right: "", fix: "It repeats until `n < 5` is true.", counterexample: "With 4 it displays 4." };
   const sent = await standIn(page, { "/reasoning": () => thinking });
   await turnOnAi(page);
   await page.goto(chain);
   await page.getByRole("button", { name: "Explain your thinking" }).click();
   await expect(page.getByLabel("Explain your thinking (optional)")).toHaveAttribute("autocapitalize", "none");
-  await page.getByLabel("Explain your thinking (optional)").fill("12 is over 10, so the second one runs.");
+  await page.getByLabel("Explain your thinking (optional)").fill("It repeats while n is under 5.");
   await page.reload();
-  await expect(page.getByLabel("Explain your thinking (optional)")).toHaveValue("12 is over 10, so the second one runs.");
-  await page.getByRole("textbox").first().fill("1");
+  await expect(page.getByLabel("Explain your thinking (optional)")).toHaveValue("It repeats while n is under 5.");
+  await page.getByRole("textbox").first().fill("2.5");
   await page.getByRole("button", { name: "Check my answer" }).click();
   await expect(page.getByRole("heading", { name: "Your thinking doesn't fit the code." })).toBeVisible();
   await expect(page.locator(".badge")).toHaveText("Correct");
   await noSidewaysScroll(page);
   await page.reload();
-  await expect(page.getByText("With 7 it still prints 1.")).toBeVisible();
-  expect(sent).toEqual([{ path: "/reasoning", body: { item: "branch-order.chain", part: "main", question: "chain", answer: "1", verdict: "correct", thinking: "12 is over 10, so the second one runs." } }]);
+  await expect(page.getByText("With 4 it displays 4.")).toBeVisible();
+  expect(sent).toEqual([{ path: "/reasoning", body: { item: "count-until.follow-up", part: "main", question: "halves", answer: "2.5", verdict: "correct", thinking: "It repeats while n is under 5." } }]);
   await page.goto(chain);
   await page.getByRole("button", { name: "Explain your thinking" }).click();
   await expect(page.getByLabel("Explain your thinking (optional)")).toHaveValue("");
@@ -496,16 +491,16 @@ test("the AI responds to the thinking behind a marked answer, without changing t
 
 test("the learner can ask about the code, more than once", async ({ page }) => {
   let number = 0;
-  const sent = await standIn(page, { "/ask": () => ({ reply: `Reply ${++number} about \`else\`.` }) });
+  const sent = await standIn(page, { "/ask": () => ({ reply: `Reply ${++number} about \`UNTIL\`.` }) });
   await turnOnAi(page);
   await page.goto(chain);
-  await page.getByRole("textbox").first().fill("6");
+  await page.getByRole("textbox").first().fill("2");
   await page.getByRole("button", { name: "Check my answer" }).click();
   await expect(page.locator(".badge")).toHaveText("Missed");
   await expect(page.getByRole("heading", { name: "Your thinking" })).toHaveCount(0);
   await page.getByRole("button", { name: "Ask about this" }).click();
   await expect(page.getByLabel("What do you want to know about this code?")).toHaveAttribute("autocapitalize", "none");
-  await page.getByLabel("What do you want to know about this code?").fill("Why isn't it 6?");
+  await page.getByLabel("What do you want to know about this code?").fill("Why isn't it 2?");
   await page.getByRole("button", { name: "Ask the AI" }).click();
   await expect(page.getByText("Reply 1 about")).toBeVisible();
   await page.getByRole("button", { name: "Ask something else" }).click();
@@ -516,14 +511,14 @@ test("the learner can ask about the code, more than once", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("Reply 1 about")).toBeVisible();
   expect(sent.map((s) => s.path)).toEqual(["/ask", "/ask"]);
-  expect(sent[1]!.body).toMatchObject({ verdict: "missed", answer: "6", thinking: "", ask: "And with 8?", earlier: [{ ask: "Why isn't it 6?", reply: "Reply 1 about `else`." }] });
+  expect(sent[1]!.body).toMatchObject({ verdict: "missed", answer: "2", thinking: "", ask: "And with 8?", earlier: [{ ask: "Why isn't it 2?", reply: "Reply 1 about `UNTIL`." }] });
 });
 
 test("a question that can't be sent is kept, and nothing new shows while AI feedback is off", async ({ page }) => {
   await page.route("https://feedback.test/**", (route) => route.abort());
   await page.goto(chain);
   await expect(page.getByRole("button", { name: "Explain your thinking" })).toHaveCount(0);
-  await page.getByRole("textbox").fill("1");
+  await page.getByRole("textbox").fill("2.5");
   await page.getByRole("button", { name: "Check my answer" }).click();
   await expect(page.getByRole("heading", { name: "Takeaway" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Ask about this" })).toHaveCount(0);
@@ -535,35 +530,6 @@ test("a question that can't be sent is kept, and nothing new shows while AI feed
   await page.getByRole("button", { name: "Ask the AI" }).click();
   await expect(page.getByText("You may be offline.")).toBeVisible();
   await expect(page.getByLabel("What do you want to know about this code?")).toHaveValue("Why?");
-});
-
-test("the code box handles Tab and Enter, and the keyboard can still leave it", async ({ page }) => {
-  await page.goto("/#/do/zero-negatives.contents/deeper");
-  const box = page.getByRole("textbox");
-  const { height } = (await box.boundingBox())!;
-  expect(height).toBeGreaterThan(180);
-  await box.focus();
-  await page.keyboard.type("for (int i = 0;;)");
-  await page.keyboard.press("Enter");
-  await page.keyboard.type("{");
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Tab");
-  await page.keyboard.type("a();");
-  await page.keyboard.press("Enter");
-  await page.keyboard.type("b();");
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.type("}");
-  await expect(box).toHaveValue("for (int i = 0;;)\n{\n    a();\n    b();\n}");
-  await page.getByRole("button", { name: "Indent", exact: true }).click();
-  await expect(box).toHaveValue(/ {4}$/);
-  await expect(box).toBeFocused();
-  await page.keyboard.press("Escape");
-  await page.keyboard.press("Tab");
-  await expect(box).not.toBeFocused();
-  await noSidewaysScroll(page);
-  await page.getByRole("button", { name: "Check my answer" }).click();
-  await expect(page.locator(".mine")).toHaveText(/ {4}a\(\);/);
 });
 
 const inked = (page: Page) => page.locator("canvas").evaluate((c) => {
@@ -613,14 +579,14 @@ test("scratch pad notes follow the question to its feedback, and are then cleare
   expect(await inked(page)).toBe(true);
   await page.reload();
   expect(await inked(page)).toBe(true);
-  await page.getByRole("textbox").fill("1");
+  await page.getByRole("textbox").fill("2.5");
   await page.getByRole("button", { name: "Check my answer" }).click();
   await expect(page.getByRole("heading", { name: "Takeaway" })).toBeVisible();
   expect(await inked(page)).toBe(true);
   const review = page.url();
   await page.reload();
   expect(await inked(page)).toBe(true);
-  await page.getByRole("button", { name: "Next question" }).click();
+  await page.getByRole("button", { name: "Back to Practice", exact: true }).click();
   await expect(page.locator("canvas")).toHaveCount(0);
   await page.goto(review);
   await expect(page.getByRole("heading", { name: "Takeaway" })).toBeVisible();
@@ -669,7 +635,7 @@ test("the home screen fits without scrolling, and Stats counts each question onc
     await noSidewaysScroll(page);
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
   }
-  await expect(page.getByRole("heading", { level: 1, name: "Code Reading Gym" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "CSP Gym" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Stats" })).toContainText("2 of 2 correct");
   await page.getByRole("link", { name: "Stats" }).click();
   await expect(page.locator(".score")).toHaveText("2 of 2 correct so far");
@@ -681,7 +647,7 @@ test("Back goes up one level, and is missing where it would only repeat Home", a
   const header = page.locator("main > header");
   const up = (name: string) => header.getByRole("link", { name: `Back to ${name}`, exact: true });
   const title = (name: string) => expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
-  for (const [path, name] of [["practice", "Practice"], ["follow-ups", "Follow-ups"], ["stats", "Stats"], ["ai", "Sync and AI feedback"], ["round/2/1", "0 of 8 correct"]]) {
+  for (const [path, name] of [["practice", "Practice"], ["follow-ups", "Follow-ups"], ["stats", "Stats"], ["ai", "Sync and AI feedback"]]) {
     await page.goto(`/#/${path}`);
     await title(name!);
     await expect(header.getByRole("link", { name: "Home", exact: true })).toBeVisible();
@@ -689,7 +655,7 @@ test("Back goes up one level, and is missing where it would only repeat Home", a
   }
   const [first, second] = snippets;
   await page.goto("/#/practice");
-  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "Start Sprint" }).click();
   await expect(up("Practice")).toBeVisible();
   await answer(page, first.questions[0], true);
   await page.getByRole("button", { name: "Next question" }).click();
@@ -707,10 +673,17 @@ test("Back goes up one level, and is missing where it would only repeat Home", a
   await title("Past answers");
   await up("Stats").click();
   await title("Stats");
-  await page.goto("/#/round/2/1");
+  for (const snippet of easier.slice(1, 5)) {
+    await page.goto(mainPath(snippet));
+    await answer(page, snippet.questions[0], true);
+  }
+  await page.getByRole("button", { name: "See your results" }).click();
+  await title("5 of 5 correct");
   await page.locator(".round a").first().click();
   await up("results").click();
-  await title("1 of 8 correct");
+  await title("5 of 5 correct");
+  await up("Practice").click();
+  await title("Practice");
   await page.goto("/#/flags");
   await up("Stats").click();
   await title("Stats");

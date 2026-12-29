@@ -3,7 +3,7 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 import { ProgressRecord } from "../server/src/record";
 import { recordStorage } from "../tests/record-storage.mjs";
 
-const { snippets } = JSON.parse(readFileSync("content/java/level-2.json", "utf8"));
+const { snippets } = JSON.parse(readFileSync("content/pseudocode/algorithms.json", "utf8"));
 const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
 
 /** Stands in for the server: the real progress record, shared by every device in a test. */
@@ -38,7 +38,7 @@ async function turnOn(page: Page, passcode = "open sesame") {
 /** Answers the next question by leaving it blank, and rates it if needed. */
 async function answerNext(page: Page) {
   await page.goto("/#/practice");
-  await page.getByRole("button", { name: /^Start$|Next question/ }).click();
+  await page.getByRole("button", { name: /^Start( Sprint)?$|Next question/ }).click();
   await page.getByRole("button", { name: "Check my answer" }).click();
   await page.getByRole("button", { name: "Check it anyway" }).click();
   await expect(page.getByRole("heading", { name: "Takeaway" })).toBeVisible();
@@ -129,7 +129,7 @@ test("a wrong passcode is explained, and turning sync off stops it", async ({ br
 test("removing a flag removes it on the other device", async ({ browser }) => {
   const server = standIn();
   const [mac, pad] = [await device(browser, server), await device(browser, server)];
-  await mac.goto("/#/do/trim-ends.two-letters/main");
+  await mac.goto("/#/do/three-ifs.shown/main");
   await mac.getByRole("button", { name: "Flag a problem" }).click();
   await mac.getByLabel("What's wrong or confusing?").fill("Unclear");
   await mac.getByRole("button", { name: "Save flag" }).click();

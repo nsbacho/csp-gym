@@ -1,4 +1,4 @@
-// A small private server that syncs progress between devices, and asks an AI about the learner's answers. It keeps the AI key out of the app.
+// The app's server. It hands out the app itself, syncs progress between devices, and asks an AI about the learner's answers. It keeps the AI key out of the app.
 import { findItem, type Item, type Question } from "../../src/content";
 import { type Exchange, type FeedbackRequest, isAiReply, MAX_ANSWER, MAX_EARLIER } from "../../src/feedback";
 import { isHandled, shortId } from "../../src/flags";
@@ -16,8 +16,6 @@ export { ProgressRecord } from "./record";
 
 interface Limit { limit: (options: { key: string }) => Promise<{ success: boolean }> }
 export interface Env extends Settings, PeopleSettings {
-  /** The app's address. Browsers block other sites from reading replies. */
-  APP_ORIGIN: string;
   /** Optional. Whoever has it can read the owner's open flags and question ratings, and nothing else. */
   READ_KEY?: string;
   LIMIT: Limit;
@@ -82,7 +80,6 @@ function isSyncItem(value: unknown): value is SyncItem {
   if (!isObject(value) || !isText(value.id, 100) || !isObject(value.body)) return false;
   const { kind, id, body } = value;
   if (JSON.stringify(body).length > MAX_SYNC_ITEM) return false;
-  if (kind === "level") return id === "level" && Number.isInteger(body.level) && typeof body.at === "string";
   if (kind === "flag") return body.removed === true || (body.id === id && isText(body.exerciseId) && isText(body.part) && typeof body.note === "string" && isDate(body.at));
   if (kind === "opinion") {
     return isText(body.exerciseId) && isText(body.part) && id === `${body.exerciseId}/${body.part}`
@@ -129,7 +126,9 @@ async function readList(list: "flags" | "ratings", request: Request, env: Env): 
 }
 
 async function answer(request: Request, env: Env): Promise<Result> {
-  const { pathname } = new URL(request.url);
+  // Cloudflare serves the app's own files, so only addresses under /api/ and missing files get here.
+  const [, pathname] = /^\/api(\/.*)$/.exec(new URL(request.url).pathname) ?? [];
+  if (pathname === undefined) return problem(404, "Not found");
   if (pathname === "/flags" || pathname === "/ratings") return request.method === "GET" ? readList(pathname === "/flags" ? "flags" : "ratings", request, env) : problem(405, "Use GET");
   const task = TASKS[pathname];
   if (!task && pathname !== "/sync") return problem(404, "Not found");
@@ -161,12 +160,7 @@ async function answer(request: Request, env: Env): Promise<Result> {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const headers = {
-      "Access-Control-Allow-Origin": env.APP_ORIGIN, "Access-Control-Allow-Headers": "Authorization, Content-Type",
-      "Access-Control-Allow-Methods": "POST", "Access-Control-Max-Age": "86400", Vary: "Origin", "Cache-Control": "no-store",
-    };
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const { status, body } = await answer(request, env);
-    return Response.json(body, { status, headers });
+    return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
   },
 };

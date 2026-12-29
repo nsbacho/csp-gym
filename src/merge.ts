@@ -4,13 +4,12 @@ import type { Attempt, Flag, Progress, Rating } from "./progress";
 
 export const opinionId = ({ exerciseId, part }: Pick<Opinion, "exerciseId" | "part">) => `${exerciseId}/${part}`;
 
-/** One thing that is synced. Drafts, scratch pad notes and the passcode stay on the device. */
+/** One thing that is synced. Drafts, scratch pad notes, the open session and the passcode stay on the device. */
 export type Item =
   | { kind: "attempt"; id: string; body: Attempt }
   /** A removed flag is kept as a mark, so that a device that still has the flag removes it too. */
   | { kind: "flag"; id: string; body: Flag | { removed: true } }
-  | { kind: "opinion"; id: string; body: Opinion }
-  | { kind: "level"; id: "level"; body: { level: number; at: string } };
+  | { kind: "opinion"; id: string; body: Opinion };
 
 /**
  * 2 added opinions. Apps that don't send a format take every kind they don't know for a flag, so the server leaves
@@ -50,7 +49,6 @@ export function mergeItems(a: Item, b: Item): Item {
   if (a.kind === "attempt" && b.kind === "attempt") return { ...a, body: mergeAttempts(a.body, b.body) };
   if (a.kind === "flag" && b.kind === "flag") return "removed" in b.body && !("removed" in a.body) ? b : a;
   if (a.kind === "opinion" && b.kind === "opinion") return b.body.at > a.body.at ? b : a;
-  if (a.kind === "level" && b.kind === "level") return b.body.at > a.body.at ? b : a;
   return a;
 }
 
@@ -62,7 +60,6 @@ export function toItems(progress: Progress): Item[] {
     ...progress.flags.map((body): Item => ({ kind: "flag", id: body.id, body })),
     ...(progress.removedFlags ?? []).map((id): Item => ({ kind: "flag", id, body: { removed: true } })),
     ...(progress.opinions ?? []).map((body): Item => ({ kind: "opinion", id: opinionId(body), body })),
-    ...(progress.level === null ? [] : [{ kind: "level", id: "level", body: { level: progress.level, at: progress.levelAt ?? "" } } as Item]),
   ];
 }
 
@@ -71,21 +68,19 @@ function fromItems(progress: Progress, items: Item[]): Progress {
   const flags: Flag[] = [];
   const removedFlags: string[] = [];
   const opinions: Opinion[] = [];
-  let { level, levelAt } = progress;
   for (const item of items) {
     if (item.kind === "attempt") attempts.push(item.body);
-    else if (item.kind === "level") ({ level, at: levelAt } = item.body);
     else if (item.kind === "opinion") opinions.push(item.body);
     else if (item.kind === "flag") {
       if ("removed" in item.body) removedFlags.push(item.id);
       else flags.push(item.body);
     }
   }
-  // Rounds and mistakes depend on the order in which the answers were given.
+  // Sessions and mistakes depend on the order in which the answers were given.
   const order = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   attempts.sort((a, b) => order(a.submittedAt, b.submittedAt));
   flags.sort((a, b) => order(a.at, b.at));
-  return { ...progress, attempts, flags, removedFlags, opinions, level, ...(levelAt !== undefined && { levelAt }) };
+  return { ...progress, attempts, flags, removedFlags, opinions };
 }
 
 /** A short fingerprint (cyrb53) of what the server is known to have. It shows which items still have to be sent. */

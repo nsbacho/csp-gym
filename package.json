@@ -1,5 +1,5 @@
 {
-  "name": "code-reading-gym",
+  "name": "csp-gym",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,7 @@
     "test:app": "playwright test",
     "test:checker": "node --test tests/*.test.mjs",
     "test:ai": "node tools/judge.mjs",
-    "check": "node tools/check.mjs content/java/*.json"
+    "check": "node tools/check.mjs content/pseudocode/*.json"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
