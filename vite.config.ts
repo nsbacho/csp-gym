@@ -2,12 +2,14 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   // Relative addresses let the app run from any folder.
   base: "./",
   plugins: [
     react(),
     VitePWA({
+      // The preview is a page inside another one, which can't be installed or work offline.
+      disable: mode === "preview",
       registerType: "autoUpdate",
       includeAssets: ["apple-touch-icon.png", "icon.svg"],
       workbox: { globPatterns: ["**/*.{js,css,html,woff2,png,svg}"], navigateFallbackDenylist: [/^\/api\//] },
@@ -29,4 +31,4 @@ export default defineConfig({
     }),
   ],
   test: { include: ["src/**/*.test.ts", "server/src/**/*.test.ts"] },
-});
+}));

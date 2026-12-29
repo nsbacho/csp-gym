@@ -19,6 +19,7 @@ You need Node 22 or later.
 npm install
 npm run dev            # open the app while working on it
 npm run build          # build the app into dist/
+npm run build:preview  # build it without a server or offline use into dist-preview/, to show it on another page
 ```
 
 ## Check it

@@ -199,7 +199,7 @@ function Home({ progress }: ScreenProps) {
             </nav>
           </div>
         </div>
-        {onAppleTouch() && !onHomeScreen() && (
+        {import.meta.env.MODE !== "preview" && onAppleTouch() && !onHomeScreen() && (
           <p className="tip"><strong>Add this to your Home Screen before you start.</strong> Tap Share, then Add to Home Screen. Safari can delete progress after a week without a visit, and the Home Screen app keeps its own progress unless both are syncing.</p>
         )}
       </div>
