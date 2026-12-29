@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a50e0"/><stop offset=".36" stop-color="#1f6cff"/><stop offset=".68" stop-color="#0848cf"/><stop offset="1" stop-color="#0a50e0"/></linearGradient>
-    <linearGradient id="steel" gradientUnits="userSpaceOnUse" x1="76" y1="161" x2="436" y2="351"><stop offset="0" stop-color="#ffffff"/><stop offset=".36" stop-color="#ffffff"/><stop offset=".62" stop-color="#d5dff2"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
-    <!-- C, S and P as one stroke each, with the corners cut like the app's headings. -->
-    <path id="csp" d="M180 178H115L93 200V312L115 334H180M304 178H243L221 200V234L243 256H269L291 278V312L269 334H208M349 351V178H397L419 200V234L397 256H349" fill="none" stroke-width="34" stroke-linejoin="miter"/>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2=".12"><stop offset="0" stop-color="#c9ced6"/><stop offset=".22" stop-color="#eceef2"/><stop offset=".41" stop-color="#d3d8df"/><stop offset=".6" stop-color="#f4f5f8"/><stop offset=".8" stop-color="#c9ced6"/><stop offset="1" stop-color="#eceef2"/></linearGradient>
+    <linearGradient id="cut" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="16.5" y2="3"><stop offset="0" stop-color="#1f2733"/><stop offset=".5" stop-color="#465160"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#blue)"/>
-  <use href="#csp" y="9" stroke="#05338f"/>
-  <use href="#csp" stroke="url(#steel)"/>
+  <rect width="512" height="512" fill="url(#metal)"/>
+  <g fill="none" stroke-width="1.2" stroke-miterlimit="2" transform="translate(58 80.80000000000001) scale(24)">
+    <g stroke="#fff" transform="translate(0 .2)"><path d="M4 0H1L0 1V5L1 6H4M10.25 0H7.25L6.25 1V2L7.25 3H9.25L10.25 4V5L9.25 6H6.25M12.5 6.6V0H15.5L16.5 1V2.5L15.5 3.5H12.5"/><path d="M4 0H1L0 1V5L1 6H4V3H2.1M5.75 -.6V2L6.75 3H8.75L9.75 2V-.6M7.75 3V6.6M11.5 6.6V0L14 2.7L16.5 0V6.6" transform="translate(0 8.6)"/></g>
+    <g stroke="url(#cut)"><path d="M4 0H1L0 1V5L1 6H4M10.25 0H7.25L6.25 1V2L7.25 3H9.25L10.25 4V5L9.25 6H6.25M12.5 6.6V0H15.5L16.5 1V2.5L15.5 3.5H12.5"/><path d="M4 0H1L0 1V5L1 6H4V3H2.1M5.75 -.6V2L6.75 3H8.75L9.75 2V-.6M7.75 3V6.6M11.5 6.6V0L14 2.7L16.5 0V6.6" transform="translate(0 8.6)"/></g>
+  </g>
 </svg>

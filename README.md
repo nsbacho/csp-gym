@@ -58,6 +58,7 @@ From then on, every push to `main` updates the app.
 | `src/merge.ts` | How progress from several devices is combined |
 | `src/App.tsx` | The screens |
 | `src/Icon.tsx` | The icons on the question pages, and how their names are shown |
+| `tools/icon.mjs` | Draws the app icons in `public/` |
 | `server/` | Sync and AI feedback |
 
 ## Sync
