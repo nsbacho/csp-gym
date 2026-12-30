@@ -5,7 +5,7 @@ import { HomeTitle } from "./HomeTitle";
 import { Icon, IconButton, type IconName, IconNames, Titled } from "./Icon";
 import { clearHandled, removeFlags } from "./flags";
 import { CodePanel, InBlocks, Prose } from "./Code";
-import { findItem, findSnippet, followUpOf, type Item, type PartName, type Question, type SectionId, SECTIONS, TYPES } from "./content";
+import { assessed, findItem, findSnippet, followUpOf, type Item, type PartName, type Question, type SectionId, SECTIONS, TYPES } from "./content";
 import {
   type AiReply, aiIsOn, aiIsOnFor, askAboutCode, askAboutThinking, askForFeedback, MAX_ANSWER, MAX_EARLIER, readPasscode, savePasscode, SERVER, writtenAiIsOn,
 } from "./feedback";
@@ -509,6 +509,12 @@ function Review({ progress, update, attempt, item, from }: ScreenProps & { attem
         ))}</ol>
         {item.picture && <section><h2 className="unseen">Picture it</h2><pre className="picture" tabIndex={0}>{item.picture.join("\n")}</pre></section>}
         <section className="takeaway"><h2 className="unseen">Takeaway</h2><span className="title-icon accent" data-name="Takeaway"><Icon name="bulb" /></span><p><Prose>{item.takeaway}</Prose></p></section>
+        <section className="assessed">
+          <h2>What this question assesses</h2>
+          {assessed(item.topics).map(({ bigIdea, topics }) => (
+            <div key={bigIdea}><h3>{bigIdea}</h3><ul>{topics.map((t) => <li key={t.number}><strong>{t.number} {t.name}</strong> {t.about}</li>)}</ul></div>
+          ))}
+        </section>
         {askBox(question)}
         <section className="after" aria-live="polite">
           {!rated ? <p>Rate your answer to finish.</p>

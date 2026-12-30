@@ -565,6 +565,7 @@
         }
       ],
       "followUp": {
+        "topics": ["3.8", "3.10"],
         "intro": "This code is meant to display the sum of the list, but the result is too small. To find the error, the programmer adds the line `DISPLAY(total)` inside the loop.",
         "code": ["list ← [5, 2, 4]", "total ← 0", "i ← 1", "REPEAT UNTIL(i = LENGTH(list))", "{", "  total ← total + list[i]", "  DISPLAY(total)", "  i ← i + 1", "}"],
         "question": {

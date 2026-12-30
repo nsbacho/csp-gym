@@ -7,6 +7,7 @@ import networks from "../content/pseudocode/networks.json";
 import algorithms2 from "../content/pseudocode/algorithms-2.json";
 import creative from "../content/pseudocode/creative.json";
 import data from "../content/pseudocode/data.json";
+import topicList from "../content/topics.json";
 
 export interface Slip { says: string; why: string }
 export interface WrongValue { text?: string; error?: boolean; why: string }
@@ -47,7 +48,7 @@ interface SnippetQuestion extends Question {
   intro?: string;
   change?: Change;
   picture?: string[];
-  deeper?: Omit<Question, "id">;
+  deeper?: Omit<Question, "id"> & { topics?: string[] };
 }
 /** The parts of the exam. More are added here as their exercises are written. */
 export const SECTIONS = {
@@ -79,11 +80,13 @@ export interface Snippet {
   table?: string[][];
   network?: Network;
   code: string[];
+  /** Numbers of topics in the course description. A question, a "Go deeper" question or a follow-up can have its own. */
+  topics: string[];
   /** Shows the code in the block form of the exam. */
   blocks?: boolean;
   takeaway: string;
   questions: SnippetQuestion[];
-  followUp?: { intro?: string; grid?: Grid; table?: string[][]; network?: Network; code: string[]; blocks?: boolean; question: Question & { type: ExerciseType } };
+  followUp?: { intro?: string; grid?: Grid; table?: string[][]; network?: Network; code: string[]; blocks?: boolean; topics?: string[]; question: Question & { type: ExerciseType } };
 }
 
 export type PartName = "main" | "deeper";
@@ -97,6 +100,8 @@ export interface Item {
   snippet: string;
   section: SectionId;
   type: ExerciseType;
+  /** What it assesses, as numbers of topics in the course description. */
+  topics: string[];
   difficulty: Difficulty;
   title: string;
   intro?: string;
@@ -133,6 +138,14 @@ export const TYPES = {
 } as const;
 export type ExerciseType = keyof typeof TYPES;
 
+/** The big ideas and topics that some questions assess, in the order of the course description. */
+export function assessed(numbers: string[]): { bigIdea: string; topics: { number: string; name: string; about: string }[] }[] {
+  return Object.entries(topicList.bigIdeas).flatMap(([n, name]) => {
+    const topics = numbers.filter((t) => t.startsWith(`${n}.`)).map((number) => ({ number, ...topicList.topics[number as keyof typeof topicList.topics] }));
+    return topics.length > 0 ? [{ bigIdea: `Big idea ${n}: ${name}`, topics }] : [];
+  });
+}
+
 /** Applies a question's changes to the snippet's code. The checker makes sure each old text appears once. */
 export const changedCode = (code: string[], change: Change = []) =>
   change.reduce((text, [from, to]) => text.replace(from, () => to), code.join("\n")).split("\n");
@@ -149,16 +162,16 @@ export function partOf({ code, reference }: Program, part: keyof Program["refere
 }
 
 function itemsOf(snippet: Snippet): Item[] {
-  const { id, section, difficulty, takeaway, grid, table, network, blocks } = snippet;
+  const { id, section, difficulty, takeaway, topics, grid, table, network, blocks } = snippet;
   const program = PROGRAMS.find((p) => p.id === snippet.program);
   const passage = PASSAGES.find((p) => p.id === snippet.passage);
-  const shared = { snippet: id, section, difficulty, takeaway };
+  const shared = { snippet: id, section, difficulty, takeaway, topics };
   const mains = snippet.questions.flatMap((q): Item[] => {
       const main: Item = {
         ...shared, grid, table, network, blocks, ...(passage && { passage }), ...(program && { program }), code: snippet.code.length ? changedCode(snippet.code, q.change) : [], id: `${id}.${q.id}`, part: "main", kind: "question",
         type: q.type, title: snippet.title, intro: q.intro ?? snippet.intro, changed: q.change !== undefined, questions: [q], picture: q.picture,
       };
-      return q.deeper ? [main, { ...main, part: "deeper", kind: "deeper", picture: undefined, questions: [{ ...q.deeper, id: "deeper" }] }] : [main];
+      return q.deeper ? [main, { ...main, part: "deeper", kind: "deeper", picture: undefined, topics: q.deeper.topics ?? topics, questions: [{ ...q.deeper, id: "deeper" }] }] : [main];
     });
   if (!snippet.followUp) return mains;
   const { question, ...followUpCode } = snippet.followUp;

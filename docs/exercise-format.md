@@ -12,7 +12,7 @@ All questions are original. Never copy questions from College Board or from prep
 | `status` | `draft` until it has been reviewed, then `ready`. The app shows both |
 | `difficulty` | `easy`, `medium` or `hard`. Sprint uses the first two, Strength uses `hard` |
 | `title`, `intro` | The title must not give the answer away. `intro` is optional |
-| `topics` | Topic numbers from the course description, such as `"3.8"` |
+| `topics` | Topic numbers from the course description, such as `"3.8"`. The feedback shows them as what the question assesses, with the names and descriptions in `content/topics.json`. A `deeper` question or a `followUp` that assesses something else has its own `topics` |
 | `trap` | The misreading that the exercise is about. The learner never sees it |
 | `grid` | Optional, for the robot: `rows` with `#` black, `.` open and `G` goal, `start` as `[row, column]` from 1, and `facing` |
 | `table` | Optional rows of cells. The first row is the heading |

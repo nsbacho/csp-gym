@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { chatText } from "./chat";
-import { findItem, findSnippet, followUpOf, type Item, ITEMS, PASSAGES, PROGRAMS, type Question, SNIPPETS } from "./content";
+import { assessed, findItem, findSnippet, followUpOf, type Item, ITEMS, PASSAGES, PROGRAMS, type Question, SNIPPETS } from "./content";
 import { FITS, MOST_LINES, wrapped } from "./FlowchartDrawing";
 import { Blocks } from "./Blocks";
 import { type Answer, CAPITAL_NOTE, emptyAnswer, isIncomplete, mark, sameValue, valueIsRight } from "./marking";
@@ -219,6 +219,15 @@ describe("sessions", () => {
     const result = sessionResult(progress, "e")!;
     expect(result.seconds).toBe(135);
     expect(breakdown(result.places).halves).toEqual([{ right: 2, total: 2 }, { right: 0, total: 1 }]);
+  });
+  test("every question says what it assesses", () => {
+    for (const item of ITEMS) {
+      const topics = assessed(item.topics).flatMap((idea) => idea.topics);
+      expect(topics.map((t) => t.number).sort()).toEqual([...item.topics].sort());
+      for (const t of topics) expect(t.name && t.about).toBeTruthy();
+    }
+    expect(assessed(findItem("positive-average.follow-up", "main")!.topics).map((i) => i.bigIdea)).toEqual(["Big idea 3: Algorithms and Programming"]);
+    expect(assessed(["3.10", "1.4"]).map((i) => i.bigIdea)).toEqual(["Big idea 1: Creative Development", "Big idea 3: Algorithms and Programming"]);
   });
   describe("written responses", () => {
     const pick = (progress: Progress, mode: "sprint" | "strength" | "endurance", day = 4) => sessionPlaces(progress, buildSession(progress, mode, on(day), "s", "written")).map((p) => p.item);

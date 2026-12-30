@@ -257,6 +257,7 @@
           "tests": [{ "value": "list" }],
           "explanation": "With `i` at 1, the first 4 is removed and the list becomes `[4, 7, 4]`. Now `i` is 2, so the 4 at index 1 is never checked. At `i` = 3, the last 4 is removed.",
           "deeper": {
+            "topics": ["3.8", "3.10"],
             "prompt": "Trace the code. Add a row each time `i ← i + 1` has run.",
             "answer": { "kind": "trace", "after": "i ← i + 1", "columns": ["i", "list"], "rows": [["2", "[4, 7, 4]"], ["3", "[4, 7, 4]"], ["4", "[4, 7]"]], "commonWrong": [
               { "rows": [["2", "[4, 7, 4]"], ["3", "[7, 4]"], ["4", "[7]"]], "why": "When `i` is 2, `list[2]` is 7, not 4, because the elements have shifted. Nothing is removed in that pass." }
@@ -266,6 +267,7 @@
         }
       ],
       "followUp": {
+        "topics": ["3.10"],
         "code": ["words ← [\"a\", \"b\", \"c\"]", "INSERT(words, 2, \"x\")", "REMOVE(words, 3)"],
         "question": {
           "id": "shift", "type": "code-tracing", "prompt": "What is in `words` after the code runs?",

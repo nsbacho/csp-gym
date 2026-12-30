@@ -2,6 +2,7 @@
 // Usage: node tools/check.mjs pack.json [more.json]
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
+import topicList from "../content/topics.json" with { type: "json" };
 import { DESCRIBED, parse, run, runAll, seen, Unclear } from "./pseudocode.mjs";
 
 export const TYPES = ["output-prediction", "code-tracing", "algorithm-recognition", "logical-error", "comparing-solutions", "completing-code", "summarizing", "key-ideas", "written-1", "written-2a", "written-2b", "written-2c"];
@@ -17,12 +18,12 @@ const SHAPES = {
     id: "string", status: "string", difficulty: "string", title: "string", topics: "strings", trap: "string", "intro?": "string", "passage?": "string", "program?": "string",
     "grid?": "object", "table?": "table", "network?": "network", code: "lines", "blocks?": "boolean", takeaway: "string", questions: "list", "followUp?": "object",
   },
-  followUp: { "intro?": "string", "grid?": "object", "table?": "table", "network?": "network", code: "lines", "blocks?": "boolean", question: "object" },
+  followUp: { "intro?": "string", "grid?": "object", "table?": "table", "network?": "network", code: "lines", "blocks?": "boolean", "topics?": "strings", question: "object" },
   question: {
     id: "string", type: "string", "intro?": "string", "change?": "list", prompt: "string", "input?": "string", answer: "object",
     "explanation?": "string", "picture?": "lines", "tests?": "list", "deeper?": "object",
   },
-  deeper: { prompt: "string", "input?": "string", answer: "object", "explanation?": "string", "tests?": "list" },
+  deeper: { "topics?": "strings", prompt: "string", "input?": "string", answer: "object", "explanation?": "string", "tests?": "list" },
   grid: { rows: "strings", start: "list", facing: "string" },
   test: { "before?": "lines", "replace?": "list", "after?": "lines", "value?": "string", "expected?": "string", "inputs?": "strings" },
   explain: { kind: "string", "code?": "boolean", "point?": "boolean", model: "string", lookFor: "strings", slips: "list" },
@@ -311,7 +312,7 @@ export function checkPack(pack) {
     if (!shape(s, "snippet", where)) continue;
     if (!["draft", "ready"].includes(s.status)) say(where, 'status should be "draft" or "ready"');
     if (!DIFFICULTIES.includes(s.difficulty)) say(where, "difficulty should be easy, medium or hard");
-    for (const t of s.topics) if (!/^[1-5]\.\d{1,2}$/.test(t)) say(where, `topic ${quoted(t)} is not an AP CSP topic number`);
+    for (const t of [s, ...(s.questions ?? []).map((q) => q?.deeper), s.followUp].flatMap((part) => part?.topics ?? [])) if (!(t in topicList.topics)) say(where, `topic ${quoted(t)} is not in content/topics.json`);
     if (s.passage !== undefined && !passages[s.passage]) say(where, `the passage ${quoted(s.passage)} doesn't exist`);
     blocksAreFine(s, s.questions, where);
     if (s.program !== undefined && !programs[s.program]) say(where, `the program ${quoted(s.program)} doesn't exist`);

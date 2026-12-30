@@ -75,6 +75,8 @@ test("a strength session asks for the thinking, also without AI, and can be cont
   await page.getByLabel("How did you get your answer?").fill("The index moves on after each REMOVE.");
   await answer(page, hard[0].questions[0], true);
   await expect(page.getByText("The index moves on after each REMOVE.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Big idea 3: Algorithms and Programming" })).toBeVisible();
+  await noSidewaysScroll(page);
   // A "Go deeper" question leads back to the session.
   await page.getByRole("button", { name: "Go deeper with this code" }).click();
   await answer(page, hard[0].questions[0].deeper, true);
@@ -217,6 +219,7 @@ test("written responses come one at a time in Strength, and as a set of four wit
   await page.getByRole("button", { name: "Start Endurance" }).click();
   for (let i = 1; i <= 4; i++) {
     await expect(page.getByText(`${i} of 4, 60 min left`)).toBeVisible();
+    await expect(page.getByText("What this question assesses")).toHaveCount(0);
     await codeFits(page);
     await noSidewaysScroll(page);
     await page.getByRole("textbox").first().fill(`Answer ${i}`);

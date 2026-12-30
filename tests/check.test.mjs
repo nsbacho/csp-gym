@@ -46,7 +46,7 @@ test("two answers that are the same, too few options and unnamed pairs are caugh
 
 test("mistakes in the form are caught", () => {
   finds("two-assignments", (s) => { s.level = 2; delete s.trap; s.topics = ["9.1"]; s.difficulty = "tough"; }, /unknown field "level"/, /missing "trap"/);
-  finds("two-assignments", (s) => { s.topics = ["9.1"]; s.difficulty = "tough"; }, /"9.1" is not an AP CSP topic/, /easy, medium or hard/);
+  finds("two-assignments", (s) => { s.topics = ["9.1"]; s.difficulty = "tough"; }, /"9.1" is not in content/, /easy, medium or hard/);
   finds("count-until", (s) => { s.questions[0].deeper.tests[0].replace[0][0] = "count"; }, /appears \d times, not once/);
   finds("robot-stairs", (s) => { s.grid.rows[0] = "####"; }, /exactly one G/);
 });
