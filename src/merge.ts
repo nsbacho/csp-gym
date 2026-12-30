@@ -19,8 +19,8 @@ export const SYNC_FORMAT = 2;
 
 /** What the app sends: everything the server hasn't confirmed, and the last revision it received. */
 export interface SyncRequest { person?: string; since: number; items: Item[]; format?: number }
-/** `ai` says whether this person may use AI feedback. `items` holds everything newer than `since`. */
-export interface SyncReply { person: string; ai: boolean; rev: number; items: Item[]; format?: number }
+/** `ai` says whether this person may use AI feedback, and `writtenAi` whether also on written responses. `items` holds everything newer than `since`. */
+export interface SyncReply { person: string; ai: boolean; writtenAi?: boolean; rev: number; items: Item[]; format?: number }
 
 /** The learner's own rating wins over the AI's. Otherwise the newer one wins. */
 function betterRating(a: Rating, b: Rating | undefined): Rating {

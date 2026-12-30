@@ -1,11 +1,11 @@
 // Who may use the server. Each person has a passcode, and a separate progress record.
 
-export interface Person { id: string; passcode: string; /** Whether this person may use the AI, which costs credit. */ ai: boolean }
+export interface Person { id: string; passcode: string; /** Whether this person may use the AI, which costs credit. */ ai: boolean; /** Whether the AI may also respond to written responses. Off while this person works on the Create task. */ writtenAi: boolean }
 
 export interface PeopleSettings {
   /** The owner's passcode. */
   PASSCODE: string;
-  /** Optional, for more people: a list such as [{"id":"sam","passcode":"…","ai":false}]. Never change an id, because it names the record. */
+  /** Optional, for more people: a list such as [{"id":"sam","passcode":"…","ai":true,"writtenAi":false}]. Never change an id, because it names the record. */
   PEOPLE?: string;
 }
 
@@ -13,7 +13,8 @@ function others(text: string | undefined): Person[] {
   if (!text) return [];
   try {
     const list = JSON.parse(text) as Partial<Person>[];
-    return list.flatMap(({ id, passcode, ai }) => (id && passcode && id !== "owner" ? [{ id, passcode, ai: ai === true }] : []));
+    // Left out, `writtenAi` is on. Anything else than `true`, such as "false" in quotes, turns it off, because feedback given by mistake can't be taken back.
+    return list.flatMap(({ id, passcode, ai, writtenAi = true }) => (id && passcode && id !== "owner" ? [{ id, passcode, ai: ai === true, writtenAi: writtenAi === true }] : []));
   } catch {
     console.error("The secret PEOPLE isn't valid JSON");
     return [];
@@ -27,7 +28,7 @@ export async function samePasscode(given: string, expected: string): Promise<boo
 }
 
 export async function findPerson(given: string, settings: PeopleSettings): Promise<Person | undefined> {
-  const people = [{ id: "owner", passcode: settings.PASSCODE, ai: true }, ...others(settings.PEOPLE)];
+  const people = [{ id: "owner", passcode: settings.PASSCODE, ai: true, writtenAi: true }, ...others(settings.PEOPLE)];
   const matches = await Promise.all(people.map((p) => samePasscode(given, p.passcode)));
   return people[matches.indexOf(true)];
 }

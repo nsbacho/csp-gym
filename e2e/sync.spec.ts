@@ -9,14 +9,15 @@ const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Head
 /** Stands in for the server: the real progress record, shared by every device in a test. */
 function standIn() {
   const record = new ProgressRecord({ storage: recordStorage() });
-  const server = { online: true, passcode: "Bearer open%20sesame", requests: 0, connect: async (page: Page) => {
+  const server = { online: true, passcode: "Bearer open%20sesame", requests: 0, writtenAi: true, asked: [] as string[], connect: async (page: Page) => {
     await page.route("https://feedback.test/**", async (route) => {
       if (!server.online) return route.abort();
       if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+      if (!route.request().url().endsWith("/sync")) server.asked.push(route.request().postDataJSON().item);
       if (!route.request().url().endsWith("/sync")) return route.fulfill({ status: 502, json: {}, headers });
       server.requests++;
       if (await route.request().headerValue("authorization") !== server.passcode) return route.fulfill({ status: 401, json: {}, headers });
-      await route.fulfill({ json: { person: "owner", ai: true, ...record.sync(route.request().postDataJSON()) }, headers });
+      await route.fulfill({ json: { person: "owner", ai: true, writtenAi: server.writtenAi, ...record.sync(route.request().postDataJSON()) }, headers });
     });
   } };
   return server;
@@ -164,4 +165,32 @@ test("a rating reaches the other device", async ({ browser }) => {
   await expect(pad.getByText(/rated Drop$/)).toBeVisible();
   await pad.getByRole("list").getByRole("link").click();
   await expect(pad.getByLabel("Add a note (optional)")).toHaveValue("Too easy");
+});
+
+test("AI feedback can be off for written responses only", async ({ browser }) => {
+  const server = standIn();
+  server.writtenAi = false;
+  const page = await device(browser, server);
+  await turnOn(page);
+  await expect(page.getByText("AI feedback is on, except for written responses.")).toBeVisible();
+  const answer = async () => {
+    await page.goto("/#/practice");
+    await page.getByLabel("Section").selectOption("Written responses");
+    await page.getByRole("button", { name: "Start Strength" }).click();
+    await page.getByRole("textbox").first().fill("A student.");
+    await page.getByRole("button", { name: "Check my answer" }).click();
+    await expect(page.getByText("What a complete answer has")).toBeVisible();
+  };
+  await answer();
+  await expect(page.getByRole("button", { name: /the AI/ })).toHaveCount(0);
+  await page.locator(".rate").getByRole("button", { name: "Correct", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Copy for chat" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ask about this" })).toHaveCount(0);
+  expect(server.asked).toEqual([]);
+  server.writtenAi = true;
+  await turnOn(page);
+  await expect(page.getByText("AI feedback is on.")).toBeVisible();
+  await answer();
+  await expect(page.getByRole("button", { name: "Try the AI again" })).toBeVisible();
+  expect(server.asked).toHaveLength(1);
 });

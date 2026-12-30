@@ -190,21 +190,39 @@ describe("sync", () => {
 
   test("a second device gets what the first one sent, and only what is new after that", async () => {
     const first = await sync({ items: [attempt("a")] });
-    expect(await first.json()).toEqual({ person: "owner", ai: true, rev: 1, items: [attempt("a")] });
+    expect(await first.json()).toEqual({ person: "owner", ai: true, writtenAi: true, rev: 1, items: [attempt("a")] });
     expect(await ids(await sync({ items: [attempt("b")] }))).toEqual(["a", "b"]);
     expect(await ids(await sync({ person: "owner", since: 1 }))).toEqual(["b"]);
-    expect(await (await sync({ person: "owner", since: 2, items: [attempt("a")] })).json()).toEqual({ person: "owner", ai: true, rev: 2, items: [] });
+    expect(await (await sync({ person: "owner", since: 2, items: [attempt("a")] })).json()).toEqual({ person: "owner", ai: true, writtenAi: true, rev: 2, items: [] });
     expect(model).not.toHaveBeenCalled();
   });
 
   test("each passcode has its own record, and may be without AI", async () => {
     env.PEOPLE = '[{"id":"sam","passcode":"other","ai":false},{"id":"owner","passcode":"sneaky"}]';
     await sync({ items: [attempt("a")] });
-    expect(await (await sync({}, "other")).json()).toEqual({ person: "sam", ai: false, rev: 0, items: [] });
+    expect(await (await sync({}, "other")).json()).toEqual({ person: "sam", ai: false, writtenAi: true, rev: 0, items: [] });
     expect((await sync({ person: "owner", items: [attempt("a")] }, "other")).status).toBe(409);
     expect((await sync({}, "sneaky")).status).toBe(401);
     expect((await send(asked, "other")).status).toBe(403);
     expect(model).not.toHaveBeenCalled();
+  });
+
+  test("the AI can be off for written responses only", async () => {
+    const written = { item: "luggage-2a.answer", part: "main", question: "answer", answer: "4 times" };
+    const setting = (writtenAi?: unknown) => { env.PEOPLE = JSON.stringify([{ id: "sam", passcode: "other", ai: true, writtenAi }]); };
+    for (const off of [false, "false", null]) {
+      setting(off);
+      expect(await (await sync({}, "other")).json()).toMatchObject({ ai: true, writtenAi: false });
+      expect((await send(written, "other")).status).toBe(403);
+      expect((await send({ ...written, verdict: "partly", thinking: "", ask: "Is it right?", earlier: [] }, "other", {}, "ask")).status).toBe(403);
+    }
+    expect(model).not.toHaveBeenCalled();
+    expect((await send(asked, "other")).status).toBe(200);
+    expect((await send(written)).status).toBe(200);
+    for (const on of [undefined, true]) {
+      setting(on);
+      expect((await send(written, "other")).status).toBe(200);
+    }
   });
 
   test("a broken list of people doesn't lock out the owner", async () => {

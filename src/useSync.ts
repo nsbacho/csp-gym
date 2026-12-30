@@ -72,7 +72,7 @@ export function useSync(progress: Progress, current: RefObject<Progress>, update
         const items = unsent(current.current);
         const reply = await exchange({ ...(sync && { person: sync.person }), since: syncedUpTo(current.current), items, format: SYNC_FORMAT });
         if (readPasscode() !== passcode) { again.current = true; continue; }
-        allowAi(reply.ai);
+        allowAi(reply.ai, reply.writtenAi !== false);
         if (sync && reply.rev < sync.rev) {
           // The server has lost its record, so send everything again.
           update(({ sync: _old, ...p }) => p);

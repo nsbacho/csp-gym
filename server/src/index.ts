@@ -105,7 +105,7 @@ async function sync(request: Request, env: Env): Promise<Result> {
   const record = env.RECORDS.get(env.RECORDS.idFromName(person.id) as never);
   const response = await record.fetch("https://record/", { method: "POST", body: JSON.stringify({ since: asked.since, items: asked.items, format: asked.format }) });
   if (!response.ok) return problem(502, "The progress record couldn't be read");
-  const reply: SyncReply = { person: person.id, ai: person.ai, ...await response.json() as Pick<SyncReply, "rev" | "items" | "format"> };
+  const reply: SyncReply = { person: person.id, ai: person.ai, writtenAi: person.writtenAi, ...await response.json() as Pick<SyncReply, "rev" | "items" | "format"> };
   return { status: 200, body: reply };
 }
 
@@ -143,6 +143,7 @@ async function answer(request: Request, env: Env): Promise<Result> {
   const asked = await request.json().catch(() => null) as (FeedbackRequest & Fields) | null;
   if (!asked || ![asked.item, asked.part, asked.question, asked.answer].every((value) => isText(value))) return problem(400, "The request isn't valid");
   const item = findItem(asked.item, asked.part);
+  if (item?.program && !person.writtenAi) return problem(403, "AI feedback on written responses is off for this person");
   const question = item?.questions.find((q) => q.id === asked.question);
   const ready = item && question ? task(item, question, asked) : "unknown";
   if (ready === "unknown") return problem(404, "Unknown question");

@@ -7,7 +7,7 @@ import { clearHandled, removeFlags } from "./flags";
 import { CodePanel, InBlocks, Prose } from "./Code";
 import { findItem, findSnippet, followUpOf, type Item, type PartName, type Question, type SectionId, SECTIONS, TYPES } from "./content";
 import {
-  type AiReply, aiIsOn, askAboutCode, askAboutThinking, askForFeedback, MAX_ANSWER, MAX_EARLIER, readPasscode, savePasscode, SERVER,
+  type AiReply, aiIsOn, aiIsOnFor, askAboutCode, askAboutThinking, askForFeedback, MAX_ANSWER, MAX_EARLIER, readPasscode, savePasscode, SERVER, writtenAiIsOn,
 } from "./feedback";
 import { type AiState, AskBox, Badge, Feedback, Thinking } from "./FeedbackView";
 import { type Answer, emptyAnswer, isIncomplete, type Verdict } from "./marking";
@@ -476,7 +476,7 @@ function Review({ progress, update, attempt, item, from }: ScreenProps & { attem
     : (isReview || isFollowUp(item)) && nextReview ? ["Next review", reviewPath(nextReview.item)]
     : ["Back to Practice", "/practice"];
   const [question] = item.questions;
-  const askButton = (q: Question) => attempt.ratings[q.id] && aiIsOn() && (
+  const askButton = (q: Question) => attempt.ratings[q.id] && aiIsOnFor(item) && (
     <IconButton icon="ask" label={attempt.asked?.[q.id]?.length ? "Ask something else" : "Ask about this"} className="filled" aria-expanded={askingAbout === q.id}
       onClick={() => setAskingAbout(askingAbout === q.id ? undefined : q.id)} />
   );
@@ -582,7 +582,7 @@ function useAi(item: Item, attempt: Attempt, keep: (questionId: string, reply: A
     }
   };
   useEffect(() => {
-    if (!aiIsOn()) return;
+    if (!aiIsOnFor(item)) return;
     for (const q of item.questions) {
       if (q.answer.kind === "explain" ? !attempt.ratings[q.id] : !attempt.ai?.[q.id]) void ask(q.id);
     }
@@ -592,7 +592,7 @@ function useAi(item: Item, attempt: Attempt, keep: (questionId: string, reply: A
     if (sending.has(`${attempt.id}/${questionId}`)) return { waiting: true };
     const reply = attempt.ai?.[questionId];
     if (reply) return { reply };
-    const canAsk = aiIsOn() && textOf(questionId) !== "";
+    const canAsk = aiIsOnFor(item) && textOf(questionId) !== "";
     return { problem: problems[questionId], onAsk: canAsk ? () => void ask(questionId) : undefined };
   };
   return { stateOf };
@@ -607,7 +607,7 @@ function ServerSettings() {
   return (
     <Page title="Sync and AI feedback">
       <SyncLine />
-      <p>{on ? `Sync is on. AI feedback is ${aiIsOn() ? "on" : "off for your passcode"}.` : "Sync and AI feedback are off. Enter the same passcode on each of your devices to share your progress between them."}</p>
+      <p>{on ? `Sync is on. AI feedback is ${writtenAiIsOn() ? "on" : aiIsOn() ? "on, except for written responses" : "off for your passcode"}.` : "Sync and AI feedback are off. Enter the same passcode on each of your devices to share your progress between them."}</p>
       <ul className="facts">
         <li><strong>Sync</strong> saves your answers, ratings and flags on this app's private server. Unfinished answers and scratch pad notes stay on this device.</li>
         <li><strong>AI feedback</strong> checks sentence answers, responds to your thinking on other questions, and answers questions about the code. What you write is sent to Google's Gemini, together with your answer, so don't put personal details in it.</li>

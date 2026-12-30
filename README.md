@@ -74,7 +74,8 @@ The app syncs when it opens, when you come back to it, and shortly after each ch
 - Each device sends the items the server hasn't confirmed yet, and gets back everything newer than its last sync. `src/merge.ts` combines two versions of an item, and never drops an answer.
 - Answers, ratings, AI replies and flags sync. When you add a new kind of item, raise `SYNC_FORMAT` in `src/merge.ts` and leave the new kind out for older apps, because an older app would store it wrongly. Unfinished answers, the open session and scratch pad notes stay on the device.
 - `server/src/record.ts` keeps one record per person, in a Cloudflare Durable Object. **Renaming or removing its class in `wrangler.jsonc` deletes the synced progress.**
-- `PASSCODE` belongs to the owner. To add people, set the secret `PEOPLE` in the Cloudflare dashboard to a list such as `[{"id":"sam","passcode":"…","ai":false}]`. The `id` names the record, so a passcode can change but an `id` can't. `ai` says whether the person may use AI feedback.
+- `PASSCODE` belongs to the owner. To add people, set the secret `PEOPLE` in the Cloudflare dashboard to a list such as `[{"id":"sam","passcode":"…","ai":false}]`. The `id` names the record, so a passcode can change but an `id` can't. `ai` says whether the person may use AI feedback. Cloudflare doesn't show a saved secret, so keep a copy of the list somewhere safe.
+- `"writtenAi": false` turns off the AI for written responses only. Everything else stays on. Set it for a student from the day they officially start the Create task until all three parts are submitted as final, for example `{"id":"sam","passcode":"…","ai":true,"writtenAi":false}`. The model answers and the criteria still show.
 
 ## Flagged problems
 

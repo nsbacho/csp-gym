@@ -1,4 +1,4 @@
-import type { PartName } from "./content";
+import type { Item, PartName } from "./content";
 import type { Verdict } from "./marking";
 
 /** What the app sends to the feedback server. The server looks up the question itself. */
@@ -30,6 +30,7 @@ export const SERVER: string = import.meta.env?.VITE_FEEDBACK_SERVER ?? "";
 
 const PASSCODE = "csp-gym/passcode";
 const NO_AI = "csp-gym/no-ai";
+const NO_WRITTEN_AI = "csp-gym/no-written-ai";
 export function readPasscode(): string {
   try { return localStorage.getItem(PASSCODE) ?? ""; } catch { return ""; }
 }
@@ -40,20 +41,25 @@ export function savePasscode(passcode: string) {
   } catch { /* The app already warns when the browser can't save. */ }
 }
 /** The server says whether the AI may be used with this passcode. */
-export function allowAi(allowed: boolean) {
+export function allowAi(allowed: boolean, onWritten: boolean) {
   try {
-    if (allowed) localStorage.removeItem(NO_AI);
-    else localStorage.setItem(NO_AI, "1");
+    for (const [key, on] of [[NO_AI, allowed], [NO_WRITTEN_AI, onWritten]] as const) {
+      if (on) localStorage.removeItem(key);
+      else localStorage.setItem(key, "1");
+    }
   } catch { /* The server refuses anyway. */ }
 }
-function aiIsAllowed() {
-  try { return localStorage.getItem(NO_AI) === null; } catch { return true; }
+function isAllowed(key: string) {
+  try { return localStorage.getItem(key) === null; } catch { return true; }
 }
-export const aiIsOn = () => SERVER !== "" && readPasscode() !== "" && aiIsAllowed();
+export const aiIsOn = () => SERVER !== "" && readPasscode() !== "" && isAllowed(NO_AI);
+export const writtenAiIsOn = () => aiIsOn() && isAllowed(NO_WRITTEN_AI);
+/** AI feedback on written responses can be off while the rest is on. */
+export const aiIsOnFor = (item: Item) => (item.program ? writtenAiIsOn() : aiIsOn());
 
 const PROBLEMS: Record<number, string> = {
   401: "The passcode isn't right. You can change it from the start page.",
-  403: "AI feedback is off for your passcode.",
+  403: "AI feedback on this is off for your passcode.",
   404: "The AI doesn't know this question yet.",
   429: "That's too many answers in a short time. Wait a minute, then try again.",
 };
