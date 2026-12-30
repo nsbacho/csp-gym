@@ -373,7 +373,7 @@ const Split = ({ item, note, pad, answering, children }: { item: Item; note?: st
       <div className="snippet">
         {note && <p className="tip">{note}</p>}
         {item.intro && <p className="intro"><Prose>{item.intro}</Prose></p>}
-        {(item.code.length > 0 || item.grid || item.table) && <CodePanel item={item} />}
+        {(item.code.length > 0 || item.grid || item.table || item.network) && <CodePanel item={item} />}
       </div>
       {pad && <ScratchPad key={pad} pad={pad} />}
     </div>

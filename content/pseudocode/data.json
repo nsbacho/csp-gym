@@ -841,7 +841,7 @@
         }
       ],
       "followUp": {
-        "intro": "In the same language, a program adds 0.1 to a total again and again. It should stop when the total is equal to 1, but it never stops.",
+        "intro": "In a certain programming language, 0.1 can only be stored approximately. A program adds 0.1 to a total again and again. It should stop when the total is equal to 1, but it never stops.",
         "code": [],
         "question": {
           "id": "never-equal",
@@ -888,7 +888,7 @@
         }
       ],
       "followUp": {
-        "intro": "A city measures the traffic at one crossing for one hour. A second project measures it at 200 crossings for a year.",
+        "intro": "A city measures the traffic at one crossing for one hour. A second project measures the traffic at 200 crossings for a year.",
         "code": [],
         "question": {
           "id": "larger-set",

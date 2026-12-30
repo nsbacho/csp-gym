@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Item } from "./content";
 import { IconButton } from "./Icon";
+import { NetworkDrawing } from "./NetworkDrawing";
 import { RobotGrid } from "./RobotGrid";
 
 const TOKEN = /("[^"]*")|\b(IF|ELSE|REPEAT|TIMES|UNTIL|FOR|EACH|IN|PROCEDURE|RETURN|NOT|AND|OR|MOD|true|false)\b|\b([A-Z][A-Z_]+)\b|\b(\d+(?:\.\d+)?)\b/g;
@@ -42,6 +43,7 @@ function Listing({ item }: { item: Item }) {
   return (
     <>
       {item.grid && <RobotGrid grid={item.grid} />}
+      {item.network && <NetworkDrawing network={item.network} />}
       {item.table && <DataTable rows={item.table} />}
       {item.code.length > 0 && <Lines lines={item.code} label="Pseudocode" />}
     </>
@@ -63,13 +65,13 @@ export function CodePanel({ item }: { item: Item }) {
     addEventListener("resize", look);
     return () => { removeEventListener("scroll", look); removeEventListener("resize", look); };
   }, []);
-  const what = item.code.length > 0 ? "code" : item.grid ? "grid" : "table";
+  const what = item.code.length > 0 ? "code" : item.grid ? "grid" : item.network ? "network" : "table";
   return (
     <>
       <div className="code-panel" ref={panel}><Listing item={item} /></div>
-      {what !== "table" && <p className="sheet"><a href={SHEET} target="_blank" rel="noreferrer">Exam reference sheet</a></p>}
+      {(what === "code" || what === "grid") && <p className="sheet"><a href={SHEET} target="_blank" rel="noreferrer">Exam reference sheet</a></p>}
       {away && <IconButton icon="code" label={what === "code" ? "Show code" : `Show the ${what}`} className="show-code" onClick={() => dialog.current!.showModal()} />}
-      <dialog ref={dialog} className="code-dialog" aria-label={{ code: "Code", grid: "Grid", table: "Table" }[what]} onClick={(e) => e.target === dialog.current && dialog.current!.close()}>
+      <dialog ref={dialog} className="code-dialog" aria-label={{ code: "Code", grid: "Grid", table: "Table", network: "Network" }[what]} onClick={(e) => e.target === dialog.current && dialog.current!.close()}>
         <div>
           <IconButton icon="cross" label="Back to the question" onClick={() => dialog.current!.close()} />
           <Listing item={item} />

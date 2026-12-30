@@ -1,0 +1,1175 @@
+{
+  "format": "csp-1",
+  "packId": "pseudocode.impact",
+  "title": "Impact of Computing",
+  "language": "pseudocode",
+  "section": "impact",
+  "snippets": [
+    {
+      "id": "new-uses",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Maps for hikers",
+      "topics": ["5.1"],
+      "trap": "Thinking that an innovation has only the effects that its creators planned.",
+      "intro": "A company makes an app that lets hikers record and share the routes they walk. Rescue teams start to use the shared routes to find missing people. Thieves use them to see when hikers are away from home.",
+      "code": [],
+      "takeaway": "People often use computing innovations in ways that their creators didn't plan. The effects can be good, bad or both.",
+      "questions": [
+        {
+          "id": "shows",
+          "type": "key-ideas",
+          "prompt": "What does this example show?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The app has failed at its purpose.", "why": "Hikers can still record and share their routes, so it does what it was made for." },
+              { "text": "The company planned both of the new uses.", "why": "Nothing here says so. The app was made for hikers." },
+              { "text": "An innovation can have good and bad effects that nobody intended.", "why": "Finding missing people helps, and helping thieves does harm. Neither was the purpose.", "correct": true },
+              { "text": "Only the uses that the creators intended have an effect on people.", "why": "Both of the new uses affect people, and neither was intended." }
+            ]
+          },
+          "explanation": "The purpose was to share routes. Other people found new uses for the same data, one helpful and one harmful."
+        }
+      ],
+      "followUp": {
+        "intro": "A programmer is about to release an app that lets neighbors lend tools to each other.",
+        "code": [],
+        "question": {
+          "id": "responsible",
+          "type": "key-ideas",
+          "prompt": "What can a responsible programmer be expected to do?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Foresee every way in which people will use the app", "why": "That isn't possible. People always find uses that nobody thought of." },
+              { "text": "Think about how the app could be misused and try to reduce the harm", "why": "Nobody can foresee everything, but many problems can be thought of in advance.", "correct": true },
+              { "text": "Wait until someone reports harm before thinking about it", "why": "Some harm can be prevented by thinking about it before the release." },
+              { "text": "Leave the question to the users, because they decide how to use it", "why": "Users have a part in this, but the programmer's choices also shape what can happen." }
+            ]
+          },
+          "explanation": "Programmers can't consider every possible use. They should still try to consider the unintended ones, both helpful and harmful."
+        }
+      }
+    },
+    {
+      "id": "two-views",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Stores without cashiers",
+      "topics": ["5.1"],
+      "trap": "Sorting effects into good ones and bad ones, as if each could be only one of them.",
+      "intro": "In a new kind of store, cameras and sensors record what customers take, and the price is charged automatically. As a result, the store needs far fewer cashiers.",
+      "code": [],
+      "takeaway": "The same effect of an innovation can be good for some people and bad for others.",
+      "questions": [
+        {
+          "id": "same-effect",
+          "type": "key-ideas",
+          "prompt": "How should the effect \"the store needs fewer cashiers\" be described?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "As only beneficial, because the store saves money", "why": "It does, but people who lose their jobs would not call that a benefit." },
+              { "text": "As only harmful, because people lose their jobs", "why": "They do, but the owner has lower costs, and customers may pay lower prices." },
+              { "text": "As neither, because it isn't the purpose of the innovation", "why": "An effect can help or harm people whether or not it was intended." },
+              { "text": "As beneficial or harmful, depending on who is asked", "why": "The owner, the customers and the cashiers can all see the same effect differently.", "correct": true }
+            ]
+          },
+          "explanation": "One effect can be seen as beneficial by some people and harmful by others, and even as both by the same person."
+        }
+      ],
+      "followUp": {
+        "intro": "A navigation app sends drivers through quiet side streets when the main road is full.",
+        "code": [],
+        "question": {
+          "id": "residents",
+          "type": "key-ideas",
+          "prompt": "Which describes a single effect that is both beneficial and harmful?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Cars use the side streets: drivers save time, and residents get more noise.", "why": "This is one effect, and two groups of people see it differently.", "correct": true },
+              { "text": "The app shows the main road in red, and the side streets are shown in green.", "why": "This describes how the app looks. It isn't an effect on people that helps or harms." },
+              { "text": "The app is free for drivers, and it uses up the battery of their phones.", "why": "One of these is good and the other is bad, but they are two separate things, not one effect." },
+              { "text": "The app uses data about traffic, and it gets that data from phones.", "why": "This describes how the app works, not an effect with two sides." }
+            ]
+          },
+          "explanation": "The traffic in the side streets is one effect. It helps the drivers and bothers the people who live there."
+        }
+      }
+    },
+    {
+      "id": "spreads-fast",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "A program that spreads",
+      "topics": ["5.1"],
+      "trap": "Thinking that a programmer keeps control over a program after sharing it.",
+      "intro": "A student writes a small program that sends a joke to every contact on a phone. The student shares it with three friends. Two days later, it is on a million phones, and some phone networks are overloaded.",
+      "code": [],
+      "takeaway": "When a program spreads quickly or has very many users, its effects can go far beyond what the author intended.",
+      "questions": [
+        {
+          "id": "explains",
+          "type": "key-ideas",
+          "prompt": "Which statement explains best what happened?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The program had a syntax error that made it spread.", "why": "With a syntax error, it wouldn't have run at all." },
+              { "text": "A program that spreads quickly can have effects its author can't control.", "why": "Each phone passed the program on, so the author could no longer stop it.", "correct": true },
+              { "text": "The student must have wanted to overload the networks.", "why": "The student wanted to share a joke. The overload was an unintended effect." },
+              { "text": "A program for a few friends can't affect many people.", "why": "It did affect many people, because it was so easy to share." }
+            ]
+          },
+          "explanation": "Programs are easy to copy and share. With a very large number of users, even a small program can have a large impact."
+        }
+      ],
+      "followUp": {
+        "intro": "A company with 300 million users changes one line in its app. The change makes each phone use slightly more electricity.",
+        "code": [],
+        "question": {
+          "id": "small-change",
+          "type": "key-ideas",
+          "prompt": "Which statement about this change is true?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "It has no real effect, because each phone uses only slightly more.", "why": "Slightly more on each of 300 million phones is a large amount in total." },
+              { "text": "It affects only users who chose the change themselves.", "why": "The company changed the app for everyone." },
+              { "text": "It can't be harmful, because it wasn't intended.", "why": "Effects that nobody intended can still do harm." },
+              { "text": "It can have a large effect, because so many people use the app.", "why": "A small effect is multiplied by the number of users.", "correct": true }
+            ]
+          },
+          "explanation": "The number of users decides how far an effect reaches. A small change can add up to a large impact."
+        }
+      }
+    },
+    {
+      "id": "who-has-access",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Homework online",
+      "topics": ["5.2"],
+      "trap": "Thinking that the digital divide is about skills or interest only, or that everyone has access.",
+      "intro": "A school gives all of its homework online. Most students do it at home. Some live where there is no fast Internet connection, and others share one phone with their whole family.",
+      "code": [],
+      "takeaway": "The digital divide is unequal access to computing devices and the Internet. It depends on things such as income, age and where people live.",
+      "questions": [
+        {
+          "id": "term",
+          "type": "key-ideas",
+          "prompt": "Which term describes the difference between these students?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Computing bias", "why": "That is about innovations that treat people unfairly. Here the students differ in what they can use at home." },
+              { "text": "Crowdsourcing", "why": "That means getting information or input from many people over the Internet." },
+              { "text": "Redundancy", "why": "That means having extra parts that can take over when something fails." },
+              { "text": "The digital divide", "why": "It means unequal access to devices and the Internet.", "correct": true }
+            ]
+          },
+          "explanation": "Where people live and how much money they have affects their access to devices and the Internet. This is called the digital divide."
+        }
+      ],
+      "followUp": {
+        "intro": "A company says: \"Our new health service is available to everybody, because it is on the Internet.\"",
+        "code": [],
+        "question": {
+          "id": "everybody",
+          "type": "key-ideas",
+          "prompt": "Why is this statement a problem?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Health services aren't allowed on the Internet.", "why": "Many health services are online. The problem is who can reach them." },
+              { "text": "Not everybody has a device and an Internet connection.", "why": "People without them can't use the service, and they may need it most.", "correct": true },
+              { "text": "A service on the Internet can be used by only one person at a time.", "why": "Many people can use an online service at the same time." },
+              { "text": "The Internet is too slow for health information.", "why": "Health information needs little data. Access is the problem, not the speed." }
+            ]
+          },
+          "explanation": "A service that exists only online leaves out people who don't have access to the Internet."
+        }
+      }
+    },
+    {
+      "id": "closing-the-gap",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "What a city can do",
+      "topics": ["5.2"],
+      "trap": "Choosing steps that help people who already have access.",
+      "intro": "Many people in one part of a city have no Internet connection and no computer at home, because they can't afford them. The city wants to reduce this gap.",
+      "code": [],
+      "takeaway": "The digital divide can become smaller or larger through what people, companies and governments do.",
+      "questions": [
+        {
+          "id": "two-steps",
+          "type": "key-ideas",
+          "prompt": "Which two steps would do the most to help?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "text": "Lending out laptops at the public library", "why": "People who can't afford a device can then use one.", "correct": true },
+              { "text": "Adding more videos to the city's website", "why": "People without a connection can't watch them." },
+              { "text": "Sending the city's news by email instead of on paper", "why": "This makes it worse. People without Internet would no longer get the news." },
+              { "text": "Offering free Internet access in public buildings", "why": "People who can't afford a connection can then use one.", "correct": true }
+            ]
+          },
+          "explanation": "The people here lack a device and a connection. The two steps give them access to both."
+        }
+      ],
+      "followUp": {
+        "intro": "A bank closes its offices in small towns and offers all of its services in an app. Many older customers in these towns have no smartphone.",
+        "code": [],
+        "question": {
+          "id": "bank-effect",
+          "type": "key-ideas",
+          "prompt": "How does this affect the digital divide?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "It ends the divide, because the app works in every town.", "why": "The app only works for people who have a smartphone and a connection." },
+              { "text": "It has nothing to do with the divide, because a bank isn't a government.", "why": "Companies also affect who can take part, not only governments." },
+              { "text": "It makes the effects of the divide worse for people without a device.", "why": "Before, they could go to an office. Now they lose access to their bank.", "correct": true },
+              { "text": "It affects only young people, because they use more apps.", "why": "Young people with smartphones can still use the bank. The older customers are left out." }
+            ]
+          },
+          "explanation": "The less that can be done without the Internet, the more people lose who have no access to it."
+        }
+      }
+    },
+    {
+      "id": "learning-from-the-past",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Choosing people for a job",
+      "topics": ["5.3"],
+      "trap": "Thinking that an algorithm is fair because a computer makes the decision.",
+      "intro": "A company trains a program with its hiring decisions of the past 20 years. In those years, it hired mostly men. The program now has to choose whom to invite for a job interview.",
+      "code": [],
+      "takeaway": "Programs can repeat human bias. It can come from the data that they learn from or from the choices of the people who write them.",
+      "questions": [
+        {
+          "id": "likely",
+          "type": "key-ideas",
+          "prompt": "What is the most likely problem?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The program can't be biased, because computers have no opinions.", "why": "It has no opinions, but it learns from decisions that people made." },
+              { "text": "The program will choose at random, because it isn't a person.", "why": "It doesn't choose at random. It follows the patterns that it has learned." },
+              { "text": "The program needs data from more years to become fair.", "why": "Older data from the same company probably shows the same preference." },
+              { "text": "The program will prefer men, because it learns from past decisions.", "why": "It takes the pattern in the data for what a good choice looks like.", "correct": true }
+            ]
+          },
+          "explanation": "The bias of the past is in the data. A program that learns from this data repeats it, although no one told it to."
+        }
+      ],
+      "followUp": {
+        "intro": "A game suggests names for new characters. All of the names on its list come from one country, because the programmers wrote down the names they knew.",
+        "code": [],
+        "question": {
+          "id": "source",
+          "type": "key-ideas",
+          "prompt": "Where does the bias in this game come from?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "From the players, because they choose the names", "why": "The players can choose only from what the game suggests." },
+              { "text": "From the programmers, because their choices are part of the program", "why": "They didn't mean to leave anyone out, but the list shows only what they knew.", "correct": true },
+              { "text": "From the computer, because it can't store other names", "why": "A computer can store names from any country." },
+              { "text": "There is no bias, because nobody intended it", "why": "Bias doesn't have to be intended. The list still leaves out most of the world." }
+            ]
+          },
+          "explanation": "Bias can enter at every step of development, also through simple lists. A team with different backgrounds would probably have noticed it."
+        }
+      }
+    },
+    {
+      "id": "whose-faces",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Unlocking a phone with a face",
+      "topics": ["5.3"],
+      "trap": "Thinking that a good average result means that a program works equally well for everyone.",
+      "intro": "A program that recognizes faces was trained with 100,000 photos. Almost all of them show people with light skin. In tests, it is right 95% of the time for people with light skin, and 70% of the time for people with dark skin.",
+      "code": [],
+      "takeaway": "A program should be tested with all the groups of people who will use it, not only on average.",
+      "questions": [
+        {
+          "id": "cause",
+          "type": "key-ideas",
+          "prompt": "What is the most likely cause of the difference?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The training photos didn't include enough people with dark skin.", "why": "The program had far fewer examples to learn from for this group.", "correct": true },
+              { "text": "The program had too many training photos.", "why": "The number isn't the problem. The photos show mostly one group." },
+              { "text": "The phones of people with dark skin are slower.", "why": "Speed doesn't change which faces a program has learned to recognize." },
+              { "text": "Faces can't be recognized by a program.", "why": "It works well for one group, so recognition is possible." }
+            ]
+          },
+          "explanation": "A program can only learn from the examples it gets. If a group is missing from the data, the program works less well for that group."
+        }
+      ],
+      "followUp": {
+        "intro": "A program that recognizes faces makes more mistakes with some groups of people than with others, because its training photos showed mostly one group. Its makers want it to work equally well for all users.",
+        "code": [],
+        "question": {
+          "id": "which-fix",
+          "type": "key-ideas",
+          "prompt": "Which step is most likely to help?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Reporting only the average result of all tests", "why": "This hides the difference between the groups. It doesn't make it smaller." },
+              { "text": "Training the program again with the same photos", "why": "The same photos would lead to the same weakness." },
+              { "text": "Training and testing it with photos of many different people", "why": "Then the program learns from every group, and tests show whether any group is still behind.", "correct": true },
+              { "text": "Asking users to take their photos in brighter light", "why": "This leaves the problem to the users, and the program would still know too few faces like theirs." }
+            ]
+          },
+          "explanation": "Programmers should act to reduce bias. More varied data helps, and separate tests for each group show whether it worked."
+        }
+      }
+    },
+    {
+      "id": "hidden-in-the-data",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "A fairer loan program?",
+      "topics": ["5.3"],
+      "trap": "Thinking that bias is gone once the sensitive information has been removed.",
+      "intro": "A bank's program decides who gets a loan. It was found to be unfair to one ethnic group. The bank removes each person's ethnic group from the data but keeps the address. In this city, most people in that group live in the same few neighborhoods.",
+      "code": [],
+      "takeaway": "Removing one piece of information doesn't always remove a bias, because other data can carry the same information.",
+      "questions": [
+        {
+          "id": "still",
+          "type": "key-ideas",
+          "prompt": "Is the program now certain to be fair to this group?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Yes, because it no longer knows who belongs to the group", "why": "It isn't told directly, but the address gives a strong hint." },
+              { "text": "No, because the address can stand in for what was removed", "why": "The program can treat these neighborhoods in the same way as it treated the group before.", "correct": true },
+              { "text": "Yes, because an address has nothing to do with a person's group", "why": "In this city it does: most people in the group live in the same neighborhoods." },
+              { "text": "No, because a program can never be made fairer", "why": "Bias can be reduced, for example with better data and by testing the results for each group." }
+            ]
+          },
+          "explanation": "Other data can be connected with the information that was removed. The bank has to test the results for each group to see whether the program is fair.",
+          "deeper": {
+            "prompt": "How could the bank check whether its new program is fair to the group? Answer in one sentence.",
+            "answer": {
+              "kind": "explain",
+              "model": "Compare the program's decisions for people in the group with those for similar people outside it, and see whether they get loans equally often.",
+              "lookFor": ["Did you say that the results for the group are compared with the results for others?", "Did you compare people in a similar situation, for example with a similar income?"],
+              "slips": [
+                { "says": "Look at the code and see that the ethnic group isn't used.", "why": "The program can still be unfair through other data, such as the address. Only its results show that." },
+                { "says": "Check that the program is right on average.", "why": "A good average can hide that the program is wrong more often for one group." }
+              ]
+            }
+          }
+        }
+      ],
+      "followUp": {
+        "intro": "Two programs suggest which students should get into an advanced class. Program A uses only grades. Program B uses grades and also gives more points to students whose school offered more advanced classes in the past.",
+        "code": [],
+        "question": {
+          "id": "program-b",
+          "type": "key-ideas",
+          "prompt": "Which concern about program B is most justified?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "It uses numbers, and numbers can't describe students at all.", "why": "Program A uses numbers, too, and grades do say something about students." },
+              { "text": "It uses more data than program A, and more data always means more bias.", "why": "More data isn't always a problem. It depends on what the data says and whom it favors." },
+              { "text": "It must be slower, and slower programs are less fair.", "why": "Speed has nothing to do with fairness." },
+              { "text": "It puts students at a disadvantage if their schools had fewer such classes.", "why": "The number of classes says more about the school than about the student.", "correct": true }
+            ]
+          },
+          "explanation": "A rule can look neutral and still favor one group. Students from schools with fewer advanced classes would be judged by something they couldn't change."
+        }
+      }
+    },
+    {
+      "id": "asking-the-crowd",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Many people, one map",
+      "topics": ["5.4"],
+      "trap": "Thinking that anything on the Internet with many users is crowdsourcing.",
+      "intro": "After an earthquake, thousands of people use a website to mark which roads are blocked. From their reports, rescue teams get an up-to-date map.",
+      "code": [],
+      "takeaway": "Crowdsourcing collects input or information from a large number of people over the Internet.",
+      "questions": [
+        {
+          "id": "crowd",
+          "type": "key-ideas",
+          "prompt": "Why is this an example of crowdsourcing?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The website is used by many people at the same time.", "why": "Many websites are. What matters is that the people contribute information." },
+              { "text": "The map is sent to the rescue teams over the Internet.", "why": "Sending a map isn't crowdsourcing. The question is where its information comes from." },
+              { "text": "The information comes from a large number of people over the Internet.", "why": "Each person adds a small part, and together the parts make a useful map.", "correct": true },
+              { "text": "The rescue teams work together as a large group.", "why": "They use the result. The crowd is made of the people who report the roads." }
+            ]
+          },
+          "explanation": "Crowdsourcing means getting information, ideas or help from many people over the Internet."
+        }
+      ],
+      "followUp": {
+        "intro": "These are four projects of a town.",
+        "code": [],
+        "question": {
+          "id": "which-project",
+          "type": "key-ideas",
+          "prompt": "Which one uses crowdsourcing?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "An expert measures the noise at one crossing for a week.", "why": "The data comes from a single person, not from a crowd." },
+              { "text": "Residents send in the noise levels that their phones measure.", "why": "Many people each contribute a small amount of data.", "correct": true },
+              { "text": "The town posts a report about noise on its website.", "why": "Many people may read it, but they don't contribute to it." },
+              { "text": "A computer calculates the average of last year's noise levels.", "why": "This processes data that already exists." }
+            ]
+          },
+          "explanation": "Only the second project gets its information from a large number of people."
+        }
+      }
+    },
+    {
+      "id": "citizen-science",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Counting birds",
+      "topics": ["5.4"],
+      "trap": "Thinking that only trained scientists can contribute to research.",
+      "intro": "On one weekend each year, thousands of people count the birds in their gardens and enter the numbers in an app. Scientists use the data to find out which kinds of birds are becoming rarer.",
+      "code": [],
+      "takeaway": "In citizen science, many people, also those who aren't scientists, contribute data to research with their own devices.",
+      "questions": [
+        {
+          "id": "advantage",
+          "type": "key-ideas",
+          "prompt": "What is the main advantage of this method for the scientists?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "All of the counts are free of mistakes.", "why": "Many of the people aren't experts, so there will be mistakes." },
+              { "text": "The scientists no longer have to analyze the data.", "why": "The people collect the data. The scientists still have to analyze it." },
+              { "text": "The birds are counted by the same person each time.", "why": "Thousands of different people count, each in one place." },
+              { "text": "They get data from many more places than they could visit.", "why": "A few scientists could never be in thousands of gardens at once.", "correct": true }
+            ]
+          },
+          "explanation": "This is citizen science: people who may not be scientists contribute data to research with their own devices."
+        }
+      ],
+      "followUp": {
+        "intro": "Here are four ways to take part in research.",
+        "code": [],
+        "question": {
+          "id": "which-citizen",
+          "type": "key-ideas",
+          "prompt": "Which one is an example of citizen science?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Students photograph clouds with their phones and send the pictures to a climate project.", "why": "They use their own devices to contribute data to research.", "correct": true },
+              { "text": "A professor and an assistant measure the temperature in their laboratory.", "why": "Both are scientists, and they work in one place." },
+              { "text": "A reader learns about climate change from an article on the Internet.", "why": "The reader uses the results of research but doesn't contribute any data." },
+              { "text": "A company sells its weather data to a university.", "why": "This is a purchase from one source, not a contribution by many people." }
+            ]
+          },
+          "explanation": "Citizen science needs people who contribute to the research, not only people who read about it."
+        }
+      }
+    },
+    {
+      "id": "limits-of-crowds",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Tips from strangers",
+      "topics": ["5.4"],
+      "trap": "Thinking that information is correct or fair because many people contributed to it.",
+      "intro": "A travel website collects ratings of restaurants from its users. Anyone can write one without giving a name. The website shows the average rating of each restaurant.",
+      "code": [],
+      "takeaway": "Information from a crowd isn't automatically correct. It helps to check it and to ask who contributed.",
+      "questions": [
+        {
+          "id": "two-problems",
+          "type": "key-ideas",
+          "prompt": "Which two are real problems with this way of collecting information?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "text": "The ratings can only come from restaurant experts.", "why": "Anyone can write a rating, and that is part of the problem." },
+              { "text": "Some of the ratings may be fake.", "why": "Nobody checks who writes, so an owner could praise their own restaurant.", "correct": true },
+              { "text": "An average can't be calculated from so many ratings.", "why": "A program can calculate this easily, however many there are." },
+              { "text": "The people who write ratings may not be typical guests.", "why": "Often it is guests who were very pleased or very angry who write.", "correct": true }
+            ]
+          },
+          "explanation": "A crowd can provide a lot of information quickly. Whether it is reliable depends on who takes part and whether anyone checks it."
+        }
+      ],
+      "followUp": {
+        "intro": "An online encyclopedia lets anyone write and change its articles.",
+        "code": [],
+        "question": {
+          "id": "reduce-errors",
+          "type": "key-ideas",
+          "prompt": "Which measure would do the most to reduce mistakes without giving up on the crowd?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Letting only one expert write each article", "why": "This might reduce mistakes, but then it would no longer be the work of a crowd." },
+              { "text": "Hiding the date of the last change", "why": "Readers would know less about an article, and no mistake would be corrected." },
+              { "text": "Letting other users check and correct each change", "why": "The crowd can also be used to find mistakes.", "correct": true },
+              { "text": "Accepting only long articles", "why": "A long article can have as many mistakes as a short one, or more." }
+            ]
+          },
+          "explanation": "Many people can make mistakes, but many people can also find them. That works best if changes are visible and others can correct them."
+        }
+      }
+    },
+    {
+      "id": "share-with-license",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Sharing a song",
+      "topics": ["5.5"],
+      "trap": "Thinking that everything on the Internet may be used freely, or that sharing means giving up all rights.",
+      "intro": "A musician puts a song online and wants others to be allowed to share it and use it in their videos, as long as they name the musician.",
+      "code": [],
+      "takeaway": "Creative Commons lets creators allow others to share and use their work, often on a condition such as naming the creator.",
+      "questions": [
+        {
+          "id": "license",
+          "type": "key-ideas",
+          "prompt": "What is the best way to do this?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Put the song online without any note, because everything online is free to use", "why": "Material online usually belongs to its creator. Without a license, others need permission." },
+              { "text": "Give the song a Creative Commons license that allows these uses", "why": "This kind of license tells everyone what they may do, so that they don't have to ask.", "correct": true },
+              { "text": "Encrypt the song so that only the musician can play it", "why": "Then nobody else could use it, which is the opposite of what the musician wants." },
+              { "text": "Send each user a separate contract before they can listen", "why": "This would work, but it takes a lot of effort. A public license does it once for everyone." }
+            ]
+          },
+          "explanation": "With Creative Commons, the creator keeps the copyright but gives others the right to share and use the work under certain conditions."
+        }
+      ],
+      "followUp": {
+        "intro": "A student makes a video to post on a public website and wants to add music. On a website, the student finds a song with no information about its license.",
+        "code": [],
+        "question": {
+          "id": "no-license",
+          "type": "key-ideas",
+          "prompt": "What should the student assume?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The song may be used, because it can be downloaded", "why": "Being able to download something doesn't mean having the right to use it." },
+              { "text": "The song may be used, because the student earns no money with the video", "why": "Earning nothing doesn't give the student the right to use someone else's song." },
+              { "text": "The song belongs to nobody, because no owner is named", "why": "Someone created it, and it belongs to its creator, also when no name is shown." },
+              { "text": "The song is protected, and the student needs permission or another song", "why": "Without a license that allows the use, it's safest to ask or to choose a song with a suitable license.", "correct": true }
+            ]
+          },
+          "explanation": "What people create is their intellectual property, whether or not they write that down."
+        }
+      }
+    },
+    {
+      "id": "open-what",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Three kinds of open",
+      "topics": ["5.5"],
+      "trap": "Mixing up open source, which is about programs, with open access, which is about research.",
+      "intro": "A team of scientists writes a program to analyze X-ray pictures. They let anyone download the program's code for free, change it and pass it on.",
+      "code": [],
+      "takeaway": "Open source is about programs that anyone may use, change and share. Open access is about research that anyone can read online.",
+      "questions": [
+        {
+          "id": "program",
+          "type": "key-ideas",
+          "prompt": "What is this program an example of?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Open access", "why": "This is about research results, such as articles, that anyone can read online." },
+              { "text": "Crowdsourcing", "why": "This is about getting input from many people. Here the scientists give something away." },
+              { "text": "Open source", "why": "The code is freely available and may be changed and passed on.", "correct": true },
+              { "text": "Plagiarism", "why": "This means presenting someone else's work as your own. The scientists wrote the program themselves." }
+            ]
+          },
+          "explanation": "Open source is about programs whose code everyone may use, change and share."
+        }
+      ],
+      "followUp": {
+        "intro": "A team of scientists writes an article about its results. Anyone can read it online for free, and there are few limits on how it may be used.",
+        "code": [],
+        "question": {
+          "id": "article",
+          "type": "key-ideas",
+          "prompt": "What is the article an example of?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Open access", "why": "This is research that is free to read online, with few or no restrictions on its use.", "correct": true },
+              { "text": "Open source", "why": "This is about programs and their code. The article is a text about research." },
+              { "text": "Public key encryption", "why": "This is a way to protect messages. The article isn't protected from anyone." },
+              { "text": "Malware", "why": "This is software that does harm. The article isn't software." }
+            ]
+          },
+          "explanation": "Open access means that research is available online without the usual restrictions."
+        }
+      }
+    },
+    {
+      "id": "whose-work",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "A picture from a search",
+      "topics": ["5.5"],
+      "trap": "Thinking that changing a work or finding it for free makes it your own.",
+      "intro": "A student finds a drawing with an image search, changes its colors and hands it in as their own work for an art class.",
+      "code": [],
+      "takeaway": "Material made by someone else needs permission or a license, and you should always say whose work it is.",
+      "questions": [
+        {
+          "id": "problem",
+          "type": "key-ideas",
+          "prompt": "What is the main problem?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The drawing should have been downloaded from another website.", "why": "It doesn't matter which website it comes from. The student didn't draw it." },
+              { "text": "Changing the colors made the file larger.", "why": "The size of the file has nothing to do with whose work it is." },
+              { "text": "Nothing, because the new colors make it a new work.", "why": "The drawing is still someone else's. New colors don't change that." },
+              { "text": "Someone else's work is presented as the student's own.", "why": "That is plagiarism, and it can also have legal consequences.", "correct": true }
+            ]
+          },
+          "explanation": "Using someone else's work without permission and presenting it as your own is plagiarism."
+        }
+      ],
+      "followUp": {
+        "intro": "A student writes a report and uses a photo with a license that allows free use by anyone.",
+        "code": [],
+        "question": {
+          "id": "cite",
+          "type": "key-ideas",
+          "prompt": "What should the student still do?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Say where the photo comes from", "why": "Material created by someone else should always be cited, also when its use is allowed.", "correct": true },
+              { "text": "Pay the photographer", "why": "The license allows free use, so no payment is needed." },
+              { "text": "Change the photo so that it looks different", "why": "Changing it isn't needed, and it wouldn't make the photo the student's own." },
+              { "text": "Nothing, because free use means that no source is needed", "why": "Being allowed to use something isn't the same as having made it." }
+            ]
+          },
+          "explanation": "The license answers the question of permission. Naming the source is a matter of honesty about whose work it is."
+        }
+      }
+    },
+    {
+      "id": "legal-but-right",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Watching the staff",
+      "topics": ["5.5"],
+      "trap": "Thinking that whatever is legal raises no ethical concerns.",
+      "intro": "A company installs software on its employees' computers that records every key they press and takes a picture of the screen every minute. Assume that this is legal in the company's country. The employees aren't told.",
+      "code": [],
+      "takeaway": "Legal and ethical are two separate questions. An innovation can be allowed and still raise concerns.",
+      "questions": [
+        {
+          "id": "concern",
+          "type": "key-ideas",
+          "prompt": "Which statement is most accurate?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "There is no concern, because the software is legal.", "why": "Laws and ethics aren't the same. Something can be legal and still treat people badly." },
+              { "text": "There is an ethical concern, because people are watched without knowing it.", "why": "The software can record private things, and the employees have no chance to object.", "correct": true },
+              { "text": "There is no concern, because computers record data all the time.", "why": "It matters which data is recorded, why, and whether people know about it." },
+              { "text": "There is a concern only if the software contains an error.", "why": "It raises questions about privacy even when it works perfectly." }
+            ]
+          },
+          "explanation": "Computing can raise ethical concerns even when no law is broken. Here the concern is the privacy of the employees."
+        }
+      ],
+      "followUp": {
+        "intro": "A program lets people watch and download new movies without paying. The people who made the movies didn't agree to this.",
+        "code": [],
+        "question": {
+          "id": "movies",
+          "type": "key-ideas",
+          "prompt": "Which concern does this program raise?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "A concern about the digital divide, because some connections are slow", "why": "Slow connections are a matter of access. The main question here is whose movies these are." },
+              { "text": "No concern, because the program only copies files", "why": "What is in the files matters. Copying a movie without permission can be illegal." },
+              { "text": "A concern about intellectual property, because the creators didn't agree", "why": "The movies belong to the people who made them, and they decide who may share them.", "correct": true },
+              { "text": "A concern about overflow, because movies are large files", "why": "Overflow is about numbers that are too large to be stored. It isn't a legal or ethical question." }
+            ]
+          },
+          "explanation": "Digital copies are easy to make and share. That raises questions about ownership and about the rights of the creators."
+        }
+      }
+    },
+    {
+      "id": "what-is-pii",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Information about a person",
+      "topics": ["5.6"],
+      "trap": "Thinking that only secret numbers count as personally identifiable information.",
+      "intro": "A sports club stores information about its members and its building.",
+      "code": [],
+      "takeaway": "Personally identifiable information identifies, describes or can be linked to a person. Examples are a phone number, a medical record and a fingerprint.",
+      "questions": [
+        {
+          "id": "two-pii",
+          "type": "key-ideas",
+          "prompt": "Which two are personally identifiable information (PII)?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "text": "A member's phone number", "why": "It belongs to one person and can be used to identify or contact them.", "correct": true },
+              { "text": "The number of members in the club", "why": "This describes the whole group. It doesn't identify anyone." },
+              { "text": "A member's fingerprint, used to open the door", "why": "Biometric data belongs to exactly one person.", "correct": true },
+              { "text": "The opening hours of the building", "why": "This isn't about a person at all." }
+            ]
+          },
+          "explanation": "PII is information that identifies a person or can be linked to them, such as a phone number, an age or biometric data."
+        }
+      ],
+      "followUp": {
+        "intro": "A photo of a birthday party is posted in a public place on the Internet. The next day, the person who posted it deletes it.",
+        "code": [],
+        "question": {
+          "id": "deleted-post",
+          "type": "key-ideas",
+          "prompt": "Which statement is true?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Nobody can have the photo any more, because it was deleted.", "why": "Others may have saved or shared it before it was deleted." },
+              { "text": "The photo was private until someone shared it again.", "why": "It was in a public place from the start, so anyone could see it." },
+              { "text": "Only people who were at the party can have seen it.", "why": "Anyone on the Internet could see it." },
+              { "text": "Copies of the photo may still exist, and others can share them.", "why": "Once something is online, it's hard to remove it completely.", "correct": true }
+            ]
+          },
+          "explanation": "Information that is placed online can be copied within seconds. Deleting the original doesn't delete the copies."
+        }
+      }
+    },
+    {
+      "id": "adding-it-up",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "Three harmless details",
+      "topics": ["5.6"],
+      "trap": "Judging each piece of information by itself and not what can be learned by combining them.",
+      "intro": "A runner uses a different nickname on each of three websites. The first shows a map of every run, and most runs start and end at the same place. The second shows a photo of the runner in a team shirt with a number. The third is the team's page, which lists the players' names and numbers. On all three, the runner uses the same profile picture.",
+      "code": [],
+      "takeaway": "Pieces of information that seem harmless can be combined to find out private things about a person.",
+      "questions": [
+        {
+          "id": "learn",
+          "type": "key-ideas",
+          "prompt": "What can a stranger most likely find out by combining these websites?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Nothing about the person, because each website shows a nickname", "why": "The profile picture connects the three nicknames, and the shirt number leads to the name." },
+              { "text": "Only the runner's name, because maps don't contain personal information", "why": "The place where most runs start and end is probably the runner's home." },
+              { "text": "The runner's name and where the runner probably lives", "why": "The shirt number leads to the name, and the map shows where the runs start and end.", "correct": true },
+              { "text": "The runner's passwords, because the same picture is used everywhere", "why": "None of the three websites shows anything about passwords." }
+            ]
+          },
+          "explanation": "Each website seems harmless. Together, they connect a face, a name and a place. This is called aggregation."
+        }
+      ],
+      "followUp": {
+        "intro": "A free flashlight app asks for permission to use a phone's location and its list of contacts.",
+        "code": [],
+        "question": {
+          "id": "permissions",
+          "type": "key-ideas",
+          "prompt": "What is the best response?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Allow both, because free apps need this data to work", "why": "A flashlight only has to switch on a light. It needs neither the location nor the contacts." },
+              { "text": "Refuse both, because a flashlight doesn't need this data", "why": "The data could be collected and combined with other information about the user.", "correct": true },
+              { "text": "Allow the contacts, because they are only names and numbers", "why": "Those are PII of other people, who haven't been asked." },
+              { "text": "Allow the location, because it is worthless without a name", "why": "Locations over a few days can show where someone lives and works, and that leads to a name." }
+            ]
+          },
+          "explanation": "Users can control the permissions of programs. It makes sense to check whether an app needs the data for what it does."
+        }
+      }
+    },
+    {
+      "id": "two-kinds-of-proof",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "Logging in twice",
+      "topics": ["5.6"],
+      "trap": "Counting the number of steps instead of the different kinds of evidence.",
+      "intro": "Multifactor authentication asks for evidence from at least two of these categories: something you know, something you have and something you are.",
+      "code": [],
+      "takeaway": "Multifactor authentication combines different kinds of evidence, so that stealing one of them isn't enough.",
+      "questions": [
+        {
+          "id": "which-login",
+          "type": "key-ideas",
+          "prompt": "Which two logins are multifactor authentication?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "text": "A password and then the answer to a security question", "why": "Both are things you know, so this is only one category." },
+              { "text": "A password and then a code from an app on your phone", "why": "The password is something you know, and the phone is something you have.", "correct": true },
+              { "text": "A scan of your face and then a scan of your fingerprint", "why": "Both are something you are, so this is only one category." },
+              { "text": "A bank card and then a scan of your fingerprint", "why": "The card is something you have, and the fingerprint is something you are.", "correct": true }
+            ]
+          },
+          "explanation": "Two steps from the same category aren't enough. A thief who gets one kind of evidence often gets more of the same kind.",
+          "deeper": {
+            "prompt": "Why is a password together with a security question weaker than a password together with a code from a phone? Answer in one sentence.",
+            "answer": {
+              "kind": "explain",
+              "model": "A password and a security question are both things you know, so someone can steal both in the same way, such as by tricking you, while the phone is something they would have to take from you.",
+              "lookFor": ["Did you say that the first two belong to the same category?", "Did you say why this matters, for example that both can be stolen in the same way?"],
+              "slips": [
+                { "says": "Security questions are always easier to guess.", "why": "They often are, but even a difficult answer is still something you know. It belongs to the same category as the password." }
+              ]
+            }
+          }
+        }
+      ],
+      "followUp": {
+        "intro": "Someone finds out the password of an email account that uses multifactor authentication with a code sent to a phone.",
+        "code": [],
+        "question": {
+          "id": "stolen-password",
+          "type": "key-ideas",
+          "prompt": "What does this mean for the account?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The account is open to the thief, because the password is the most important step.", "why": "The thief also needs the code from the phone. Every step has to be passed." },
+              { "text": "The account is safe for good, so the password doesn't have to be changed.", "why": "One of the two layers is already broken. If the thief also gets the phone, nothing is left." },
+              { "text": "The owner can no longer log in, because the password was used.", "why": "A password still works after someone else has found it out." },
+              { "text": "The thief still can't log in without the phone, but the password should be changed.", "why": "The second layer still protects the account, and a new password restores the first.", "correct": true }
+            ]
+          },
+          "explanation": "Each step adds a layer of security. When one layer is broken, the others still help, but the broken one should be repaired."
+        }
+      }
+    },
+    {
+      "id": "strange-message",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "A message from the bank",
+      "topics": ["5.6"],
+      "trap": "Trusting a message because it looks right or sounds urgent.",
+      "intro": "You get an email that looks like it is from your bank. It says: \"Your account will be closed today. Click here and enter your password to keep it.\"",
+      "code": [],
+      "takeaway": "Phishing tries to trick people into giving away information. Don't use the link in such a message. Go to the website yourself.",
+      "questions": [
+        {
+          "id": "respond",
+          "type": "key-ideas",
+          "prompt": "What is the safest thing to do?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Open the bank's website yourself, without using the link in the email", "why": "This way you know that you are on the real website, and you can check whether something is wrong.", "correct": true },
+              { "text": "Click on the link, but enter the password only if the page looks right", "why": "A fake page can look exactly like the real one, and just opening it can be dangerous." },
+              { "text": "Reply to the email and ask whether it is real", "why": "The answer would come from the same person who sent the email." },
+              { "text": "Click on the link quickly, because the account closes today", "why": "Creating pressure is a common trick to keep you from thinking." }
+            ]
+          },
+          "explanation": "This is probably phishing: a message that tries to trick you into giving away personal information."
+        }
+      ],
+      "followUp": {
+        "intro": "A computer has a program on it that secretly records every key that is pressed and sends the record to a stranger.",
+        "code": [],
+        "question": {
+          "id": "keys",
+          "type": "key-ideas",
+          "prompt": "What is the stranger most likely trying to get?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The computer's processing power", "why": "Recording keys gives the stranger information. It doesn't let them run their own programs on the computer." },
+              { "text": "A list of the computer's hardware", "why": "The hardware can't be seen from the keys that are pressed." },
+              { "text": "Passwords and other private information", "why": "Everything that is typed ends up in the record, including passwords.", "correct": true },
+              { "text": "Free access to the Internet", "why": "The record is sent over the Internet, but it doesn't give the stranger a connection." }
+            ]
+          },
+          "explanation": "This is called keylogging. A password is no longer secret if someone can see every key that is pressed."
+        }
+      }
+    },
+    {
+      "id": "two-keys",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "A key that everyone may see",
+      "topics": ["5.6"],
+      "trap": "Mixing up which key encrypts and which decrypts, or thinking that a public key is a security risk.",
+      "intro": "Ana wants to send Ben a message that only Ben can read. They use public key encryption. Each of them has a public key, which anyone may see, and a private key, which they keep secret.",
+      "code": [],
+      "takeaway": "With public key encryption, you encrypt with the receiver's public key, and only the receiver's private key can decrypt the message.",
+      "questions": [
+        {
+          "id": "which-key",
+          "type": "key-ideas",
+          "prompt": "Which keys are used?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Ana encrypts with Ana's private key, and Ben decrypts with Ana's public key.", "why": "Then anyone could read the message, because anyone can get Ana's public key." },
+              { "text": "Ana encrypts with Ben's private key, and Ben decrypts with Ben's public key.", "why": "Ana doesn't have Ben's private key. Only Ben has it." },
+              { "text": "Ana encrypts with Ana's public key, and Ben decrypts with Ana's private key.", "why": "Ben doesn't have Ana's private key, so Ben couldn't read the message." },
+              { "text": "Ana encrypts with Ben's public key, and Ben decrypts with Ben's private key.", "why": "Anyone can encrypt for Ben, but only Ben has the key to decrypt.", "correct": true }
+            ]
+          },
+          "explanation": "The two keys of a pair belong together: what is encrypted with Ben's public key can be decrypted only with Ben's private key.",
+          "deeper": {
+            "prompt": "A stranger knows Ben's public key and has a copy of the encrypted message. Can the stranger read it? Answer in one sentence, with the reason.",
+            "answer": {
+              "kind": "explain",
+              "model": "No, because the public key only encrypts, and decrypting the message takes Ben's private key, which only Ben has.",
+              "lookFor": ["Did you say that the stranger can't read it?", "Did you say that Ben's private key is needed to decrypt it?"],
+              "slips": [
+                { "says": "Yes, because the public key is the key that was used.", "why": "The key that encrypted the message can't decrypt it. That takes the other key of the pair." }
+              ]
+            }
+          }
+        }
+      ],
+      "followUp": {
+        "intro": "Two people want to use symmetric key encryption for their messages. They live far apart and have never met.",
+        "code": [],
+        "question": {
+          "id": "symmetric",
+          "type": "key-ideas",
+          "prompt": "What is the main difficulty for them?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "They have to share one secret key without anyone else getting it.", "why": "The same key encrypts and decrypts, so both need it, and it must stay secret.", "correct": true },
+              { "text": "They can't decrypt, because symmetric keys only encrypt.", "why": "In symmetric encryption, the same key is used for both." },
+              { "text": "They have to publish their key so that both can use it.", "why": "Then anyone could decrypt their messages." },
+              { "text": "They need four keys, two for each person.", "why": "That describes public key encryption. Symmetric encryption needs one key that both know." }
+            ]
+          },
+          "explanation": "Symmetric encryption uses one shared key. Public key encryption avoids the difficulty, because the key for encrypting doesn't have to be secret."
+        }
+      }
+    },
+    {
+      "id": "update-now",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Later, not now",
+      "topics": ["5.6"],
+      "trap": "Thinking that a system without known problems has no weaknesses, or that a virus scanner makes updates unnecessary.",
+      "intro": "A computer asks its user to install a security update. The user thinks: \"Everything works, and I have a virus scanner, so I don't need it.\"",
+      "code": [],
+      "takeaway": "Every system has flaws. Regular updates and scanning for malware both help, and neither replaces the other.",
+      "questions": [
+        {
+          "id": "why-update",
+          "type": "key-ideas",
+          "prompt": "Why is this a mistake?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Virus scanners don't work on computers that have been updated.", "why": "They work on updated computers as well. The two complement each other." },
+              { "text": "The update may close a weakness that attackers can use.", "why": "Every system has flaws. Updates correct them, while a scanner looks for malware.", "correct": true },
+              { "text": "The computer stops working if updates are installed late.", "why": "It usually continues to work, and that is why the danger is easy to overlook." },
+              { "text": "An update removes all the errors a computer can have.", "why": "No update does that. New flaws are found again and again, so updates come regularly." }
+            ]
+          },
+          "explanation": "All real systems have flaws that can be exploited. Regular updates correct the known ones before they can be used against you."
+        }
+      ],
+      "followUp": {
+        "intro": "A user downloads a free game from an unknown website. The game works. Soon after, copies of an unknown program appear on other computers in the same home.",
+        "code": [],
+        "question": {
+          "id": "what-kind",
+          "type": "key-ideas",
+          "prompt": "What is the most likely explanation?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The computers were updated with a new version of the game.", "why": "Nobody installed the game on the other computers." },
+              { "text": "The router stored the game and sent it on by mistake.", "why": "Routers pass data on to where it is meant to go. They don't install programs." },
+              { "text": "A virus was attached to the game and is copying itself.", "why": "Viruses often attach themselves to other programs and then spread without permission.", "correct": true },
+              { "text": "The game was compressed with a lossy algorithm.", "why": "Lossy compression would damage a program. It wouldn't copy it to other computers." }
+            ]
+          },
+          "explanation": "A computer virus can copy itself and get into computers without permission. It often hides in a program that seems harmless."
+        }
+      }
+    },
+    {
+      "id": "free-wifi",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Free Wi-Fi at the station",
+      "topics": ["5.6"],
+      "trap": "Thinking that a network is safe because its name looks right.",
+      "intro": "At a train station, a phone shows two networks: \"Station WiFi\" and \"Station WiFi Free\". Only the first belongs to the station. The second was set up by a stranger.",
+      "code": [],
+      "takeaway": "Data sent over a public network can be intercepted. Encryption protects it, also when the network can't be trusted.",
+      "questions": [
+        {
+          "id": "rogue",
+          "type": "key-ideas",
+          "prompt": "What is the greatest risk of using the second network?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The connection could be slower than that of the station.", "why": "It could be, but a slow connection is only annoying. It isn't the greatest risk." },
+              { "text": "The phone can no longer be connected to any other network.", "why": "A phone can be disconnected and connected to another network at any time." },
+              { "text": "The phone's number could be changed.", "why": "The number belongs to the phone contract. A Wi-Fi network can't change it." },
+              { "text": "The stranger could read or change data that the phone sends.", "why": "All the data goes through the stranger's device before it reaches the Internet.", "correct": true }
+            ]
+          },
+          "explanation": "This is called a rogue access point: a wireless network that gives a stranger access to the data that is sent through it."
+        }
+      ],
+      "followUp": {
+        "intro": "A browser shows that the connection to a website is encrypted, and that the website has a digital certificate from a certificate authority.",
+        "code": [],
+        "question": {
+          "id": "certificate",
+          "type": "key-ideas",
+          "prompt": "What does the certificate tell the user?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The encryption key really belongs to this website", "why": "A certificate authority confirms who the owner of a key is.", "correct": true },
+              { "text": "Everything that the website says is true", "why": "The certificate is about the key and its owner, not about the content." },
+              { "text": "The website doesn't store any personal information", "why": "A website with a certificate can still collect and store data about its visitors." },
+              { "text": "The website can never be attacked", "why": "Every system has flaws, also one with a valid certificate." }
+            ]
+          },
+          "explanation": "Certificates are based on trust: the browser trusts the authority, and the authority confirms whose key it is."
+        }
+      }
+    },
+    {
+      "id": "good-password",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Choosing a password",
+      "topics": ["5.6"],
+      "trap": "Thinking that a password is strong when it means something personal.",
+      "intro": "Mia has a dog named Rocky and was born on May 12, 2006. Both can be seen on social media.",
+      "code": [],
+      "takeaway": "A strong password is easy for you to remember, but hard to guess for someone who knows you.",
+      "questions": [
+        {
+          "id": "strongest",
+          "type": "key-ideas",
+          "prompt": "Which password is the best choice for Mia?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Rocky2006", "why": "The name of the dog and the year of birth are both public. This would be one of the first guesses." },
+              { "text": "password123", "why": "This is easy to remember, but it is also one of the most common passwords." },
+              { "text": "purple-Kettle-9-swims-north", "why": "It is long and has nothing to do with Mia, but the picture it makes is easy to remember.", "correct": true },
+              { "text": "05122006", "why": "This is the date of birth, and it can be found on social media." }
+            ]
+          },
+          "explanation": "A strong password is easy for its owner to remember and hard for others to guess, even for those who know a lot about the owner."
+        }
+      ],
+      "followUp": {
+        "intro": "Mia uses the same strong password for email, for a bank and for a small game website. The game website is attacked, and its passwords are stolen.",
+        "code": [],
+        "question": {
+          "id": "reused",
+          "type": "key-ideas",
+          "prompt": "What is the danger?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "There is none, because the password is strong.", "why": "The password doesn't have to be guessed any more. The thieves have it." },
+              { "text": "The thieves can try the password on Mia's other accounts.", "why": "It is the same everywhere, so one attack can open all three.", "correct": true },
+              { "text": "Only the game account is in danger, because the others weren't attacked.", "why": "The others don't have to be attacked. The stolen password opens them." },
+              { "text": "The bank's website will stop working.", "why": "The bank's website isn't affected. Mia's account is." }
+            ]
+          },
+          "explanation": "With a different password for each account, a theft at one website stays a problem of that website alone."
+        }
+      }
+    },
+    {
+      "id": "history-and-ads",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Ads that seem to know you",
+      "topics": ["5.6"],
+      "trap": "Thinking that information online is used only for the purpose it was entered for.",
+      "intro": "Someone searches for \"running shoes\" with a search engine. For the next two weeks, ads for running shoes appear on many other websites.",
+      "code": [],
+      "takeaway": "Search engines and websites can record what you do, and this data can be used for other purposes, such as ads.",
+      "questions": [
+        {
+          "id": "how-ads",
+          "type": "key-ideas",
+          "prompt": "What is the most likely explanation?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Everybody sees the same ads for running shoes at the moment.", "why": "That would be a coincidence. Ads are usually chosen for each person." },
+              { "text": "The stores for running shoes all bought more ads in the same two weeks.", "why": "This is possible, but then people who never searched for shoes would see the ads just as often." },
+              { "text": "The websites choose their ads at random.", "why": "Then ads for many different things would appear, not mostly for running shoes." },
+              { "text": "The search was stored and used to choose the ads.", "why": "Search engines and websites can record what people do and use it for targeted marketing.", "correct": true }
+            ]
+          },
+          "explanation": "Search engines can keep a history of searches. It can be used to suggest websites and to show ads that fit a person."
+        }
+      ],
+      "followUp": {
+        "intro": "A store's website stores a customer's address and earlier purchases.",
+        "code": [],
+        "question": {
+          "id": "benefit",
+          "type": "key-ideas",
+          "prompt": "Which is a benefit of this for the customer?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The next order takes less time, because the address is already there.", "why": "Stored information can make shopping online easier.", "correct": true },
+              { "text": "Nobody else can ever see the address.", "why": "Stored data can be stolen or passed on, so this isn't certain." },
+              { "text": "The store can sell the customer's data to other companies.", "why": "This would help the store, not the customer, and it could harm the customer's privacy." },
+              { "text": "The store no longer needs to protect the customer's data.", "why": "The more personal data a store keeps, the more important it is to protect it." }
+            ]
+          },
+          "explanation": "Personal information online can be useful and risky at once. It saves time, but it can also be stolen or misused."
+        }
+      }
+    }
+  ]
+}

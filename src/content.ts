@@ -1,5 +1,7 @@
 // The exercise format, as described in docs/exercise-format.md, and the exercises built into the app.
 import algorithms from "../content/pseudocode/algorithms.json";
+import impact from "../content/pseudocode/impact.json";
+import networks from "../content/pseudocode/networks.json";
 import algorithms2 from "../content/pseudocode/algorithms-2.json";
 import creative from "../content/pseudocode/creative.json";
 import data from "../content/pseudocode/data.json";
@@ -22,6 +24,9 @@ export interface Question { id: string; prompt: string; input?: string; explanat
 /** A grid for the robot. In `rows`, # is a black square, . is an open one and G is the goal. Rows and columns count from 1. */
 export interface Grid { rows: string[]; start: [row: number, column: number]; facing: "up" | "right" | "down" | "left" }
 
+/** A drawing of connected devices. `devices` gives each one a column and a row, and each link names its two ends. */
+export interface Network { devices: Record<string, [column: number, row: number]>; links: [from: string, to: string][] }
+
 export type Change = [from: string, to: string][];
 interface SnippetQuestion extends Question {
   type: ExerciseType;
@@ -35,6 +40,8 @@ export const SECTIONS = {
   creative: "Creative Development",
   data: "Data",
   algorithms: "Algorithms and Programming",
+  networks: "Computer Systems and Networks",
+  impact: "Impact of Computing",
 } as const;
 export type SectionId = keyof typeof SECTIONS;
 
@@ -50,10 +57,11 @@ export interface Snippet {
   intro?: string;
   grid?: Grid;
   table?: string[][];
+  network?: Network;
   code: string[];
   takeaway: string;
   questions: SnippetQuestion[];
-  followUp: { intro?: string; grid?: Grid; table?: string[][]; code: string[]; question: Question & { type: ExerciseType } };
+  followUp: { intro?: string; grid?: Grid; table?: string[][]; network?: Network; code: string[]; question: Question & { type: ExerciseType } };
 }
 
 export type PartName = "main" | "deeper";
@@ -73,6 +81,7 @@ export interface Item {
   grid?: Grid;
   /** Rows of cells. The first row is the heading. */
   table?: string[][];
+  network?: Network;
   /** Empty when the question is about a grid, a table or only an idea. */
   code: string[];
   /** True when the code differs from the snippet's own version. */
@@ -99,13 +108,13 @@ export const changedCode = (code: string[], change: Change = []) =>
   change.reduce((text, [from, to]) => text.replace(from, () => to), code.join("\n")).split("\n");
 
 function itemsOf(snippet: Snippet): Item[] {
-  const { id, section, difficulty, takeaway, grid, table } = snippet;
+  const { id, section, difficulty, takeaway, grid, table, network } = snippet;
   const shared = { snippet: id, section, difficulty, takeaway };
   const { question, ...followUpCode } = snippet.followUp;
   return [
     ...snippet.questions.flatMap((q): Item[] => {
       const main: Item = {
-        ...shared, grid, table, code: snippet.code.length ? changedCode(snippet.code, q.change) : [], id: `${id}.${q.id}`, part: "main", kind: "question",
+        ...shared, grid, table, network, code: snippet.code.length ? changedCode(snippet.code, q.change) : [], id: `${id}.${q.id}`, part: "main", kind: "question",
         type: q.type, title: snippet.title, intro: q.intro ?? snippet.intro, changed: q.change !== undefined, questions: [q], picture: q.picture,
       };
       return q.deeper ? [main, { ...main, part: "deeper", kind: "deeper", picture: undefined, questions: [{ ...q.deeper, id: "deeper" }] }] : [main];
@@ -118,7 +127,7 @@ function itemsOf(snippet: Snippet): Item[] {
 }
 
 // Listed by hand, because the server also uses this file and can't search folders.
-const packs = [creative, data, algorithms, algorithms2] as unknown as { section: SectionId; snippets: Omit<Snippet, "section">[] }[];
+const packs = [creative, data, algorithms, algorithms2, networks, impact] as unknown as { section: SectionId; snippets: Omit<Snippet, "section">[] }[];
 // Never remove a snippet or change an id, because saved progress refers to it.
 export const SNIPPETS: Snippet[] = packs.flatMap(({ section, snippets }) => snippets.map((s) => ({ ...s, section })));
 
@@ -140,6 +149,10 @@ export function gridText({ rows, start, facing }: Grid): string {
   const lines = rows.map((row, r) => `Row ${r + 1} from the top: ${[...row].map((square, c) => (r + 1 === start[0] && c + 1 === start[1] ? "the robot" : SQUARES[square])).join(", ")}.`);
   return `A grid with ${rows.length} rows and ${rows[0]!.length} columns. The robot faces ${facing}.\n${lines.join("\n")}`;
 }
+
+/** The network in words, for screen readers and for the AI. */
+export const networkText = ({ devices, links }: Network) =>
+  `A network with the devices ${Object.keys(devices).join(", ")}. Direct connections: ${links.map(([a, b]) => `${a} and ${b}`).join("; ")}.`;
 
 /** A table as plain text, one row per line. */
 export const tableText = (rows: string[][]) => rows.map((row) => row.join(" | ")).join("\n");

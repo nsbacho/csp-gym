@@ -12,9 +12,9 @@ const SHAPES = {
   pack: { format: "string", packId: "string", title: "string", language: "string", section: "string", snippets: "list" },
   snippet: {
     id: "string", status: "string", difficulty: "string", title: "string", topics: "strings", trap: "string", "intro?": "string",
-    "grid?": "object", "table?": "table", code: "lines", takeaway: "string", questions: "list", followUp: "object",
+    "grid?": "object", "table?": "table", "network?": "network", code: "lines", takeaway: "string", questions: "list", followUp: "object",
   },
-  followUp: { "intro?": "string", "grid?": "object", "table?": "table", code: "lines", question: "object" },
+  followUp: { "intro?": "string", "grid?": "object", "table?": "table", "network?": "network", code: "lines", question: "object" },
   question: {
     id: "string", type: "string", "intro?": "string", "change?": "list", prompt: "string", "input?": "string", answer: "object",
     "explanation?": "string", "picture?": "lines", "tests?": "list", "deeper?": "object",
@@ -46,6 +46,8 @@ const TESTS = {
   list: Array.isArray,
   strings: (v) => Array.isArray(v) && v.length > 0 && v.every(isText),
   table: (v) => Array.isArray(v) && v.length > 1 && v.every((row) => TESTS.strings(row) && row.length === v[0].length),
+  network: (v) => TESTS.object(v) && TESTS.object(v.devices) && Object.values(v.devices).every((p) => p.length === 2 && p.every((n) => n > 0))
+    && Array.isArray(v.links) && v.links.length > 0 && v.links.every((l) => l.length === 2 && l[0] !== l[1] && l.every((name) => name in v.devices)),
   texts: (v) => Array.isArray(v) && v.length > 0 && v.every((t) => typeof t === "string"),
   lines: (v) => Array.isArray(v) && v.every((l) => typeof l === "string" && !l.includes("\n")),
 };

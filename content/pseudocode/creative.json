@@ -270,7 +270,7 @@
         }
       ],
       "followUp": {
-        "intro": "The developers of the lunch app now know what it must do. They sketch each screen, decide which modules the program will have and plan how they will test it.",
+        "intro": "Developers are working on an app for ordering lunch at a school. They have already found out what it must do. They sketch each screen, decide which modules the program will have and plan how they will test it.",
         "code": [],
         "question": {
           "id": "phase",

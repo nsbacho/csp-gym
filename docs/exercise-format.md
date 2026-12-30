@@ -16,10 +16,11 @@ All questions are original. Never copy questions from College Board or from prep
 | `trap` | The misreading that the exercise is about. The learner never sees it |
 | `grid` | Optional, for the robot: `rows` with `#` black, `.` open and `G` goal, `start` as `[row, column]` from 1, and `facing` |
 | `table` | Optional rows of cells. The first row is the heading |
+| `network` | Optional drawing: `devices` with a column and row for each name, and `links` as pairs of names |
 | `code` | One line of code per text, at most 44 characters. Empty when there is only a grid or a table, or when the question is about an idea |
 | `takeaway` | One or two sentences to remember |
 | `questions` | One or more. A second question about the same code can have a `change`, a list of `[old text, new text]` |
-| `followUp` | Different code with the same trap: `intro`, `grid`, `code` and one `question` |
+| `followUp` | Different code with the same trap: `intro`, `grid`, `code` and one `question`. It is shown alone, days later, so it can't refer back to the first question |
 
 ## Question
 

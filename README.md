@@ -2,7 +2,7 @@
 
 A web app for practicing for the AP Computer Science Principles exam. It started as a copy of [Code Reading Gym](https://github.com/nsbacho/code-reading-gym). You read some code in the exam's pseudocode, answer one question about it, and get feedback aimed at likely misreadings. Anything you miss comes back on a later day with different code, and what you got right comes back for review after a week.
 
-This is the first prototype. It has sample questions on Algorithms and Programming (big idea 3) and two ways to practice:
+It has 100 exercises, each with a follow-up, on the five big ideas of the course. You can practice one section or a mix, in two ways:
 
 - **Sprint**: five easy to medium questions.
 - **Strength**: up to three hard questions. It also asks how you got each answer.

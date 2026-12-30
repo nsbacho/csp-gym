@@ -1,0 +1,657 @@
+{
+  "format": "csp-1",
+  "packId": "pseudocode.networks",
+  "title": "Computer Systems and Networks",
+  "language": "pseudocode",
+  "section": "networks",
+  "snippets": [
+    {
+      "id": "internet-or-web",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Two words for the same thing?",
+      "topics": ["4.1"],
+      "trap": "Using \"Internet\" and \"World Wide Web\" as if they were the same.",
+      "code": [],
+      "takeaway": "The Internet is the network that connects computers. The World Wide Web is a system of linked pages that uses this network.",
+      "questions": [
+        {
+          "id": "relation",
+          "type": "key-ideas",
+          "prompt": "Which statement about the Internet and the World Wide Web is true?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "They are two names for the same network.", "why": "The Internet is a network. The Web is a system of pages and files that uses it." },
+              { "text": "The Internet is a part of the World Wide Web.", "why": "It is the other way around: the Web is one of several things that use the Internet." },
+              { "text": "The World Wide Web uses the Internet.", "why": "The linked pages of the Web are sent over the Internet.", "correct": true },
+              { "text": "The World Wide Web is the cables, and the Internet is the pages.", "why": "The cables belong to the Internet, and the pages belong to the Web." }
+            ]
+          },
+          "explanation": "The Internet connects networks all over the world. The Web is a system of linked pages, programs and files that travels over it."
+        }
+      ],
+      "followUp": {
+        "intro": "A phone sends an email with an app and shows a web page in a browser.",
+        "code": [],
+        "question": {
+          "id": "email",
+          "type": "key-ideas",
+          "prompt": "Which statement is true?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Both use the Internet, but the email doesn't need the Web.", "why": "Email was sent over the Internet before the Web existed. The page is part of the Web.", "correct": true },
+              { "text": "Only the web page uses the Internet.", "why": "The email also travels over the Internet." },
+              { "text": "The email uses the Internet, and the web page uses another network.", "why": "The Web isn't a separate network. Its pages are sent over the Internet." },
+              { "text": "Neither uses the Internet, because the phone has no cable.", "why": "A phone connects to the Internet by radio, for example through Wi-Fi." }
+            ]
+          },
+          "explanation": "Email and the Web are two different uses of the same network, the Internet."
+        }
+      }
+    },
+    {
+      "id": "find-a-path",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "From device to device",
+      "topics": ["4.1"],
+      "trap": "Taking two devices that are near each other in a drawing for connected ones.",
+      "intro": "The circles are devices, and the lines are direct connections.",
+      "network": {
+        "devices": { "A": [1, 2], "B": [2, 1], "C": [2, 3], "D": [3, 1], "E": [3, 3], "F": [4, 2] },
+        "links": [["A", "B"], ["A", "C"], ["B", "D"], ["C", "E"], ["D", "F"], ["E", "F"]]
+      },
+      "code": [],
+      "takeaway": "A path is a sequence of devices in which each one is directly connected to the next.",
+      "questions": [
+        {
+          "id": "path",
+          "type": "key-ideas",
+          "prompt": "Which of these is a path from A to F?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "A, F", "why": "A and F aren't directly connected." },
+              { "text": "A, B, E, F", "why": "B and E aren't directly connected." },
+              { "text": "A, C, D, F", "why": "C and D aren't directly connected." },
+              { "text": "A, B, D, F", "why": "A is connected to B, B to D, and D to F.", "correct": true }
+            ]
+          },
+          "explanation": "Each step of a path has to follow a line. There are lines from A to B, from B to D and from D to F."
+        }
+      ],
+      "followUp": {
+        "intro": "The circles are devices, and the lines are direct connections.",
+        "network": {
+          "devices": { "P": [1, 1], "Q": [2, 1], "R": [3, 1], "S": [1, 2], "T": [2, 2], "U": [3, 2] },
+          "links": [["P", "Q"], ["Q", "R"], ["P", "S"], ["S", "T"], ["T", "U"], ["R", "U"], ["Q", "T"]]
+        },
+        "code": [],
+        "question": {
+          "id": "not-a-path",
+          "type": "key-ideas",
+          "prompt": "Which of these is NOT a path from P to U?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "P, Q, T, U", "why": "All three steps follow a line, so this is a path." },
+              { "text": "P, T, U", "why": "P and T aren't directly connected.", "correct": true },
+              { "text": "P, S, T, U", "why": "All three steps follow a line, so this is a path." },
+              { "text": "P, Q, R, U", "why": "All three steps follow a line, so this is a path." }
+            ]
+          },
+          "explanation": "P is directly connected only to Q and S, so every path from P starts with one of those two."
+        }
+      }
+    },
+    {
+      "id": "packets-on-the-way",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "A photo in pieces",
+      "topics": ["4.1"],
+      "trap": "Thinking that all packets of a message travel together, in order and on one path.",
+      "intro": "A photo is sent over the Internet from one computer to another. It is divided into 60 packets.",
+      "code": [],
+      "takeaway": "Packets can take different paths and arrive out of order, or not at all. The information in each packet helps to put the data back together.",
+      "questions": [
+        {
+          "id": "true-of-packets",
+          "type": "key-ideas",
+          "prompt": "Which two statements about the packets are true?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "text": "They can arrive in a different order than they were sent.", "why": "Packets can take different paths, and some paths are faster than others.", "correct": true },
+              { "text": "They all have to take the same path.", "why": "Each packet can be sent along a different path." },
+              { "text": "Each one also holds information about where it is going.", "why": "Besides a piece of the photo, a packet has metadata for its route and for putting the photo together.", "correct": true },
+              { "text": "Each one holds a small copy of the whole photo.", "why": "Each packet holds only one piece of the data." }
+            ]
+          },
+          "explanation": "The photo travels in pieces that may take different paths. The metadata in the packets makes it possible to bring them back into order."
+        }
+      ],
+      "followUp": {
+        "intro": "A computer receives packets 1, 2, 4 and 5 of a text message. Packet 3 is missing.",
+        "code": [],
+        "question": {
+          "id": "missing-packet",
+          "type": "key-ideas",
+          "prompt": "What does this mean?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Packets 4 and 5 may be damaged, because they came before packet 3.", "why": "Packets can arrive in any order. That doesn't damage them." },
+              { "text": "The sender's computer isn't connected to the Internet any more.", "why": "One missing packet doesn't show that. It may be late or lost on the way." },
+              { "text": "The message was sent on a path that doesn't exist.", "why": "Four of the packets arrived, so there was at least one path." },
+              { "text": "Packet 3 may still arrive later, or it may have been lost.", "why": "Packets can arrive out of order or not at all.", "correct": true }
+            ]
+          },
+          "explanation": "The network doesn't guarantee that each packet arrives, or when. A protocol such as TCP can notice what is missing and ask for it again."
+        }
+      }
+    },
+    {
+      "id": "open-rules",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Rules that everyone can use",
+      "topics": ["4.1"],
+      "trap": "Thinking that a protocol is a device or a program, or that open means unprotected.",
+      "intro": "The protocols of the Internet are open. That means that anyone can read them and use them.",
+      "code": [],
+      "takeaway": "A protocol is a set of rules that devices agree on. Open protocols make it easy to connect new devices.",
+      "questions": [
+        {
+          "id": "advantage",
+          "type": "key-ideas",
+          "prompt": "What is the main advantage of this?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Anyone can read the messages that others send.", "why": "The rules are public, not the messages. Messages can be encrypted." },
+              { "text": "Devices from different companies can work together.", "why": "Every company can build devices that follow the same rules.", "correct": true },
+              { "text": "Only one company has to build all the devices.", "why": "It is the opposite: many companies can build them." },
+              { "text": "Each network can use its own rules for sending data.", "why": "Devices can only understand each other if they follow the same rules." }
+            ]
+          },
+          "explanation": "Because the rules are public, a new phone or computer can be made to follow them and then connected to all the others."
+        }
+      ],
+      "followUp": {
+        "intro": "In 1990, far fewer than 10 million devices were connected to the Internet. Today there are billions, and the network still works in the same basic way.",
+        "code": [],
+        "question": {
+          "id": "growth",
+          "type": "key-ideas",
+          "prompt": "Which word describes a system that can grow like this?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Sequential", "why": "This describes steps that are done one after another." },
+              { "text": "Lossless", "why": "This describes compression that keeps all the data." },
+              { "text": "Scalable", "why": "A scalable system can change in size to meet new demands.", "correct": true },
+              { "text": "Encrypted", "why": "This describes data that only certain people can read." }
+            ]
+          },
+          "explanation": "The Internet was designed to be scalable. Its open protocols let new devices and networks join without changing the rest."
+        }
+      }
+    },
+    {
+      "id": "extra-parts",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "A second cable",
+      "topics": ["4.2"],
+      "trap": "Thinking that redundancy is only waste, or that it prevents parts from failing.",
+      "intro": "Two offices are connected by one cable. The company adds a second cable that takes another route, although the first one is fast enough.",
+      "code": [],
+      "takeaway": "Redundancy means having extra parts that can take over. It costs more, but the system keeps working when something fails.",
+      "questions": [
+        {
+          "id": "result",
+          "type": "key-ideas",
+          "prompt": "Which two are results of this change?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "text": "The first cable can no longer fail.", "why": "Either cable can still fail. The change only helps when that happens." },
+              { "text": "The offices stay connected if one of the cables fails.", "why": "Data can then be sent over the other cable.", "correct": true },
+              { "text": "The offices no longer need any protocols.", "why": "Devices still have to agree on rules for sending data." },
+              { "text": "The company has higher costs.", "why": "Extra parts have to be bought and maintained.", "correct": true }
+            ]
+          },
+          "explanation": "The second cable is redundant. It doesn't prevent failures, but the system can continue when one happens. That is called fault tolerance."
+        }
+      ],
+      "followUp": {
+        "intro": "A website runs on three servers in different cities. Any one of them can answer all the visitors. One night, a fire destroys one of the servers, and the visitors notice nothing.",
+        "code": [],
+        "question": {
+          "id": "servers",
+          "type": "key-ideas",
+          "prompt": "What does this example show?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Fault tolerance through redundancy", "why": "The extra servers let the website continue although a part of it failed.", "correct": true },
+              { "text": "Lossy compression of the website's data", "why": "Nothing was made smaller here. The same data is on several servers." },
+              { "text": "Parallel computing that shortens the running time", "why": "The servers answer visitors separately. The example is about what happens when one fails, not about speed." },
+              { "text": "Scalability, because the website can grow", "why": "Scalability is about meeting new demands. Here the number of visitors stayed the same, and a server was lost." }
+            ]
+          },
+          "explanation": "The other two servers were redundant until the fire. Then they made it possible to continue without a break."
+        }
+      }
+    },
+    {
+      "id": "how-many-breaks",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Breaking connections",
+      "topics": ["4.2"],
+      "trap": "Counting all the connections in the network instead of the fewest that matter.",
+      "intro": "The circles are devices, and the lines are direct connections.",
+      "network": {
+        "devices": { "A": [1, 2], "B": [2, 1], "C": [2, 3], "D": [3, 1], "E": [3, 3], "F": [4, 2] },
+        "links": [["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"], ["C", "E"], ["D", "F"], ["E", "F"]]
+      },
+      "code": [],
+      "takeaway": "Two devices can communicate as long as one path is left. To separate them, every path has to be broken.",
+      "questions": [
+        {
+          "id": "fewest",
+          "type": "key-ideas",
+          "prompt": "What is the smallest number of connections that must fail before A and F can no longer communicate?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "1", "why": "Whichever connection fails, there is still another path from A to F." },
+              { "text": "2", "why": "For example, A is cut off when the connections from A to B and from A to C both fail.", "correct": true },
+              { "text": "3", "why": "Three are more than needed. A has only two connections." },
+              { "text": "7", "why": "All the connections don't have to fail. It's enough to break every path from A to F." }
+            ]
+          },
+          "explanation": "A has two direct connections, and so does F. Losing both on either side separates them. Losing any single one leaves a path."
+        }
+      ],
+      "followUp": {
+        "intro": "The circles are devices, and the lines are direct connections.",
+        "network": {
+          "devices": { "A": [1, 1], "B": [1, 3], "C": [2, 2], "D": [3, 2], "E": [4, 1], "F": [4, 3] },
+          "links": [["A", "B"], ["A", "C"], ["B", "C"], ["C", "D"], ["D", "E"], ["D", "F"], ["E", "F"]]
+        },
+        "code": [],
+        "question": {
+          "id": "weak-point",
+          "type": "key-ideas",
+          "prompt": "Which single connection has to work so that A and F can communicate?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Between A and C", "why": "Without it, A can still reach C through B." },
+              { "text": "Between D and F", "why": "Without it, D can still reach F through E." },
+              { "text": "Between C and D", "why": "Every path from A to F goes over this connection.", "correct": true },
+              { "text": "Between A and B", "why": "A is also directly connected to C, so this one isn't needed." }
+            ]
+          },
+          "explanation": "A, B and C are on one side, and D, E and F on the other. Only the connection between C and D joins the two sides, so there is no redundancy there."
+        }
+      }
+    },
+    {
+      "id": "after-a-failure",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "One failure after another",
+      "topics": ["4.2"],
+      "trap": "Judging a network by the drawing and forgetting that an earlier failure has already removed paths.",
+      "intro": "The circles are devices, and the lines are direct connections. The connection between C and E has already failed.",
+      "network": {
+        "devices": { "A": [1, 2], "B": [2, 1], "C": [2, 3], "D": [3, 1], "E": [3, 3], "F": [4, 2] },
+        "links": [["A", "B"], ["A", "C"], ["B", "D"], ["C", "E"], ["D", "E"], ["D", "F"], ["E", "F"]]
+      },
+      "code": [],
+      "takeaway": "Each failure can remove paths that made the network fault-tolerant. After one failure, a single further one may be enough.",
+      "questions": [
+        {
+          "id": "which-devices",
+          "type": "key-ideas",
+          "prompt": "Which two devices would now separate A from F if either one failed?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "text": "Device B", "why": "With C and E disconnected, A can get past B only by way of C, and that is a dead end.", "correct": true },
+              { "text": "Device C", "why": "C no longer leads to F, so losing it changes nothing. A, B, D, F still works." },
+              { "text": "Device D", "why": "From B, the only way on is D.", "correct": true },
+              { "text": "Device E", "why": "Without E, the path A, B, D, F is still there." }
+            ]
+          },
+          "explanation": "Without the connection between C and E, every path from A to F starts with A, B, D. Both B and D are now needed."
+        }
+      ],
+      "followUp": {
+        "intro": "The circles are devices, and the lines are direct connections. At the moment, A and E can't communicate if D fails.",
+        "network": {
+          "devices": { "A": [1, 2], "B": [2, 1], "C": [2, 3], "D": [3, 2], "E": [4, 2] },
+          "links": [["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"], ["D", "E"]]
+        },
+        "code": [],
+        "question": {
+          "id": "add-one",
+          "type": "key-ideas",
+          "prompt": "Which new connection would let A and E communicate even if any one of the other devices fails?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Between A and D", "why": "D would still be the only device that is connected to E." },
+              { "text": "Between B and C", "why": "D would still be the only device that is connected to E." },
+              { "text": "A second one between D and E", "why": "This helps if a connection fails, but not if D itself fails." },
+              { "text": "Between B and E", "why": "Then there are two separate paths: A, B, E and A, C, D, E.", "correct": true }
+            ]
+          },
+          "explanation": "E needs a second neighbor. With B and E connected, there are two paths that have no device in common between A and E."
+        }
+      }
+    },
+    {
+      "id": "changing-routes",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Another way around",
+      "topics": ["4.1", "4.2"],
+      "trap": "Thinking that the path of data is fixed before it is sent.",
+      "intro": "Someone is watching a video that is sent over the Internet. During the video, a router on the path fails. The video continues without a break.",
+      "code": [],
+      "takeaway": "Routing on the Internet is dynamic. The path isn't fixed in advance, so data can avoid a part that has failed.",
+      "questions": [
+        {
+          "id": "why",
+          "type": "key-ideas",
+          "prompt": "What is the most likely reason?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The whole video was sent in a single packet before the failure.", "why": "A video is divided into many packets." },
+              { "text": "The router was repaired before the next packet arrived.", "why": "A repair takes much longer than the time between two packets." },
+              { "text": "The next packets were sent along a different path.", "why": "The path is chosen while data is being sent, so packets can go around the failure.", "correct": true },
+              { "text": "The failed router still passes on data that belongs to a video.", "why": "A router that has failed can't pass on any data." }
+            ]
+          },
+          "explanation": "Routing on the Internet is usually dynamic. When a device fails, later data takes another path if there is one."
+        }
+      ],
+      "followUp": {
+        "intro": "A computer sends the same photo twice to the same receiver, one minute apart.",
+        "code": [],
+        "question": {
+          "id": "twice",
+          "type": "key-ideas",
+          "prompt": "Which statement about the paths of the packets is true?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The second photo has to take the same path as the first.", "why": "Nothing fixes the path. It is chosen again each time." },
+              { "text": "The sender decides on the complete path before sending.", "why": "On the Internet, the path usually isn't specified in advance." },
+              { "text": "The second photo may be blocked if it takes the path of the first.", "why": "The same path can be used again and again." },
+              { "text": "The packets of the two photos may take the same path or different ones.", "why": "It depends on the state of the network at that moment.", "correct": true }
+            ]
+          },
+          "explanation": "The path is found while the packets travel. If the network has changed in that minute, they may take another one."
+        }
+      }
+    },
+    {
+      "id": "how-much-per-second",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Downloading a map",
+      "topics": ["4.1"],
+      "trap": "Mixing up bits and bytes, or bandwidth and the size of a file.",
+      "intro": "A connection has a bandwidth of 40 million bits per second. A map has a size of 20 million bytes. A byte is 8 bits.",
+      "code": [],
+      "takeaway": "Bandwidth is the most data that can be sent in a certain time, usually in bits per second. File sizes are usually given in bytes, and one byte is 8 bits.",
+      "questions": [
+        {
+          "id": "seconds",
+          "type": "key-ideas",
+          "prompt": "What is the shortest time in which the map can be downloaded?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "0.5 seconds", "why": "This divides 20 by 40 without changing bytes into bits." },
+              { "text": "2 seconds", "why": "This divides 40 by 20. The size has to be divided by the bandwidth, and first be changed into bits." },
+              { "text": "4 seconds", "why": "20 million bytes are 160 million bits, and `160 / 40` is 4.", "correct": true },
+              { "text": "20 seconds", "why": "This would mean 1 million bytes, or 8 million bits, per second. The connection can send more." }
+            ]
+          },
+          "explanation": "`20 * 8` is 160, so the map has 160 million bits. At 40 million bits per second, that takes at least 4 seconds."
+        }
+      ],
+      "followUp": {
+        "intro": "A family's Internet connection gets twice the bandwidth.",
+        "code": [],
+        "question": {
+          "id": "twice-bandwidth",
+          "type": "key-ideas",
+          "prompt": "What does this mean?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Each file on their computers takes up half the space.", "why": "Bandwidth is about sending data, not about storing it." },
+              { "text": "Up to twice as much data can arrive in the same time.", "why": "Bandwidth is the largest amount of data that can be sent in a fixed time.", "correct": true },
+              { "text": "Twice as many paths lead to every website.", "why": "The number of paths depends on the connections between devices, not on the bandwidth of one." },
+              { "text": "Their messages can no longer get lost.", "why": "Packets can still get lost. Bandwidth doesn't change that." }
+            ]
+          },
+          "explanation": "Bandwidth is measured in bits per second. With twice as many, large downloads can be up to twice as fast."
+        }
+      }
+    },
+    {
+      "id": "two-processors",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Sharing the work",
+      "topics": ["4.3"],
+      "trap": "Dividing the total time by the number of processors, although tasks can't be split.",
+      "intro": "Four tasks take 60, 40, 30 and 20 seconds. They can run in any order, and none of them can be split. Two processors work at the same time.",
+      "code": [],
+      "takeaway": "With parallel processors, the work is done when the last one finishes. Try to give each one about the same amount of time.",
+      "questions": [
+        {
+          "id": "shortest",
+          "type": "key-ideas",
+          "prompt": "What is the shortest time in which all four tasks can be completed?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "60 seconds", "why": "That is only the longest task. The other three together take 90 seconds, too long for the second processor alone." },
+              { "text": "75 seconds", "why": "This is half of 150, but no way of dividing the tasks gives each processor exactly 75 seconds." },
+              { "text": "80 seconds", "why": "One processor does 60 and 20, and the other does 40 and 30.", "correct": true },
+              { "text": "150 seconds", "why": "This is the time for one processor that does all the tasks one after another." }
+            ]
+          },
+          "explanation": "With 60 and 20 on one processor and 40 and 30 on the other, they finish after 80 and 70 seconds. Every other division takes longer."
+        }
+      ],
+      "followUp": {
+        "intro": "Three tasks take 50, 20 and 10 seconds. They can run in any order, and none of them can be split. Two processors work at the same time.",
+        "code": [],
+        "question": {
+          "id": "long-task",
+          "type": "key-ideas",
+          "prompt": "A third processor is added. How does the shortest possible time change?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "It becomes 10 seconds shorter.", "why": "One processor still needs 50 seconds for the longest task." },
+              { "text": "It stays the same.", "why": "With two processors, the shortest time is already 50 seconds, and the longest task takes that long by itself.", "correct": true },
+              { "text": "It becomes one third of the total time.", "why": "The total is 80 seconds, but the task of 50 seconds can't be split." },
+              { "text": "It becomes longer.", "why": "The third processor may have nothing useful to do, but it doesn't slow down the others." }
+            ]
+          },
+          "explanation": "Two processors need 50 seconds: one does the long task, and the other does 20 and 10. More processors can't make the long task shorter."
+        }
+      }
+    },
+    {
+      "id": "speedup-ratio",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "How much faster?",
+      "topics": ["4.3"],
+      "trap": "Giving the time that is saved, or dividing the wrong way around.",
+      "intro": "A program takes 120 seconds when it runs sequentially. A parallel version does the same work in 40 seconds.",
+      "code": [],
+      "takeaway": "Speedup is the sequential time divided by the parallel time.",
+      "questions": [
+        {
+          "id": "speedup",
+          "type": "key-ideas",
+          "prompt": "What is the speedup of the parallel version?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "3", "why": "`120 / 40` is 3. The parallel version is 3 times as fast.", "correct": true },
+              { "text": "80", "why": "This is the number of seconds that are saved. Speedup is a ratio, not a difference." },
+              { "text": "4", "why": "Only the two times matter, and `120 / 40` is 3." },
+              { "text": "One third", "why": "This divides the parallel time by the sequential time. Speedup is the other way around." }
+            ]
+          },
+          "explanation": "The sequential time comes first: `120 / 40` is 3."
+        }
+      ],
+      "followUp": {
+        "intro": "A parallel program has a sequential part that takes 10 seconds. After it, three tasks of 30, 25 and 15 seconds run at the same time on three processors.",
+        "code": [],
+        "question": {
+          "id": "parallel-time",
+          "type": "key-ideas",
+          "prompt": "What is the speedup, compared with doing everything sequentially?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "1", "why": "That would mean no improvement. The program takes 40 seconds instead of 80." },
+              { "text": "3", "why": "There are three processors, but the sequential part and the unequal tasks keep the speedup lower." },
+              { "text": "40", "why": "This is the time of the parallel program in seconds. Speedup is a ratio." },
+              { "text": "2", "why": "The sequential time is `10 + 30 + 25 + 15`, which is 80. The parallel time is `10 + 30`, which is 40.", "correct": true }
+            ]
+          },
+          "explanation": "A parallel solution takes as long as its sequential part plus the longest of its parallel tasks. That is 40 seconds here, and `80 / 40` is 2."
+        }
+      }
+    },
+    {
+      "id": "limit-of-parallel",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "Adding more processors",
+      "topics": ["4.3"],
+      "trap": "Thinking that enough processors can make any program as fast as you like.",
+      "intro": "A program takes 100 seconds on one processor. A part of 20 seconds has to be done sequentially. The other 80 seconds of work can be divided evenly among any number of processors.",
+      "code": [],
+      "takeaway": "The sequential part limits the speedup. At some point, more processors hardly help.",
+      "questions": [
+        {
+          "id": "many",
+          "type": "key-ideas",
+          "prompt": "The program runs on more and more processors. What happens to its running time?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "It is cut in half each time the number of processors doubles.", "why": "Only the 80 seconds are divided. The 20 seconds stay the same." },
+              { "text": "It gets closer and closer to 0 seconds.", "why": "The sequential part always takes 20 seconds." },
+              { "text": "It gets closer to 20 seconds but never goes below that.", "why": "The parallel part shrinks toward 0, and the sequential part of 20 seconds remains.", "correct": true },
+              { "text": "It stays at 100 seconds, because one part is sequential.", "why": "The other part does get faster. With 4 processors, the program takes `20 + 80 / 4`, which is 40 seconds." }
+            ]
+          },
+          "explanation": "With `n` processors, the program takes `20 + 80 / n` seconds. For 80 processors that is 21 seconds, so more of them can save less than one second.",
+          "deeper": {
+            "prompt": "Which would help more: going from 80 to 160 processors, or cutting the sequential part from 20 to 10 seconds? Answer in one sentence, with the reason.",
+            "answer": {
+              "kind": "explain",
+              "model": "Cutting the sequential part helps more, because it saves 10 seconds, while 80 more processors save only half a second of the parallel part.",
+              "lookFor": ["Did you choose the sequential part?", "Did you say that the parallel part is already so short that more processors save almost nothing?"],
+              "slips": [
+                { "says": "The processors, because twice as many are twice as fast.", "why": "They only halve the parallel part, which already takes just 1 second with 80 processors." }
+              ]
+            }
+          }
+        }
+      ],
+      "followUp": {
+        "intro": "Tasks X and Y take 20 and 30 seconds. Task Z takes 25 seconds and can start only when X and Y are both finished. Two processors are available.",
+        "code": [],
+        "question": {
+          "id": "waiting",
+          "type": "key-ideas",
+          "prompt": "What is the shortest time in which all three tasks can be completed?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "45 seconds", "why": "Z can't start after 20 seconds, because Y takes until 30." },
+              { "text": "75 seconds", "why": "This is the time without parallel work. X and Y can run at the same time." },
+              { "text": "30 seconds", "why": "Z hasn't even started then. It has to wait for Y." },
+              { "text": "55 seconds", "why": "X and Y run at the same time and are finished after 30 seconds. Then Z takes 25 more.", "correct": true }
+            ]
+          },
+          "explanation": "The waiting makes a part of the work sequential: Y and then Z, which take `30 + 25` seconds. More processors wouldn't change that."
+        }
+      }
+    },
+    {
+      "id": "many-computers",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Too much for one computer",
+      "topics": ["4.3"],
+      "trap": "Thinking that many computers are useful only for saving money or for copies.",
+      "intro": "Scientists want to search 50 years of telescope pictures for new planets. One computer would need 200 years, and it couldn't store all the pictures. Thousands of volunteers let their home computers search a part of the pictures each.",
+      "code": [],
+      "takeaway": "Distributed computing uses many devices to run one program. It can solve problems that are too large for a single computer.",
+      "questions": [
+        {
+          "id": "name",
+          "type": "key-ideas",
+          "prompt": "What is this an example of?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Sequential computing, because the pictures are searched in order", "why": "In sequential computing, one step follows another. Here many computers work at the same time." },
+              { "text": "Distributed computing, because many devices work on one problem", "why": "Each device does a part of the work, and the results are put together.", "correct": true },
+              { "text": "Fault tolerance, because every computer does the same work", "why": "Each computer searches a different part of the pictures." },
+              { "text": "Lossy compression, because each computer gets only some pictures", "why": "The pictures are divided, not compressed." }
+            ]
+          },
+          "explanation": "The work is spread over many devices. Together they have enough storage and time for a problem that one computer couldn't solve."
+        }
+      ],
+      "followUp": {
+        "intro": "A program adds up a list of ten numbers. Someone suggests dividing the work among 1,000 computers that are connected over the Internet.",
+        "code": [],
+        "question": {
+          "id": "too-small",
+          "type": "key-ideas",
+          "prompt": "What is the most likely result?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The program runs 1,000 times as fast.", "why": "There are only ten numbers, so most of the computers would have nothing to do." },
+              { "text": "The sum is more exact.", "why": "The sum of ten numbers is the same, however many computers work on it." },
+              { "text": "The program can no longer give a result.", "why": "It would still work, but in a complicated way." },
+              { "text": "The program takes longer.", "why": "Sending the data takes time, and one computer adds ten numbers almost at once. Dividing the work costs more time than it saves.", "correct": true }
+            ]
+          },
+          "explanation": "Distributed computing helps with large problems. For a tiny one, sending the parts and collecting the results takes longer than the work itself."
+        }
+      }
+    }
+  ]
+}
