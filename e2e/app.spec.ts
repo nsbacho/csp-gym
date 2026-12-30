@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 
-const { snippets } = JSON.parse(readFileSync("content/pseudocode/algorithms.json", "utf8"));
+const snippets = ["algorithms", "algorithms-2"].flatMap((name) => JSON.parse(readFileSync(`content/pseudocode/${name}.json`, "utf8")).snippets);
 const find = (snippet: string, id: string) => snippets.find((s: any) => s.id === snippet).questions.find((q: any) => q.id === id);
 
 /** Fills in the question on the screen from the answer key, or leaves it blank. */
@@ -97,16 +97,16 @@ test("a mode with nothing left for today can't be started", async ({ page }) => 
 });
 
 test("every question, Go deeper question and follow-up works", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(400_000);
   for (const snippet of snippets) {
     await page.goto(mainPath(snippet));
-    await expect(page.locator(".code, .robot-grid").first()).toBeVisible();
+    if (snippet.code.length > 0 || snippet.grid || snippet.table) await expect(page.locator(".code, .robot-grid, .data").first()).toBeVisible();
     await noSidewaysScroll(page);
     await codeFits(page);
     await answer(page, snippet.questions[0], true);
     await noSidewaysScroll(page);
     if (snippet.questions[0].deeper) {
-      await page.getByRole("button", { name: "Go deeper with this code" }).click();
+      await page.getByRole("button", { name: /^Go deeper with this/ }).click();
       await answer(page, snippet.questions[0].deeper, true);
       await noSidewaysScroll(page);
     }

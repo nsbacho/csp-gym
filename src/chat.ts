@@ -1,4 +1,4 @@
-import { findItem, gridText, type Item, LETTERS, optionText, type Question, TYPES } from "./content";
+import { findItem, gridText, tableText, type Item, LETTERS, optionText, type Question, TYPES } from "./content";
 import { shortId } from "./flags";
 import type { Answer } from "./marking";
 import type { Attempt, Flag } from "./progress";
@@ -51,6 +51,7 @@ export function chatText(item: Item, attempt: Attempt): string {
     `## ${TYPES[item.type]}, ${item.difficulty}: ${item.title}`,
     ...(item.intro ? [item.intro] : []),
     ...(item.grid ? [gridText(item.grid)] : []),
+    ...(item.table ? [tableText(item.table)] : []),
     ...(item.code.length > 0 ? [`\`\`\`\n${item.code.join("\n")}\n\`\`\``] : []),
     ...questions,
   ].join("\n\n");

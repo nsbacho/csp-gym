@@ -15,7 +15,8 @@ All questions are original. Never copy questions from College Board or from prep
 | `topics` | Topic numbers from the course description, such as `"3.8"` |
 | `trap` | The misreading that the exercise is about. The learner never sees it |
 | `grid` | Optional, for the robot: `rows` with `#` black, `.` open and `G` goal, `start` as `[row, column]` from 1, and `facing` |
-| `code` | One line of code per text, at most 44 characters. Empty when there is only a grid |
+| `table` | Optional rows of cells. The first row is the heading |
+| `code` | One line of code per text, at most 44 characters. Empty when there is only a grid or a table, or when the question is about an idea |
 | `takeaway` | One or two sentences to remember |
 | `questions` | One or more. A second question about the same code can have a `change`, a list of `[old text, new text]` |
 | `followUp` | Different code with the same trap: `intro`, `grid`, `code` and one `question` |
@@ -42,7 +43,9 @@ Each has a `why`, and `"correct": true` on the right ones. An option shows one o
 - `code`: runs in place of the snippet's code. It must do the same as the snippet's code in every test, or give the test's `expected` result.
 - `call`, with `should`, the value it is meant to return. The question asks which calls go wrong, so an option is correct when the real result differs.
 
-With `"random": "possible"` or `"impossible"` in the answer, `predicts` is checked against every outcome of `RANDOM`.
+With `"random": "possible"` or `"impossible"` in the answer, `predicts` is checked against every outcome of `RANDOM`. With `"random": "chance"`, `predicts` is the percentage of runs that give the `expected` result of the test.
+
+When there is no code and no grid, nothing can be run, so options have only `text` and `why`. The checker counts these questions. Someone has to answer each of them without seeing the key.
 
 ### Tests
 
@@ -50,4 +53,4 @@ A test can `replace` text in the code, add lines `before` and `after` it, name a
 
 ## The pseudocode
 
-`tools/pseudocode.mjs` follows the exam reference sheet. It refuses code whose result the sheet leaves open, such as displaying a whole list or dividing by zero, so that no question depends on a guess. The checker also refuses loops that go through two lists with the same index, which the course leaves out.
+`tools/pseudocode.mjs` follows the exam reference sheet. It refuses code whose result the sheet leaves open, such as displaying a whole list or dividing by zero, so that no question depends on a guess. `concat` and `substring` also run, but the intro has to describe them, as the exam does. The checker also refuses loops that go through two lists with the same index, which the course leaves out.

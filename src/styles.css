@@ -450,6 +450,7 @@ label.option:has(:focus-visible) { outline: 3px solid var(--accent); outline-off
 .robot-grid { display: block; width: 100%; margin-block: .25rem .75rem; }
 .robot-grid rect { stroke: #111827; stroke-width: .5; } .robot-grid .open { fill: #ffffff; } .robot-grid .wall { fill: #111827; } .robot-grid .goal { fill: #a9b1bd; }
 @media (prefers-color-scheme: dark) { .robot-grid rect { stroke: #6b7686; } }
+.data { border-collapse: collapse; margin-block: .25rem .75rem; font-variant-numeric: tabular-nums; } .data th, .data td { padding: .4rem .9rem; border: 1px solid var(--seam); text-align: right; }
 .robot-grid .robot { fill: #0a5cff; }
 .sheet { margin-top: .6rem; font-size: .9375rem; }
 .card .actions { align-items: center; } .card .list .primary { width: auto; }

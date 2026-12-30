@@ -62,3 +62,11 @@ test("whatever the sheet leaves open is refused", () => {
     "x = 3 4", "DISPLAY(1 < 2 < 3)", "RETURN(1)", "SQRT(4)", "a ← 5 % 2",
   ]) refuses(code);
 });
+
+test("chances add up over nested random numbers, and described string procedures work", () => {
+  const code = 'IF(RANDOM(1, 5) = 1)\n{\nDISPLAY("win")\n}\nELSE\n{\nIF(RANDOM(1, 2) = 1)\n{\nDISPLAY("win")\n}\n}';
+  const win = runAll(code).filter((r) => r.output === "win").reduce((sum, r) => sum + r.chance, 0);
+  assert.ok(Math.abs(win - 0.6) < 1e-9);
+  assert.equal(run('DISPLAY(concat(substring("notebook", 4, 3), "x"))').output, "ebox");
+  assert.throws(() => run('DISPLAY(substring("abc", 3, 2))'), /outside the text/);
+});

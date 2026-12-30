@@ -2,9 +2,9 @@
 // Usage: node tools/check.mjs pack.json [more.json]
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { parse, run, runAll, seen, Unclear } from "./pseudocode.mjs";
+import { DESCRIBED, parse, run, runAll, seen, Unclear } from "./pseudocode.mjs";
 
-export const TYPES = ["output-prediction", "code-tracing", "algorithm-recognition", "logical-error", "comparing-solutions", "completing-code", "summarizing"];
+export const TYPES = ["output-prediction", "code-tracing", "algorithm-recognition", "logical-error", "comparing-solutions", "completing-code", "summarizing", "key-ideas"];
 const DIFFICULTIES = ["easy", "medium", "hard"];
 
 // What each object may contain. A trailing "?" marks an optional field.
@@ -12,9 +12,9 @@ const SHAPES = {
   pack: { format: "string", packId: "string", title: "string", language: "string", section: "string", snippets: "list" },
   snippet: {
     id: "string", status: "string", difficulty: "string", title: "string", topics: "strings", trap: "string", "intro?": "string",
-    "grid?": "object", code: "lines", takeaway: "string", questions: "list", followUp: "object",
+    "grid?": "object", "table?": "table", code: "lines", takeaway: "string", questions: "list", followUp: "object",
   },
-  followUp: { "intro?": "string", "grid?": "object", code: "lines", question: "object" },
+  followUp: { "intro?": "string", "grid?": "object", "table?": "table", code: "lines", question: "object" },
   question: {
     id: "string", type: "string", "intro?": "string", "change?": "list", prompt: "string", "input?": "string", answer: "object",
     "explanation?": "string", "picture?": "lines", "tests?": "list", "deeper?": "object",
@@ -45,6 +45,7 @@ const TESTS = {
   object: (v) => v !== null && typeof v === "object" && !Array.isArray(v),
   list: Array.isArray,
   strings: (v) => Array.isArray(v) && v.length > 0 && v.every(isText),
+  table: (v) => Array.isArray(v) && v.length > 1 && v.every((row) => TESTS.strings(row) && row.length === v[0].length),
   texts: (v) => Array.isArray(v) && v.length > 0 && v.every((t) => typeof t === "string"),
   lines: (v) => Array.isArray(v) && v.every((l) => typeof l === "string" && !l.includes("\n")),
 };
@@ -69,10 +70,11 @@ function readsListsTogether(code) {
   return found;
 }
 
-/** Checks a parsed pack. Returns its problems and how many answers were proved by running code. */
+/** Checks a parsed pack. Returns its problems and how many answers were proved by running code. `unproved` counts the ones about ideas. */
 export function checkPack(pack) {
   const problems = [];
   let ran = 0;
+  let unproved = 0;
   const say = (where, message) => problems.push(`${where}: ${message}`);
 
   function shape(value, name, where) {
@@ -118,7 +120,8 @@ export function checkPack(pack) {
     }
   }
 
-  function codeLimits(lines, where) {
+  function codeLimits(lines, where, intro = "") {
+    for (const name of DESCRIBED) if (lines.join("\n").includes(`${name}(`) && !intro.includes(`${name}(`)) say(where, `the intro has to describe ${name}`);
     if (lines.length > LONGEST) say(where, `the code has ${lines.length} lines, more than ${LONGEST}`);
     for (const line of lines) if (line.length > WIDEST) say(where, `a line has ${line.length} characters, more than ${WIDEST}: ${line}`);
     const code = lines.join("\n");
@@ -151,6 +154,12 @@ export function checkPack(pack) {
     if (options.filter((o) => o.correct).length !== pick) say(where, `needs exactly ${pick} correct`);
     if (pick === 2 && !/\btwo\b/.test(q.prompt)) say(where, "the prompt should say that there are two answers");
     distinct(options.map((o) => o.text ?? o.call ?? o.code?.join("\n")), where);
+    // With no code and no grid, there is nothing to run. A person has to check these.
+    if (code === "" && !grid && options.every((o) => o.text !== undefined)) {
+      if (random || q.tests || options.some((o) => o.predicts)) say(where, "has tests or predictions, but no code to run");
+      unproved++;
+      return;
+    }
     const tests = q.tests ?? [{}];
     options.forEach((option, i) => {
       const at = `${where} / option ${"ABCD"[i]}`;
@@ -163,6 +172,12 @@ export function checkPack(pack) {
         if (actual === undefined) return;
         // These questions ask which calls go wrong.
         right = actual !== option.should;
+      } else if (random === "chance") {
+        const results = attempt(at, () => runAll(code, { grid, value: tests[0].value }));
+        if (!results) return;
+        if (option.predicts?.length !== 1 || tests[0].expected === undefined) return say(at, 'needs one percentage in "predicts", and a test with the "expected" result');
+        const chance = results.filter((r) => seen(r) === tests[0].expected).reduce((sum, r) => sum + r.chance, 0);
+        right = Math.abs(chance * 100 - Number(option.predicts[0])) < 1e-9;
       } else if (random) {
         const possible = attempt(at, () => new Set(runAll(code, { grid, value: tests[0].value }).map(seen)));
         if (!possible) return;
@@ -226,7 +241,7 @@ export function checkPack(pack) {
     if (actual !== wanted) say(where, `the answer key says ${quoted(wanted)}, but the code gives ${quoted(actual)}`);
   }
 
-  if (!shape(pack, "pack", "pack")) return { problems, ran };
+  if (!shape(pack, "pack", "pack")) return { problems, ran, unproved };
   if (pack.language !== "pseudocode") say("pack", 'the language should be "pseudocode"');
   const ids = new Set();
   for (const s of pack.snippets) {
@@ -244,7 +259,7 @@ export function checkPack(pack) {
       asked.add(q?.id);
       const code = swap(s.code.join("\n"), q.change, at);
       if (code === null) continue;
-      codeLimits(code.split("\n"), at);
+      codeLimits(code.split("\n"), at, q.intro ?? s.intro);
       ask(q, "question", code, s.grid, at);
       if (!TYPES.includes(q.type)) say(at, `unknown type ${quoted(q.type)}`);
       if (q.deeper) ask(q.deeper, "deeper", code, s.grid, `${at} / deeper`);
@@ -252,11 +267,11 @@ export function checkPack(pack) {
     if (s.questions.length === 0) say(where, "needs a question");
     const at = `${where} / follow-up`;
     if (!shape(s.followUp, "followUp", at) || !gridIsFine(s.followUp.grid, at)) continue;
-    codeLimits(s.followUp.code, at);
+    codeLimits(s.followUp.code, at, s.followUp.intro);
     ask(s.followUp.question, "question", s.followUp.code.join("\n"), s.followUp.grid, at);
     if (!TYPES.includes(s.followUp.question.type)) say(at, `unknown type ${quoted(s.followUp.question.type)}`);
   }
-  return { problems, ran };
+  return { problems, ran, unproved };
 }
 
 async function main(files) {
@@ -274,10 +289,10 @@ async function main(files) {
       failed = true;
       continue;
     }
-    const { problems, ran } = checkPack(pack);
+    const { problems, ran, unproved } = checkPack(pack);
     failed ||= problems.length > 0;
     console.log(problems.length === 0
-      ? `${file}: ${pack.snippets.length} exercises OK, ${ran} answers and choices proved by running the code`
+      ? `${file}: ${pack.snippets.length} exercises OK, ${ran} answers and choices proved by running the code${unproved ? `, ${unproved} questions about ideas to check by hand` : ""}`
       : `${file}: ${problems.length} problem${problems.length === 1 ? "" : "s"}\n${problems.map((p) => `  - ${p}`).join("\n")}`);
   }
   return failed ? 1 : 0;

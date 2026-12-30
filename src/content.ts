@@ -1,5 +1,6 @@
 // The exercise format, as described in docs/exercise-format.md, and the exercises built into the app.
 import algorithms from "../content/pseudocode/algorithms.json";
+import algorithms2 from "../content/pseudocode/algorithms-2.json";
 
 export interface Slip { says: string; why: string }
 export interface WrongValue { text?: string; error?: boolean; why: string }
@@ -30,17 +31,18 @@ interface SnippetQuestion extends Question {
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 export type Difficulty = typeof DIFFICULTIES[number];
 
-/** A piece of code that can come back later with a different question. */
+/** Some code, or a situation, that can come back later with a different question. */
 export interface Snippet {
   id: string;
   difficulty: Difficulty;
   title: string;
   intro?: string;
   grid?: Grid;
+  table?: string[][];
   code: string[];
   takeaway: string;
   questions: SnippetQuestion[];
-  followUp: { intro?: string; grid?: Grid; code: string[]; question: Question & { type: ExerciseType } };
+  followUp: { intro?: string; grid?: Grid; table?: string[][]; code: string[]; question: Question & { type: ExerciseType } };
 }
 
 export type PartName = "main" | "deeper";
@@ -57,6 +59,9 @@ export interface Item {
   title: string;
   intro?: string;
   grid?: Grid;
+  /** Rows of cells. The first row is the heading. */
+  table?: string[][];
+  /** Empty when the question is about a grid, a table or only an idea. */
   code: string[];
   /** True when the code differs from the snippet's own version. */
   changed: boolean;
@@ -73,6 +78,7 @@ export const TYPES = {
   "comparing-solutions": "Comparing code",
   "completing-code": "Completing code",
   summarizing: "Summarizing code",
+  "key-ideas": "Key ideas",
 } as const;
 export type ExerciseType = keyof typeof TYPES;
 
@@ -81,20 +87,20 @@ export const changedCode = (code: string[], change: Change = []) =>
   change.reduce((text, [from, to]) => text.replace(from, () => to), code.join("\n")).split("\n");
 
 function itemsOf(snippet: Snippet): Item[] {
-  const { id, difficulty, takeaway, grid } = snippet;
+  const { id, difficulty, takeaway, grid, table } = snippet;
   const shared = { snippet: id, difficulty, takeaway };
   const { question, ...followUpCode } = snippet.followUp;
   return [
     ...snippet.questions.flatMap((q): Item[] => {
       const main: Item = {
-        ...shared, grid, code: snippet.code.length ? changedCode(snippet.code, q.change) : [], id: `${id}.${q.id}`, part: "main", kind: "question",
+        ...shared, grid, table, code: snippet.code.length ? changedCode(snippet.code, q.change) : [], id: `${id}.${q.id}`, part: "main", kind: "question",
         type: q.type, title: snippet.title, intro: q.intro ?? snippet.intro, changed: q.change !== undefined, questions: [q], picture: q.picture,
       };
       return q.deeper ? [main, { ...main, part: "deeper", kind: "deeper", picture: undefined, questions: [{ ...q.deeper, id: "deeper" }] }] : [main];
     }),
     {
       ...shared, ...followUpCode, id: `${id}.follow-up`, part: "main", kind: "followUp",
-      type: question.type, title: "Same trap, different code", changed: false, questions: [question],
+      type: question.type, title: followUpCode.code.length > 0 || followUpCode.grid ? "Same trap, different code" : "Same trap, different question", changed: false, questions: [question],
     },
   ];
 }
@@ -103,7 +109,7 @@ function itemsOf(snippet: Snippet): Item[] {
 export const SECTION = { name: algorithms.title, eyebrow: "Big idea 3" };
 
 // Listed by hand, because the server also uses this file and can't search folders.
-const packs = [algorithms] as unknown as { snippets: Snippet[] }[];
+const packs = [algorithms, algorithms2] as unknown as { snippets: Snippet[] }[];
 // Never remove a snippet or change an id, because saved progress refers to it.
 export const SNIPPETS: Snippet[] = packs.flatMap((pack) => pack.snippets);
 
@@ -125,3 +131,6 @@ export function gridText({ rows, start, facing }: Grid): string {
   const lines = rows.map((row, r) => `Row ${r + 1} from the top: ${[...row].map((square, c) => (r + 1 === start[0] && c + 1 === start[1] ? "the robot" : SQUARES[square])).join(", ")}.`);
   return `A grid with ${rows.length} rows and ${rows[0]!.length} columns. The robot faces ${facing}.\n${lines.join("\n")}`;
 }
+
+/** A table as plain text, one row per line. */
+export const tableText = (rows: string[][]) => rows.map((row) => row.join(" | ")).join("\n");

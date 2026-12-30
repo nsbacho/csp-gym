@@ -1,0 +1,1101 @@
+{
+  "format": "csp-1",
+  "packId": "pseudocode.algorithms-2",
+  "title": "Algorithms and Programming",
+  "language": "pseudocode",
+  "section": "algorithms",
+  "snippets": [
+    {
+      "id": "minutes-to-hours",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Minutes on a timer",
+      "topics": ["3.3"],
+      "trap": "Mixing up MOD, which gives the remainder, with division.",
+      "code": ["minutes ← 135", "rest ← minutes MOD 60", "hours ← (minutes - rest) / 60", "DISPLAY(hours)", "DISPLAY(rest)"],
+      "takeaway": "`a MOD b` is what is left over after dividing `a` by `b`. `a / b` is the division itself, with its decimals.",
+      "questions": [
+        {
+          "id": "shown",
+          "type": "output-prediction",
+          "prompt": "What is displayed?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "`2.25 15`", "predicts": ["2.25 15"], "why": "`135 / 60` is 2.25, but the code takes the remainder away first: `120 / 60` is 2." },
+              { "text": "`2 0.25`", "predicts": ["2 0.25"], "why": "`MOD` gives the remainder as a whole number of minutes, not as a part of an hour." },
+              { "text": "`133 2`", "predicts": ["133 2"], "why": "This reads `MOD` as division without the decimals. 60 goes into 135 twice, but `MOD` gives what is left over." },
+              { "text": "`2 15`", "predicts": ["2 15"], "why": "60 goes into 135 twice, which makes 120, and 15 is left over.", "correct": true }
+            ]
+          },
+          "explanation": "`135 MOD 60` is 15. Then `(135 - 15) / 60` is `120 / 60`, which is 2."
+        }
+      ],
+      "followUp": {
+        "code": ["a ← 3 MOD 8", "b ← 16 MOD 8", "DISPLAY(a)", "DISPLAY(b)"],
+        "question": {
+          "id": "small",
+          "type": "output-prediction",
+          "prompt": "What is displayed?",
+          "answer": {
+            "kind": "output",
+            "expected": "3 0",
+            "commonWrong": [
+              { "text": "0 0", "why": "8 goes into 3 zero times, but `MOD` gives what is left over, and that is the whole 3." },
+              { "text": "2 2", "why": "`3 MOD 8` isn't `8 MOD 3`, and 8 goes into 16 with nothing left over." },
+              { "text": "0.375 2", "why": "Those are the results of `/`. `MOD` gives the remainder." },
+              { "text": "3 2", "why": "8 goes into 16 twice, but `MOD` gives what is left over, which is 0." }
+            ]
+          },
+          "explanation": "8 doesn't fit into 3 at all, so all of the 3 is left over. 8 fits into 16 exactly, so nothing is left over."
+        }
+      }
+    },
+    {
+      "id": "procedure-order",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "A procedure with two parameters",
+      "topics": ["3.12"],
+      "trap": "Matching arguments to parameters by name instead of by position.",
+      "code": ["PROCEDURE diff(a, b)", "{", "  RETURN(a - b)", "}", "", "a ← 3", "b ← 10", "DISPLAY(diff(b, a))"],
+      "takeaway": "Arguments go to parameters by position: the first argument to the first parameter, and so on. Their names don't matter.",
+      "questions": [
+        {
+          "id": "shown",
+          "type": "output-prediction",
+          "prompt": "What is displayed?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "`7`", "predicts": ["7"], "why": "The first argument, 10, becomes the parameter `a`, and the second, 3, becomes `b`.", "correct": true },
+              { "text": "`-7`", "predicts": ["-7"], "why": "This matches the names. The call passes `b` first, so the parameter `a` gets 10." },
+              { "text": "`3`", "predicts": ["3"], "why": "That is the variable `a`. The code displays what the procedure returns." },
+              { "text": "`13`", "predicts": ["13"], "why": "The procedure subtracts. It doesn't add." }
+            ]
+          },
+          "explanation": "`diff(b, a)` is the same as `diff(10, 3)`. Inside the procedure, `a` is 10 and `b` is 3, so it returns 7."
+        }
+      ],
+      "followUp": {
+        "code": ["PROCEDURE diff(a, b)", "{", "  RETURN(a - b)", "}", "", "DISPLAY(diff(2, diff(9, 4)))"],
+        "question": {
+          "id": "inside",
+          "type": "code-tracing",
+          "prompt": "What is displayed?",
+          "answer": {
+            "kind": "output",
+            "expected": "-3",
+            "commonWrong": [
+              { "text": "3", "why": "The result of `diff(9, 4)` is the second argument, so it is subtracted from 2: `2 - 5`." },
+              { "text": "5", "why": "That is only the inner call, `diff(9, 4)`." },
+              { "text": "-11", "why": "The inner call is worked out first, as `9 - 4`. The code never works out `2 - 9 - 4`." }
+            ]
+          },
+          "explanation": "The inner call returns 5. Then `diff(2, 5)` returns `2 - 5`, which is -3."
+        }
+      }
+    },
+    {
+      "id": "loop-reset",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Adding up a list",
+      "topics": ["1.4", "3.9", "3.10"],
+      "trap": "Missing that a line inside a loop runs again in every pass.",
+      "intro": "This code is meant to display the sum of the numbers in the list, but it has an error.",
+      "code": ["nums ← [4, 9, 2]", "FOR EACH n IN nums", "{", "  total ← 0", "  total ← total + n", "}", "DISPLAY(total)"],
+      "takeaway": "Set the starting value before the loop. Inside the loop, it wipes out the work of the earlier passes.",
+      "questions": [
+        {
+          "id": "instead",
+          "type": "logical-error",
+          "prompt": "What does the code display instead, for any list with at least one number?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "0", "predicts": ["0", "0", "0"], "why": "After `total ← 0`, the current number is added, so `total` isn't left at 0." },
+              { "text": "The largest number in the list", "predicts": ["9", "8", "7"], "why": "Nothing is compared. The list `[4, 9, 2]` gives 2, not 9." },
+              { "text": "The last number in the list", "predicts": ["2", "5", "7"], "why": "Each pass throws away the earlier total, so only the last number is left.", "correct": true },
+              { "text": "The first number in the list", "predicts": ["4", "8", "1"], "why": "The first number is added in the first pass, but the next pass sets `total` back to 0." }
+            ]
+          },
+          "tests": [{  }, { "replace": [["[4, 9, 2]", "[8, 1, 5]"]] }, { "replace": [["[4, 9, 2]", "[1, 3, 7]"]] }],
+          "explanation": "Every pass starts by setting `total` to 0 and then adds one number. After the loop, `total` is 0 plus the last number."
+        }
+      ],
+      "followUp": {
+        "code": ["nums ← [6, 3, 8, 5]", "count ← 0", "FOR EACH n IN nums", "{", "  IF(n > 4)", "  {", "    count ← count + 1", "  }", "  DISPLAY(count)", "}"],
+        "question": {
+          "id": "passes",
+          "type": "code-tracing",
+          "prompt": "What is displayed?",
+          "answer": {
+            "kind": "output",
+            "expected": "1 1 2 3",
+            "commonWrong": [
+              { "text": "3", "why": "`DISPLAY(count)` is inside the loop, so it runs in every pass, not only at the end." },
+              { "text": "1 2 3", "why": "`DISPLAY(count)` is outside the `IF` block, so it also runs for 3, when `count` hasn't changed." },
+              { "text": "1 1 1 1", "why": "`count ← 0` is before the loop, so `count` isn't set back to 0 in each pass." },
+              { "text": "1 0 1 1", "why": "`count` keeps its value from one pass to the next. It is a running count." }
+            ]
+          },
+          "explanation": "`count` grows for 6, 8 and 5, but not for 3. It is displayed once in each of the four passes."
+        }
+      }
+    },
+    {
+      "id": "library-docs",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Using someone else's procedures",
+      "topics": ["3.14"],
+      "trap": "Thinking that you need to read a library's code, instead of its documentation, to use it.",
+      "intro": "A student is writing a travel app and finds a library of map procedures. One of them is `distance(cityA, cityB)`.",
+      "code": [],
+      "takeaway": "A library saves work because you only need its documentation: what each procedure does, what it takes and what it returns.",
+      "questions": [
+        {
+          "id": "needed",
+          "type": "key-ideas",
+          "prompt": "What does the student most need in order to use `distance` correctly?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The code inside the procedure", "why": "A procedure can be used without knowing how it works inside." },
+              { "text": "The documentation of the procedure", "why": "It says what the parameters mean and what is returned, for example whether the distance is in miles or kilometers.", "correct": true },
+              { "text": "A list of other apps that use the library", "why": "That may show that the library is popular, but not how to call `distance`." },
+              { "text": "Permission to change the library's code", "why": "The student wants to call the procedure, not to change it." }
+            ]
+          },
+          "explanation": "The documentation of a library, often called its API, describes how each procedure behaves and how to call it."
+        }
+      ],
+      "followUp": {
+        "intro": "The documentation of a library says: \"`countWord(text, word)` returns how many times `word` appears in `text`. Uppercase and lowercase letters are treated as different.\"",
+        "code": [],
+        "question": {
+          "id": "use-it",
+          "type": "key-ideas",
+          "prompt": "Which is the result of `countWord(\"The cat saw the other cat. The end\", \"The\")`?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "1", "why": "`The` appears at the beginning and again after the period." },
+              { "text": "2", "why": "Only `The` with an uppercase T counts, and it appears twice.", "correct": true },
+              { "text": "3", "why": "This counts `the` as well. The documentation says that uppercase and lowercase are different." },
+              { "text": "4", "why": "This also counts the letters `the` inside `other`, and ignores the difference between uppercase and lowercase." }
+            ]
+          },
+          "explanation": "The answer comes from the documentation alone. `The` appears twice, and `the` is a different word for this procedure."
+        }
+      }
+    },
+    {
+      "id": "index-or-value",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Next to each other in a list",
+      "topics": ["3.2", "3.10"],
+      "trap": "Mixing up the element at the next position with the element plus 1.",
+      "code": ["nums ← [5, 8, 2, 6]", "i ← 2", "DISPLAY(nums[i] + 1)", "DISPLAY(nums[i + 1])"],
+      "takeaway": "Work out what is inside the brackets first. It gives the position, and only then is the element looked up.",
+      "questions": [
+        {
+          "id": "shown",
+          "type": "output-prediction",
+          "prompt": "What is displayed?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "`9 9`", "predicts": ["9 9"], "why": "In the second line the 1 is added to the position, not to the element." },
+              { "text": "`3 6`", "predicts": ["3 6"], "why": "This counts positions from 0. Lists start at index 1, so `nums[2]` is 8." },
+              { "text": "`3 3`", "predicts": ["3 3"], "why": "This adds 1 to `i` and displays the position. The code displays elements of the list." },
+              { "text": "`9 2`", "predicts": ["9 2"], "why": "`nums[2]` is 8, so the first line gives 9. The second line looks up `nums[3]`, which is 2.", "correct": true }
+            ]
+          },
+          "explanation": "`nums[i] + 1` is `8 + 1`. `nums[i + 1]` is the element at index 3."
+        }
+      ],
+      "followUp": {
+        "code": ["nums ← [3, 1, 4, 2]", "i ← nums[1]", "DISPLAY(i)", "DISPLAY(nums[i])"],
+        "question": {
+          "id": "looked-up",
+          "type": "code-tracing",
+          "prompt": "What is displayed?",
+          "answer": {
+            "kind": "output",
+            "expected": "3 4",
+            "commonWrong": [
+              { "text": "3 3", "why": "`nums[i]` isn't the value of `i`. It is the element at index 3, which is 4." },
+              { "text": "1 3", "why": "`i` gets the element at index 1, which is 3, not the index itself." },
+              { "text": "1 1", "why": "Lists start at index 1, so `nums[1]` is 3." },
+              { "text": "3 2", "why": "Lists start at index 1, so the element at index 3 is 4." }
+            ]
+          },
+          "explanation": "`i` is 3, the element at index 1. That 3 is then used as an index, and `nums[3]` is 4."
+        }
+      }
+    },
+    {
+      "id": "same-as-if",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Old enough to drive",
+      "topics": ["3.5", "3.6", "3.9"],
+      "trap": "Getting the boundary wrong when a condition is turned around with NOT.",
+      "intro": "`age` is a number that already has a value.",
+      "code": ["IF(age ≥ 16)", "{", "  canDrive ← true", "}", "ELSE", "{", "  canDrive ← false", "}"],
+      "takeaway": "A comparison is already `true` or `false`, so it can be assigned directly. The opposite of `≥` is `<`, not `≤`.",
+      "questions": [
+        {
+          "id": "same",
+          "type": "comparing-solutions",
+          "prompt": "Which two statements give `canDrive` the same value as this code, for every age?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "code": ["canDrive ← NOT (age ≤ 16)"], "why": "At 16, `age ≤ 16` is true, so this gives `false`. The code gives `true`." },
+              { "code": ["canDrive ← (age ≥ 16)"], "correct": true, "why": "The comparison itself is `true` from 16 up and `false` below 16." },
+              { "code": ["canDrive ← (age > 16)"], "why": "At 16, this is `false`. The code gives `true`." },
+              { "code": ["canDrive ← NOT (age < 16)"], "correct": true, "why": "Not being under 16 means being 16 or older." }
+            ]
+          },
+          "tests": [{ "before": ["age ← 15"], "value": "canDrive" }, { "before": ["age ← 16"], "value": "canDrive" }, { "before": ["age ← 17"], "value": "canDrive" }],
+          "explanation": "The code gives `true` from 16 up. The age to test is 16 itself, because the wrong statements differ from the code only there."
+        }
+      ],
+      "followUp": {
+        "intro": "`a` and `b` are Boolean variables that already have values.",
+        "code": ["IF(a)", "{", "  IF(b)", "  {", "    DISPLAY(\"go\")", "  }", "}"],
+        "question": {
+          "id": "nested",
+          "type": "comparing-solutions",
+          "prompt": "Which code always displays the same as this code?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "code": ["IF(a OR b)", "{", "  DISPLAY(\"go\")", "}"], "why": "When only one of them is true, this displays `go`. The nested code displays nothing." },
+              { "code": ["IF(a = b)", "{", "  DISPLAY(\"go\")", "}"], "why": "When both are false, they are equal, so this displays `go`. The nested code displays nothing." },
+              { "code": ["IF(a AND b)", "{", "  DISPLAY(\"go\")", "}"], "correct": true, "why": "The inner block is reached only when `a` is true and `b` is true." },
+              { "code": ["IF(a)", "{", "  DISPLAY(\"go\")", "}", "IF(b)", "{", "  DISPLAY(\"go\")", "}"], "why": "These checks are separate, so each true variable displays its own `go`." }
+            ]
+          },
+          "tests": [
+            { "before": ["a ← true", "b ← true"] },
+            { "before": ["a ← true", "b ← false"] },
+            { "before": ["a ← false", "b ← true"] },
+            { "before": ["a ← false", "b ← false"] }
+          ],
+          "explanation": "To get to `DISPLAY`, the code has to pass both checks. That is what `AND` means."
+        }
+      }
+    },
+    {
+      "id": "random-sum",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Rolling two dice",
+      "topics": ["3.15"],
+      "trap": "Working out the possible results as if both random numbers were always the same, or leaving out the ends.",
+      "code": ["a ← RANDOM(1, 6)", "b ← RANDOM(1, 6)", "DISPLAY(a + b)"],
+      "takeaway": "`RANDOM(a, b)` can give every whole number from `a` to `b`, including both. Each call is a new number.",
+      "questions": [
+        {
+          "id": "never",
+          "type": "output-prediction",
+          "prompt": "Which number can this code never display?",
+          "answer": {
+            "kind": "choice",
+            "random": "impossible",
+            "options": [
+              { "text": "`1`", "predicts": ["1"], "why": "The smallest result is `1 + 1`, which is 2.", "correct": true },
+              { "text": "`2`", "predicts": ["2"], "why": "Both numbers can be 1, because `RANDOM(1, 6)` includes 1." },
+              { "text": "`7`", "predicts": ["7"], "why": "The two numbers don't have to be the same. For example, `3 + 4` is 7." },
+              { "text": "`12`", "predicts": ["12"], "why": "Both numbers can be 6, because `RANDOM(1, 6)` includes 6." }
+            ]
+          },
+          "explanation": "Each number is from 1 to 6, so the sum can be anything from 2 to 12."
+        }
+      ],
+      "followUp": {
+        "code": ["n ← RANDOM(0, 4) * 2", "DISPLAY(n + 1)"],
+        "question": {
+          "id": "maybe",
+          "type": "output-prediction",
+          "prompt": "Which number can this code display?",
+          "answer": {
+            "kind": "choice",
+            "random": "possible",
+            "options": [
+              { "text": "`2`", "predicts": ["2"], "why": "`n` is always even, so `n + 1` is always odd." },
+              { "text": "`6`", "predicts": ["6"], "why": "`n` is always even, so `n + 1` is always odd." },
+              { "text": "`9`", "predicts": ["9"], "why": "When the random number is 4, `n` is 8 and the code displays 9.", "correct": true },
+              { "text": "`11`", "predicts": ["11"], "why": "The largest random number is 4, so the largest result is `4 * 2 + 1`, which is 9." }
+            ]
+          },
+          "explanation": "The random number is 0, 1, 2, 3 or 4. The code displays 1, 3, 5, 7 or 9."
+        }
+      }
+    },
+    {
+      "id": "binary-steps",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Looking up a number",
+      "topics": ["3.11"],
+      "trap": "Thinking that binary search checks a fixed part of the list, such as half of it.",
+      "intro": "A sorted list has 500 different numbers. A binary search looks for one of them.",
+      "code": [],
+      "takeaway": "Each check in a binary search rules out half of what is left, so even a long sorted list needs only a few checks.",
+      "questions": [
+        {
+          "id": "most",
+          "type": "key-ideas",
+          "prompt": "Which of these is closest to the largest number of elements that the search has to check?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "9", "why": "Halving 500 again and again gives 250, 125, 62, 31, 15, 7, 3 and 1. That is 9 checks.", "correct": true },
+              { "text": "50", "why": "The search doesn't check a tenth of the list. It rules out half of what is left each time." },
+              { "text": "250", "why": "Only one element is checked before the first half is ruled out. The search doesn't go through that half." },
+              { "text": "500", "why": "That is the most for a linear search, which checks one element after the other." }
+            ]
+          },
+          "explanation": "The first check leaves at most 250 numbers, the second 125, and so on. After 9 checks nothing is left to look at.",
+          "deeper": {
+            "prompt": "The numbers in the list are put in a random order. Why can't binary search be used any more? Answer in one sentence.",
+            "answer": {
+              "kind": "explain",
+              "model": "Binary search rules out half of the list by comparing with the middle number, and that only works if everything on one side is smaller and everything on the other side is larger.",
+              "lookFor": ["Did you say that the list has to be sorted?", "Did you say why: without the order, the middle number doesn't show which half to rule out?"],
+              "slips": [
+                { "says": "It would only be slower.", "why": "It could give a wrong result. It may rule out the half that holds the number." },
+                { "says": "There is no middle number in a list that isn't sorted.", "why": "There is still a number at the middle position. It just doesn't tell which side to search." }
+              ]
+            }
+          }
+        }
+      ],
+      "followUp": {
+        "intro": "In the worst case, a binary search of a sorted list with 1,000 names checks 10 names. The list grows to 2,000 names and stays sorted.",
+        "code": [],
+        "question": {
+          "id": "doubled",
+          "type": "key-ideas",
+          "prompt": "How many names does the search check in the worst case now?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "10", "why": "Ten checks are enough for at most 1,023 names. With 2,000, one check is needed to get down to 1,000." },
+              { "text": "11", "why": "One more check rules out half of the 2,000 names, and then it is like searching the old list.", "correct": true },
+              { "text": "20", "why": "Twice as many names don't need twice as many checks, because each check rules out half of them." },
+              { "text": "1,010", "why": "The search doesn't go through the 1,000 new names. One check rules out half of the list." }
+            ]
+          },
+          "explanation": "The first check cuts 2,000 names down to about 1,000. The rest takes 10 checks, as before."
+        }
+      }
+    },
+    {
+      "id": "ticket-ages",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Ticket prices by age",
+      "topics": ["1.4", "3.6", "3.7"],
+      "trap": "Testing only ordinary values and not the ones at the boundary.",
+      "intro": "The procedure is meant to return 5 for ages up to and including 12, 6 for ages 65 and over, and 10 for all others. It has an error.",
+      "code": ["PROCEDURE price(age)", "{", "  IF(age < 12)", "  {", "    RETURN(5)", "  }", "  IF(age > 65)", "  {", "    RETURN(6)", "  }", "  RETURN(10)", "}"],
+      "takeaway": "Test the values at each boundary. That is where `<` and `≤` give different results.",
+      "questions": [
+        {
+          "id": "reveals",
+          "type": "logical-error",
+          "prompt": "Which two calls return the wrong value, and so show the error?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "call": "price(12)", "should": "5", "correct": true, "why": "`12 < 12` is false, so this returns 10 instead of 5." },
+              { "call": "price(11)", "should": "5", "why": "`11 < 12` is true, so this correctly returns 5." },
+              { "call": "price(66)", "should": "6", "why": "`66 > 65` is true, so this correctly returns 6." },
+              { "call": "price(65)", "should": "6", "correct": true, "why": "`65 > 65` is false, so this returns 10 instead of 6." }
+            ]
+          },
+          "explanation": "The procedure needs `age ≤ 12` and `age ≥ 65`. With `<` and `>`, it goes wrong only for 12 and 65 themselves."
+        }
+      ],
+      "followUp": {
+        "intro": "The procedure is meant to return `true` for whole numbers from 1 to 10, including both 1 and 10, and `false` for all others. It has an error.",
+        "code": ["PROCEDURE inRange(n)", "{", "  RETURN((n ≥ 1) AND (n < 10))", "}"],
+        "question": {
+          "id": "edge",
+          "type": "logical-error",
+          "prompt": "Which call returns the wrong value, and so shows the error?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "call": "inRange(0)", "should": "false", "why": "`0 ≥ 1` is false, so this correctly returns `false`." },
+              { "call": "inRange(1)", "should": "true", "why": "`1 ≥ 1` and `1 < 10` are both true, so this correctly returns `true`." },
+              { "call": "inRange(10)", "should": "true", "correct": true, "why": "`10 < 10` is false, so this returns `false` instead of `true`." },
+              { "call": "inRange(11)", "should": "false", "why": "`11 < 10` is false, so this correctly returns `false`." }
+            ]
+          },
+          "explanation": "The lower boundary is right, because `≥` includes 1. The upper one should be `n ≤ 10`."
+        }
+      }
+    },
+    {
+      "id": "nested-count",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Comparing every pair",
+      "topics": ["3.8", "3.17"],
+      "trap": "Expecting twice the work for twice the elements when one loop is inside another.",
+      "code": ["list ← [7, 4, 9]", "steps ← 0", "FOR EACH a IN list", "{", "  FOR EACH b IN list", "  {", "    steps ← steps + 1", "  }", "}", "DISPLAY(steps)"],
+      "takeaway": "When a loop is inside another loop over the same list, the work grows with the square of the length.",
+      "questions": [
+        {
+          "id": "growth",
+          "type": "code-tracing",
+          "prompt": "The list gets twice as many elements. What happens to the number that is displayed?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "It stays the same.", "predicts": ["9", "9", "9"], "why": "Both loops run once for each element, so more elements mean more steps." },
+              { "text": "It becomes twice as large.", "predicts": ["9", "18", "36"], "why": "That would be right for one loop. Here the inner loop gets longer and also runs more often." },
+              { "text": "It becomes 3 times as large.", "predicts": ["9", "27", "81"], "why": "The 3 elements in the list aren't what decides this. Doubling both loops gives 2 × 2 times the steps." },
+              { "text": "It becomes 4 times as large.", "predicts": ["9", "36", "144"], "why": "The outer loop runs twice as often, and each time the inner loop is twice as long.", "correct": true }
+            ]
+          },
+          "tests": [{  }, { "replace": [["[7, 4, 9]", "[1, 2, 3, 4, 5, 6]"]] }, { "replace": [["[7, 4, 9]", "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]"]] }],
+          "explanation": "With 3 elements, the inner line runs 3 × 3 = 9 times. With 6 elements, it runs 6 × 6 = 36 times."
+        }
+      ],
+      "followUp": {
+        "code": ["list ← [5, 1, 8, 6]", "steps ← 0", "FOR EACH a IN list", "{", "  steps ← steps + 1", "}", "FOR EACH b IN list", "{", "  steps ← steps + 1", "}", "DISPLAY(steps)"],
+        "question": {
+          "id": "in-a-row",
+          "type": "code-tracing",
+          "prompt": "What is displayed?",
+          "answer": {
+            "kind": "output",
+            "expected": "8",
+            "commonWrong": [
+              { "text": "16", "why": "The loops aren't nested. The second one starts after the first has ended, so the steps add up: 4 + 4." },
+              { "text": "4", "why": "Both loops add to `steps`, and it isn't set back to 0 between them." },
+              { "text": "2", "why": "Each loop runs once for every element, not once in all." }
+            ]
+          },
+          "explanation": "Each loop runs 4 times, one after the other. That makes 4 + 4 = 8 steps. Nested loops would make 4 × 4 = 16."
+        }
+      }
+    },
+    {
+      "id": "substring-length",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Part of a word",
+      "topics": ["3.4"],
+      "trap": "Reading the third argument as the position where the substring ends.",
+      "intro": "`substring(text, start, length)` returns `length` characters of `text`, beginning at position `start`. The first character is at position 1.",
+      "code": ["word ← \"notebook\"", "DISPLAY(substring(word, 4, 3))"],
+      "takeaway": "Read the description of a string procedure closely. Whether an argument is a length or a position changes the result.",
+      "questions": [
+        {
+          "id": "shown",
+          "type": "output-prediction",
+          "prompt": "What is displayed?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "`te`", "predicts": ["te"], "why": "This takes positions 3 to 4. The 4 is where the substring starts, and the 3 is how many characters it has." },
+              { "text": "`ebo`", "predicts": ["ebo"], "why": "Position 4 is `e`, and three characters from there are `e`, `b` and `o`.", "correct": true },
+              { "text": "`boo`", "predicts": ["boo"], "why": "This counts from 0. The first character is at position 1, so position 4 is `e`." },
+              { "text": "`eboo`", "predicts": ["eboo"], "why": "The third argument is how many characters to take, and that is 3, not 4." }
+            ]
+          },
+          "explanation": "The letters of `notebook` are n, o, t, e, b, o, o, k. Position 4 is `e`, and the length is 3."
+        }
+      ],
+      "followUp": {
+        "intro": "`substring(text, start, length)` returns `length` characters of `text`, beginning at position `start`. The first character is at position 1. `concat(a, b)` returns the text of `a` followed by the text of `b`.",
+        "code": ["first ← \"Rosa\"", "last ← \"Kim\"", "a ← substring(last, 1, 2)", "b ← substring(first, 3, 2)", "DISPLAY(concat(a, b))"],
+        "question": {
+          "id": "joined",
+          "type": "output-prediction",
+          "prompt": "What is displayed?",
+          "answer": {
+            "kind": "output",
+            "expected": "Kisa",
+            "commonWrong": [
+              { "text": "saKi", "why": "`concat(a, b)` puts `a` first, and `a` comes from the last name." },
+              { "text": "Kis", "why": "The second substring starts at position 3 and has 2 characters, `s` and `a`." },
+              { "text": "Kios", "why": "The second substring starts at position 3 of `Rosa`, which is `s`." }
+            ]
+          },
+          "explanation": "`a` is `Ki` and `b` is `sa`. `concat(a, b)` puts them together in that order."
+        }
+      }
+    },
+    {
+      "id": "simulated-bus",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "A model of a bus line",
+      "topics": ["3.16"],
+      "trap": "Thinking that a simulation has to copy every detail, or that its results are certain.",
+      "intro": "A city wants to know whether one more bus would shorten waiting times. It writes a simulation in which passengers arrive at random moments and every trip takes exactly 20 minutes. Real trips take between 15 and 40 minutes, depending on traffic.",
+      "code": [],
+      "takeaway": "A simulation leaves things out on purpose. That makes it cheap and safe to try ideas, but what was left out can bias the results.",
+      "questions": [
+        {
+          "id": "true-of-it",
+          "type": "key-ideas",
+          "prompt": "Which two statements about this simulation are true?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "text": "The city can try out one more bus without buying it.", "why": "Trying something without the cost of doing it for real is a main reason to simulate.", "correct": true },
+              { "text": "It is useless, because it leaves out the traffic.", "why": "Every simulation leaves something out. It can still be useful if its limits are kept in mind." },
+              { "text": "It shows exactly how long each passenger will wait.", "why": "Arrivals are random and trips are simplified, so it can only show what is likely." },
+              { "text": "Its waiting times may be too short, because no trip is ever slow.", "why": "Leaving out slow trips is a choice that can bias the result.", "correct": true }
+            ]
+          },
+          "explanation": "The simulation is simpler than the real bus line. That makes it quick to use, but its fixed trip time hides delays that real passengers would notice."
+        }
+      ],
+      "followUp": {
+        "intro": "A student simulates how a cold spreads in a school. In the first version, every student meets the same number of others each day. In the second version, that number is random for each student and each day.",
+        "code": [],
+        "question": {
+          "id": "why-random",
+          "type": "key-ideas",
+          "prompt": "Which is the best reason for using random numbers in the second version?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The simulation gives the same result each time.", "why": "It is the other way around: with random numbers, each run can give a different result." },
+              { "text": "The results no longer depend on the student's choices.", "why": "The student still chooses what to include and how large the random numbers can be." },
+              { "text": "The simulation needs fewer steps to run.", "why": "Picking random numbers adds steps. It doesn't save any." },
+              { "text": "Real students don't all meet the same number of people.", "why": "Random numbers can stand for the variety that exists in the real world.", "correct": true }
+            ]
+          },
+          "explanation": "Random values make the simulation more like the real school, where days and people differ. It is still a simplified model."
+        }
+      }
+    },
+    {
+      "id": "what-varies",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Three lines that look alike",
+      "topics": ["3.12", "3.13"],
+      "trap": "Choosing a procedure that works for one of the lines, but doesn't use its parameter where the lines differ.",
+      "intro": "A shop displays the price of three orders. Each T-shirt costs 8 dollars, and shipping an order costs 5 dollars.",
+      "code": ["DISPLAY(2 * 8 + 5)", "DISPLAY(3 * 8 + 5)", "DISPLAY(7 * 8 + 5)"],
+      "takeaway": "When lines differ in one place, put a parameter there and leave the rest in the procedure.",
+      "questions": [
+        {
+          "id": "general",
+          "type": "completing-code",
+          "prompt": "The three lines are replaced with `price(2)`, `price(3)` and `price(7)`. Which procedure displays the same prices?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "code": ["PROCEDURE price(n)", "{", "  DISPLAY(n * (8 + 5))", "}"], "why": "The parentheses charge shipping for every shirt. Two shirts would cost 26 instead of 21." },
+              { "code": ["PROCEDURE price(n)", "{", "  DISPLAY(2 * 8 + 5)", "}"], "why": "This never uses `n`, so it always displays the price of two shirts." },
+              { "code": ["PROCEDURE price(n)", "{", "  DISPLAY(n * 8 + 5)", "}"], "correct": true, "why": "Only the number of shirts changes, so that is the parameter." },
+              { "code": ["PROCEDURE price(n)", "{", "  DISPLAY(2 * n + 5)", "}"], "why": "This puts the parameter in place of the price, not the number of shirts." }
+            ]
+          },
+          "tests": [{ "after": ["price(2)", "price(3)", "price(7)"], "expected": "21 29 61" }],
+          "explanation": "The 8 and the 5 are the same in every line. The first number changes, so it becomes the parameter."
+        }
+      ],
+      "followUp": {
+        "intro": "A programmer wrote a procedure `sortNames` and uses it in many places in a program. Later, the programmer changes the code inside the procedure to make it faster. It has the same name and parameters as before, and it still gives the same results.",
+        "code": [],
+        "question": {
+          "id": "inside-changes",
+          "type": "key-ideas",
+          "prompt": "What has to change in the parts of the program that call `sortNames`?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Nothing", "why": "The calls depend on what the procedure does, not on how it does it.", "correct": true },
+              { "text": "Every call has to be written again", "why": "The name and the parameters are the same, so the calls still fit." },
+              { "text": "Each call needs a copy of the new code", "why": "The code is in one place, the procedure. That is one of the reasons to write a procedure." },
+              { "text": "The calls have to come after the first sorted list", "why": "The order of the calls has nothing to do with what is inside the procedure." }
+            ]
+          },
+          "explanation": "This is procedural abstraction. A program can use a procedure by knowing only what it does, so the inside can change without changing the calls."
+        }
+      }
+    },
+    {
+      "id": "swap-ends",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Swapping the ends of a list",
+      "topics": ["3.2", "3.9", "3.10"],
+      "trap": "Overwriting a value before it has been saved.",
+      "intro": "This list has at least two elements. The code should swap its first and last elements and leave the others as they are.",
+      "code": ["list ← [5, 8, 1, 9]", "last ← LENGTH(list)"],
+      "takeaway": "To swap two values, save one of them in a third variable before you overwrite it.",
+      "questions": [
+        {
+          "id": "swap",
+          "type": "completing-code",
+          "prompt": "Which code can be added at the end to do this?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "code": ["list[1] ← list[last]", "list[last] ← list[1]"], "why": "After the first line, the 5 is gone. Both ends are 9." },
+              { "code": ["temp ← list[1]", "list[last] ← temp", "list[1] ← list[last]"], "why": "The second line overwrites the 9 before it is copied. Both ends are 5." },
+              { "code": ["temp ← list[1]", "REMOVE(list, 1)", "APPEND(list, temp)"], "why": "This moves the 5 to the end, but the 9 doesn't come to the front. The list becomes `[8, 1, 9, 5]`." },
+              { "code": ["temp ← list[1]", "list[1] ← list[last]", "list[last] ← temp"], "correct": true, "why": "The first element is saved in `temp` before it is overwritten." }
+            ]
+          },
+          "tests": [
+            { "before": ["list ← [5, 8, 1, 9]", "last ← LENGTH(list)"], "value": "list", "expected": "[9, 8, 1, 5]" },
+            { "before": ["list ← [2, 7, 4]", "last ← LENGTH(list)"], "value": "list", "expected": "[4, 7, 2]" }
+          ],
+          "explanation": "`temp` keeps the 5 while the 9 is copied to the front. Then the 5 goes to the end, and the list is `[9, 8, 1, 5]`."
+        }
+      ],
+      "followUp": {
+        "intro": "This code is meant to move the first element to the end, but it has an error.",
+        "code": ["list ← [\"a\", \"b\", \"c\"]", "REMOVE(list, 1)", "APPEND(list, list[1])"],
+        "question": {
+          "id": "moved",
+          "type": "logical-error",
+          "prompt": "What is in `list` after the code runs?",
+          "answer": {
+            "kind": "value",
+            "expected": "[\"b\", \"c\", \"b\"]",
+            "commonWrong": [
+              { "text": "[\"b\", \"c\", \"a\"]", "why": "That is what the code is meant to do. But `a` is already gone when `APPEND` runs, and `list[1]` is now `b`." },
+              { "text": "[\"b\", \"c\"]", "why": "`APPEND` adds an element after `REMOVE` has taken one out, so the list has three elements again." },
+              { "text": "[\"a\", \"b\", \"c\", \"a\"]", "why": "`REMOVE(list, 1)` takes out the first `a` before `APPEND` runs." }
+            ]
+          },
+          "tests": [{ "value": "list" }],
+          "explanation": "After `REMOVE`, the list is `[\"b\", \"c\"]`, so `list[1]` is `b`. The code has to save `a` before it removes it."
+        }
+      }
+    },
+    {
+      "id": "good-enough-route",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "A route for deliveries",
+      "topics": ["3.17"],
+      "trap": "Thinking that a heuristic always finds the best solution, or that it is just a faster exact algorithm.",
+      "intro": "A driver has to visit 60 addresses. Finding the shortest possible route by comparing all routes would take far too long. The app uses a rule instead: from each address, drive to the nearest one that hasn't been visited yet.",
+      "code": [],
+      "takeaway": "A heuristic gives a good enough answer in reasonable time, when finding the best one would take too long.",
+      "questions": [
+        {
+          "id": "promise",
+          "type": "key-ideas",
+          "prompt": "Which statement about the app's rule is true?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "It always finds the shortest route, only faster.", "why": "Always going to the nearest address can lead to a long drive at the end. The best route isn't guaranteed." },
+              { "text": "It compares all the routes, but on a faster computer.", "why": "The rule looks only at the nearest address each time. It never compares whole routes." },
+              { "text": "It is wrong to use it, because the route may not be the shortest.", "why": "A route that is good enough and ready in time is more use than a perfect one that takes years to find." },
+              { "text": "It finds a route quickly, but there may be a shorter one.", "why": "That is what a heuristic is: practical, but not guaranteed to be the best.", "correct": true }
+            ]
+          },
+          "explanation": "The rule is a heuristic. It gives up the guarantee of the best route in exchange for an answer in reasonable time."
+        }
+      ],
+      "followUp": {
+        "intro": "A school can solve each of these problems with an exact algorithm.",
+        "code": [],
+        "question": {
+          "id": "when",
+          "type": "key-ideas",
+          "prompt": "For which problem does a heuristic make the most sense?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Finding the best of all possible timetables for 900 students", "why": "The number of possible timetables is enormous, so checking them all isn't practical. A good timetable is enough.", "correct": true },
+              { "text": "Finding the highest score on a test taken by 900 students", "why": "One pass through the scores finds the exact answer quickly." },
+              { "text": "Checking whether a name is on a list of 900 students", "why": "Even checking every name takes only 900 steps, so there is no reason to give up the exact answer." },
+              { "text": "Adding up the lunch money of 900 students", "why": "One pass through the amounts gives the exact total quickly." }
+            ]
+          },
+          "explanation": "A heuristic is worth it when the exact algorithm takes unreasonable time. The other three need only one pass through the list."
+        }
+      }
+    },
+    {
+      "id": "mod-first",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "One line of arithmetic",
+      "topics": ["3.3"],
+      "trap": "Working out an expression from left to right, or treating MOD as the last step.",
+      "code": ["x ← 20 - 8 MOD 3 * 2", "DISPLAY(x)"],
+      "takeaway": "`MOD` comes before `+` and `-`, together with `*` and `/`. Those three go from left to right.",
+      "questions": [
+        {
+          "id": "shown",
+          "type": "output-prediction",
+          "prompt": "What is displayed?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "`0`", "predicts": ["0"], "why": "This starts with `20 - 8`. Subtraction has to wait until `MOD` and `*` are done." },
+              { "text": "`16`", "predicts": ["16"], "why": "`8 MOD 3` is 2, times 2 is 4, and `20 - 4` is 16.", "correct": true },
+              { "text": "`18`", "predicts": ["18"], "why": "This works out `3 * 2` first. `MOD` and `*` are equal in rank, so the one on the left goes first." },
+              { "text": "`36`", "predicts": ["36"], "why": "This subtracts before it multiplies. `*` goes before `-`." }
+            ]
+          },
+          "explanation": "`8 MOD 3` is 2, then `2 * 2` is 4, and at the end `20 - 4` is 16."
+        }
+      ],
+      "followUp": {
+        "code": ["a ← 4 + 17 MOD 5", "b ← (4 + 17) MOD 5", "DISPLAY(a)", "DISPLAY(b)"],
+        "question": {
+          "id": "parentheses",
+          "type": "output-prediction",
+          "prompt": "What is displayed?",
+          "answer": {
+            "kind": "output",
+            "expected": "6 1",
+            "commonWrong": [
+              { "text": "1 1", "why": "Without parentheses, `17 MOD 5` is worked out before the 4 is added." },
+              { "text": "6 6", "why": "The parentheses make the sum come first: `21 MOD 5` is 1." },
+              { "text": "1 6", "why": "The two are the other way around. In the first line, `MOD` goes first." }
+            ]
+          },
+          "explanation": "In the first line, `17 MOD 5` is 2, and `4 + 2` is 6. In the second, `21 MOD 5` is 1."
+        }
+      }
+    },
+    {
+      "id": "reasonable-time",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Two ways to plan a schedule",
+      "topics": ["3.17"],
+      "trap": "Judging an algorithm by small inputs instead of by how fast its steps grow.",
+      "intro": "Two algorithms solve the same problem. The table shows how many steps each one takes for `n` items. The pattern continues.",
+      "table": [["n", "Algorithm A", "Algorithm B"], ["5", "250", "32"], ["10", "1,000", "1,024"], ["15", "2,250", "32,768"], ["20", "4,000", "1,048,576"]],
+      "code": [],
+      "takeaway": "Steps that multiply each time a few items are added grow too fast. An algorithm like that doesn't run in reasonable time, however good it looks for small inputs.",
+      "questions": [
+        {
+          "id": "which",
+          "type": "comparing-solutions",
+          "prompt": "Which of the algorithms runs in a reasonable amount of time?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Both of them", "why": "Every 5 more items multiply the steps of B by 32. That is exponential growth, which soon becomes far too much." },
+              { "text": "Only algorithm B", "why": "B is faster for 5 items, but its steps multiply by 32 with every 5 more items." },
+              { "text": "Only algorithm A", "why": "A takes `10 * n * n` steps. That grows with the square of `n`, which counts as reasonable.", "correct": true },
+              { "text": "Neither of them", "why": "4,000 steps for 20 items is not a problem, and A keeps growing with the square of `n`, which counts as reasonable." }
+            ]
+          },
+          "explanation": "When `n` doubles from 10 to 20, A takes 4 times as many steps, but B takes 1,024 times as many. B grows exponentially, and that is not reasonable time."
+        }
+      ],
+      "followUp": {
+        "intro": "The table shows how many steps an algorithm takes for `n` items. The pattern continues.",
+        "table": [["n", "Steps"], ["1", "2"], ["2", "4"], ["3", "8"], ["4", "16"], ["5", "32"]],
+        "code": [],
+        "question": {
+          "id": "next",
+          "type": "key-ideas",
+          "prompt": "Which statement about the algorithm is true?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "It runs in reasonable time, because 32 steps are few.", "why": "What counts is how the steps grow, not how many there are for small inputs." },
+              { "text": "It doesn't run in reasonable time, because each new item doubles the steps.", "why": "Doubling with every item is exponential growth. With 40 items, there are already more than a trillion steps.", "correct": true },
+              { "text": "It runs in reasonable time, because each new item adds the same number of steps.", "why": "The differences are 2, 4, 8 and 16. They grow, because the steps double." },
+              { "text": "It doesn't run in reasonable time, because it takes more steps for more items.", "why": "Almost every algorithm takes more steps for more items. What matters is how fast the steps grow." }
+            ]
+          },
+          "explanation": "The steps double with each item. That is exponential growth, and it soon becomes too much for any computer."
+        }
+      }
+    },
+    {
+      "id": "no-algorithm",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Will this program ever stop?",
+      "topics": ["3.18"],
+      "trap": "Thinking that an undecidable problem is only a slow one, or that it can't be solved for any input.",
+      "intro": "It has been proved that this problem is undecidable: \"Given any program and its input, will the program stop at some point, or run forever?\"",
+      "code": [],
+      "takeaway": "Undecidable means that no algorithm can give a correct yes or no for every input. It can still be possible for some inputs.",
+      "questions": [
+        {
+          "id": "means",
+          "type": "key-ideas",
+          "prompt": "What does this mean?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "An algorithm for it exists, but takes an unreasonable amount of time.", "why": "That describes a problem that is hard to solve in time. For an undecidable problem, no such algorithm exists, however long it runs." },
+              { "text": "No algorithm can answer it correctly for every program and input.", "why": "Undecidable is about all inputs together: there is no algorithm that is always right.", "correct": true },
+              { "text": "Nobody can tell for any program whether it stops.", "why": "For some programs it is easy. A program that only displays a number stops." },
+              { "text": "Nobody has found an algorithm for it yet, but faster computers will help.", "why": "It has been proved that no algorithm can exist. Speed doesn't change that." }
+            ]
+          },
+          "explanation": "An undecidable problem has no algorithm that always gives a correct yes or no. Single cases can still have an answer."
+        }
+      ],
+      "followUp": {
+        "intro": "A student writes a tool that reads a program and reports whether it will stop. The tool gave the right answer for all 200 programs that the student tested. In general, this problem is undecidable.",
+        "code": [],
+        "question": {
+          "id": "tested",
+          "type": "key-ideas",
+          "prompt": "What follows from this?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The problem isn't undecidable after all.", "why": "200 correct answers don't show that the tool is right for every program." },
+              { "text": "The tool must have given a wrong answer in at least one test.", "why": "An undecidable problem can still be solved for some inputs, so all 200 answers can be right." },
+              { "text": "There are programs for which the tool gives no correct answer.", "why": "No algorithm is right for every program, so the tool can't be either.", "correct": true },
+              { "text": "The tool will be right for every program if it gets more time.", "why": "More time doesn't help. No algorithm can be right for every program." }
+            ]
+          },
+          "explanation": "The tool can be right for many programs. Because the problem is undecidable, it can't be right for all of them."
+        }
+      }
+    },
+    {
+      "id": "digit-loop",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "Taking a number apart",
+      "topics": ["3.3", "3.8", "3.12"],
+      "trap": "Recognizing the digit loop and missing what is collected from the digits.",
+      "intro": "`n` is a whole number greater than 0.",
+      "code": ["PROCEDURE mystery(n)", "{", "  r ← 0", "  REPEAT UNTIL(n = 0)", "  {", "    d ← n MOD 10", "    r ← r + d", "    n ← (n - d) / 10", "  }", "  RETURN(r)", "}"],
+      "takeaway": "`n MOD 10` is the last digit, and `(n - d) / 10` removes it. What the code does with each digit decides the result.",
+      "questions": [
+        {
+          "id": "returns",
+          "type": "algorithm-recognition",
+          "prompt": "What does the procedure return?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The number of digits in `n`", "predicts": ["3", "3", "1"], "why": "To count digits, the loop would add 1 in each pass. It adds the digit itself." },
+              { "text": "The sum of the digits of `n`", "predicts": ["13", "5", "8"], "why": "Each pass takes the last digit, adds it to `r` and removes it from `n`.", "correct": true },
+              { "text": "The digits of `n` in the opposite order", "predicts": ["274", "5", "8"], "why": "That needs `r * 10 + d`, which makes room for the next digit. This only adds." },
+              { "text": "The first digit of `n`", "predicts": ["4", "5", "8"], "why": "The first digit is the last one that the loop reaches, but `r` still holds all the digits added before." }
+            ]
+          },
+          "tests": [{ "value": "mystery(472)" }, { "value": "mystery(500)" }, { "value": "mystery(8)" }],
+          "explanation": "For 472, `d` is 2, then 7, then 4. `r` goes from 0 to 2, 9 and 13.",
+          "deeper": {
+            "prompt": "Trace `mystery(472)`. Add a row each time the line that changes `n` has run.",
+            "answer": {
+              "kind": "trace",
+              "after": "n ← (n - d) / 10",
+              "columns": ["d", "r", "n"],
+              "rows": [["2", "2", "47"], ["7", "9", "4"], ["4", "13", "0"]],
+              "commonWrong": [
+                { "rows": [["4", "4", "72"], ["7", "11", "2"], ["2", "13", "0"]], "why": "`n MOD 10` is the last digit, not the first, so the loop goes through the digits from the right." }
+              ]
+            },
+            "tests": [{ "after": ["DISPLAY(mystery(472))"] }],
+            "explanation": "The digits come off from the right: 2, 7, 4. The loop stops when `n` is 0."
+          }
+        }
+      ],
+      "followUp": {
+        "code": ["PROCEDURE mystery(n)", "{", "  r ← 0", "  REPEAT UNTIL(n = 0)", "  {", "    d ← n MOD 10", "    r ← r * 10 + d", "    n ← (n - d) / 10", "  }", "  RETURN(r)", "}", "", "DISPLAY(mystery(306))"],
+        "question": {
+          "id": "shifted",
+          "type": "code-tracing",
+          "prompt": "What is displayed?",
+          "answer": {
+            "kind": "output",
+            "expected": "603",
+            "commonWrong": [
+              { "text": "9", "why": "`r * 10` moves the earlier digits one place to the left, so this doesn't add up the digits." },
+              { "text": "306", "why": "The last digit is taken first, so it ends up in front." },
+              { "text": "63", "why": "The 0 counts as a digit. It turns `r` from 6 into 60." },
+              { "text": "90", "why": "Only `r` is multiplied by 10, not the sum: first `r * 10`, then `+ d`." }
+            ]
+          },
+          "explanation": "`r` goes from 0 to 6, then `6 * 10 + 0` = 60, then `60 * 10 + 3` = 603. These are the digits in the opposite order."
+        }
+      }
+    },
+    {
+      "id": "random-inside-else",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "Two chances to win",
+      "topics": ["3.15"],
+      "trap": "Adding the two chances, although the second one only counts when the first fails.",
+      "code": ["IF(RANDOM(1, 5) = 1)", "{", "  DISPLAY(\"win\")", "}", "ELSE", "{", "  IF(RANDOM(1, 2) = 1)", "  {", "    DISPLAY(\"win\")", "  }", "  ELSE", "  {", "    DISPLAY(\"lose\")", "  }", "}"],
+      "takeaway": "Code inside `ELSE` runs only in the remaining cases, so its chance is a part of what is left.",
+      "questions": [
+        {
+          "id": "chance",
+          "type": "code-tracing",
+          "prompt": "The code runs a very large number of times. About what percentage of the runs display `win`?",
+          "answer": {
+            "kind": "choice",
+            "random": "chance",
+            "options": [
+              { "text": "10%", "predicts": ["10"], "why": "This multiplies 20% by 50%, as if both chances were needed. One of them is enough." },
+              { "text": "50%", "predicts": ["50"], "why": "This leaves out the 20% of runs that already win at the first `IF`." },
+              { "text": "60%", "predicts": ["60"], "why": "20% win at once. Of the other 80%, half win, which is another 40%.", "correct": true },
+              { "text": "70%", "predicts": ["70"], "why": "This adds 20% and 50%. The second chance is only for the 80% that didn't win at once." }
+            ]
+          },
+          "tests": [{ "expected": "win" }],
+          "explanation": "Out of 100 runs, about 20 win at the first `IF`. The other 80 reach the second one, and about 40 of them win. That makes about 60."
+        }
+      ],
+      "followUp": {
+        "code": ["IF(RANDOM(0, 9) ≤ 3)", "{", "  DISPLAY(\"sun\")", "}", "ELSE", "{", "  DISPLAY(\"rain\")", "}"],
+        "question": {
+          "id": "from-zero",
+          "type": "code-tracing",
+          "prompt": "The code runs a very large number of times. About what percentage of the runs display `sun`?",
+          "answer": {
+            "kind": "choice",
+            "random": "chance",
+            "options": [
+              { "text": "40%", "predicts": ["40"], "why": "Four of the ten possible numbers are 3 or less: 0, 1, 2 and 3.", "correct": true },
+              { "text": "30%", "predicts": ["30"], "why": "This leaves out 0, which is also possible and also less than 3." },
+              { "text": "33%", "predicts": ["33"], "why": "`RANDOM(0, 9)` can give ten different numbers, not nine, and four of them are 3 or less." },
+              { "text": "60%", "predicts": ["60"], "why": "That is how often it displays `rain`." }
+            ]
+          },
+          "tests": [{ "expected": "sun" }],
+          "explanation": "`RANDOM(0, 9)` gives one of ten numbers, each equally likely. Both ends are included, so 0, 1, 2 and 3 all lead to `sun`."
+        }
+      }
+    },
+    {
+      "id": "second-largest",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "The second largest number",
+      "topics": ["1.4", "3.9", "3.10"],
+      "trap": "Testing only lists in which the numbers happen to come in a convenient order.",
+      "intro": "The procedure is meant to return the second largest number in a list of different numbers greater than 0. It has an error.",
+      "code": ["PROCEDURE second(list)", "{", "  big ← 0", "  next ← 0", "  FOR EACH n IN list", "  {", "    IF(n > big)", "    {", "      next ← big", "      big ← n", "    }", "  }", "  RETURN(next)", "}"],
+      "takeaway": "Code can be right for some orders of a list and wrong for others. Test with the special value at the start, in the middle and at the end.",
+      "questions": [
+        {
+          "id": "reveals",
+          "type": "logical-error",
+          "prompt": "Which two calls return the wrong value, and so show the error?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "call": "second([3, 5, 9])", "should": "5", "why": "Each number is a new largest one, so `next` is 5 when 9 comes. This is correct." },
+              { "call": "second([9, 5, 3])", "should": "5", "correct": true, "why": "After 9, no number is larger, so `next` stays at 0." },
+              { "call": "second([2, 7, 1, 10])", "should": "7", "why": "When 10 comes, the 7 moves to `next`. This is correct." },
+              { "call": "second([4, 8, 6])", "should": "6", "correct": true, "why": "The 6 isn't larger than 8, so it is ignored, and `next` stays at 4." }
+            ]
+          },
+          "explanation": "`next` changes only when a new largest number comes. A number that is smaller than `big` but larger than `next` is missed.",
+          "deeper": {
+            "prompt": "How would you correct the procedure? Answer in one sentence.",
+            "answer": {
+              "kind": "explain",
+              "model": "When `n` isn't larger than `big`, also check whether it is larger than `next`, and if so set `next` to `n`.",
+              "lookFor": ["Did you handle numbers that aren't larger than `big`?", "Did you compare them with `next` and store the larger one there?"],
+              "slips": [
+                { "says": "Change `n > big` to `n ≥ big`.", "why": "The numbers are all different, so this changes nothing." },
+                { "says": "In `ELSE`, always set `next` to `n`.", "why": "Then `[9, 5, 3]` would return 3, because each smaller number replaces the one before." }
+              ]
+            }
+          }
+        }
+      ],
+      "followUp": {
+        "intro": "The procedure is meant to return `true` if the numbers in the list never go down from one element to the next, and `false` otherwise. It has an error.",
+        "code": ["PROCEDURE inOrder(list)", "{", "  prev ← list[1]", "  FOR EACH n IN list", "  {", "    IF(n < prev)", "    {", "      RETURN(false)", "    }", "  }", "  RETURN(true)", "}"],
+        "question": {
+          "id": "reveals",
+          "type": "logical-error",
+          "prompt": "Which call returns the wrong value, and so shows the error?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "call": "inOrder([2, 6, 7])", "should": "true", "why": "No number is less than the first one, so this correctly returns `true`." },
+              { "call": "inOrder([5, 9, 3])", "should": "false", "why": "3 is less than the first number, 5, so this correctly returns `false`." },
+              { "call": "inOrder([4, 4, 1])", "should": "false", "why": "1 is less than the first number, 4, so this correctly returns `false`." },
+              { "call": "inOrder([1, 8, 3])", "should": "false", "correct": true, "why": "The numbers go down from 8 to 3, but 3 is compared with 1, so this returns `true`." }
+            ]
+          },
+          "explanation": "`prev` never changes, so every number is compared with the first one. The loop needs `prev ← n` after the `IF`."
+        }
+      }
+    },
+    {
+      "id": "wall-follower",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "Around the block",
+      "topics": ["3.8", "3.9"],
+      "trap": "Reading REPEAT UNTIL the wrong way around when its condition is CAN_MOVE.",
+      "intro": "The robot starts in the bottom left square, facing up. It has to reach the gray square without entering a black square.",
+      "grid": { "rows": ["....", ".##.", ".##.", ".##G"], "start": [4, 1], "facing": "up" },
+      "code": [],
+      "takeaway": "`REPEAT UNTIL(NOT CAN_MOVE(forward))` goes straight on until something is in the way.",
+      "questions": [
+        {
+          "id": "path",
+          "type": "completing-code",
+          "prompt": "Which code moves the robot to the gray square?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "code": ["REPEAT 3 TIMES", "{", "  REPEAT UNTIL(CAN_MOVE(forward))", "  {", "    MOVE_FORWARD()", "  }", "  ROTATE_RIGHT()", "}"], "why": "The inner loop runs only while the way is blocked. After the first turn, the robot faces a black square and tries to move into it." },
+              { "code": ["REPEAT 3 TIMES", "{", "  REPEAT UNTIL(NOT CAN_MOVE(forward))", "  {", "    MOVE_FORWARD()", "    ROTATE_RIGHT()", "  }", "}"], "why": "The robot turns after every single move. After one move, it faces a black square and stays there." },
+              { "code": ["REPEAT 3 TIMES", "{", "  REPEAT UNTIL(NOT CAN_MOVE(forward))", "  {", "    MOVE_FORWARD()", "  }", "  ROTATE_LEFT()", "}"], "why": "In the top left corner, the robot turns to face the edge, and then turns again to face down. It goes back to where it started." },
+              { "code": ["REPEAT 3 TIMES", "{", "  REPEAT UNTIL(NOT CAN_MOVE(forward))", "  {", "    MOVE_FORWARD()", "  }", "  ROTATE_RIGHT()", "}"], "correct": true, "why": "Each pass goes straight on until the robot is blocked and then turns right. The three passes go up, right and down." }
+            ]
+          },
+          "tests": [{ "expected": "goal" }],
+          "explanation": "The path has three straight parts: up, right and down. Each part ends where the robot can't go on, and there it has to turn right."
+        }
+      ],
+      "followUp": {
+        "intro": "The robot starts in the top left square, facing right.",
+        "grid": { "rows": ["...#", "##.#", "##G#"], "start": [1, 1], "facing": "right" },
+        "code": ["moves ← 0", "REPEAT 2 TIMES", "{", "  REPEAT UNTIL(NOT CAN_MOVE(forward))", "  {", "    MOVE_FORWARD()", "    moves ← moves + 1", "  }", "  ROTATE_RIGHT()", "}"],
+        "question": {
+          "id": "moves",
+          "type": "code-tracing",
+          "prompt": "What is the value of `moves` after the code runs?",
+          "answer": {
+            "kind": "value",
+            "expected": "4",
+            "commonWrong": [
+              { "text": "0", "why": "This reads the inner loop as \"repeat while the robot can't move\". It repeats until the robot can't move." },
+              { "text": "5", "why": "The robot visits 5 squares, but it already stands on the first one." },
+              { "text": "2", "why": "That is after the first pass. The second pass goes down two more squares." }
+            ]
+          },
+          "tests": [{ "value": "moves" }],
+          "explanation": "The robot goes right two squares, until the black square blocks it. It turns to face down and goes two more squares."
+        }
+      }
+    }
+  ]
+}

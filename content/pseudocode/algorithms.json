@@ -6,7 +6,7 @@
   "section": "algorithms",
   "snippets": [
     {
-      "id": "two-assignments", "status": "draft", "difficulty": "easy", "title": "Two assignments in a row", "topics": ["3.1"],
+      "id": "two-assignments", "status": "ready", "difficulty": "easy", "title": "Two assignments in a row", "topics": ["3.1"],
       "trap": "Thinking that the second assignment still sees the old value of the first variable, so that the values swap.",
       "code": ["a ← 5", "b ← 8", "a ← b", "b ← a", "DISPLAY(a)", "DISPLAY(b)"],
       "takeaway": "Assignments run one at a time. Once a variable gets a new value, its old value is gone.",
@@ -38,7 +38,7 @@
       }
     },
     {
-      "id": "three-ifs", "status": "draft", "difficulty": "easy", "title": "Three checks on a score", "topics": ["3.6", "3.7"],
+      "id": "three-ifs", "status": "ready", "difficulty": "easy", "title": "Three checks on a score", "topics": ["3.6", "3.7"],
       "trap": "Thinking that separate IF statements work like a chain, where the first true condition ends the checking.",
       "code": ["score ← 85", "IF(score > 60)", "{", "  DISPLAY(\"pass\")", "}", "IF(score > 80)", "{", "  DISPLAY(\"merit\")", "}", "IF(score > 90)", "{", "  DISPLAY(\"star\")", "}"],
       "takeaway": "Separate `IF` statements are all checked. Only `ELSE` makes one block shut out another.",
@@ -68,7 +68,7 @@
       }
     },
     {
-      "id": "count-until", "status": "draft", "difficulty": "easy", "title": "Counting with REPEAT UNTIL", "topics": ["3.8"],
+      "id": "count-until", "status": "ready", "difficulty": "easy", "title": "Counting with REPEAT UNTIL", "topics": ["3.8"],
       "trap": "Reading REPEAT UNTIL as if the loop runs while its condition is true.",
       "code": ["count ← 1", "REPEAT UNTIL(count > 4)", "{", "  DISPLAY(count)", "  count ← count + 1", "}"],
       "takeaway": "`REPEAT UNTIL` keeps going while its condition is false, and stops when it becomes true.",
@@ -107,7 +107,7 @@
       }
     },
     {
-      "id": "for-each-copy", "status": "draft", "difficulty": "medium", "title": "Doubling each number", "topics": ["3.2", "3.10"],
+      "id": "for-each-copy", "status": "ready", "difficulty": "medium", "title": "Doubling each number", "topics": ["3.2", "3.10"],
       "trap": "Thinking that changing the FOR EACH variable changes the list.",
       "code": ["nums ← [3, 6, 9]", "FOR EACH n IN nums", "{", "  n ← n * 2", "}", "DISPLAY(nums[1])", "DISPLAY(nums[3])"],
       "takeaway": "In `FOR EACH`, the variable gets the value of each element. Changing the variable doesn't change the list.",
@@ -136,7 +136,7 @@
       }
     },
     {
-      "id": "not-or", "status": "draft", "difficulty": "medium", "title": "Good weather for a walk", "topics": ["3.5"],
+      "id": "not-or", "status": "ready", "difficulty": "medium", "title": "Good weather for a walk", "topics": ["3.5"],
       "trap": "Moving NOT into the parentheses without changing OR to AND.",
       "intro": "`rain` and `cold` are Boolean variables that already have values.",
       "code": ["walk ← NOT (rain OR cold)"],
@@ -173,7 +173,7 @@
       }
     },
     {
-      "id": "early-return", "status": "draft", "difficulty": "medium", "title": "Checking a size", "topics": ["3.12"],
+      "id": "early-return", "status": "ready", "difficulty": "medium", "title": "Checking a size", "topics": ["3.12"],
       "trap": "Thinking that a procedure keeps running after RETURN.",
       "code": ["PROCEDURE check(n)", "{", "  DISPLAY(\"start\")", "  IF(n > 10)", "  {", "    RETURN(\"big\")", "  }", "  DISPLAY(\"end\")", "  RETURN(\"small\")", "}", "", "DISPLAY(check(12))"],
       "takeaway": "`RETURN` leaves the procedure at once. Nothing after it runs in that call.",
@@ -203,7 +203,7 @@
       }
     },
     {
-      "id": "robot-stairs", "status": "draft", "difficulty": "medium", "title": "A robot on the stairs", "topics": ["3.8", "3.9"],
+      "id": "robot-stairs", "status": "ready", "difficulty": "medium", "title": "A robot on the stairs", "topics": ["3.8", "3.9"],
       "trap": "Forgetting that the robot keeps facing the way it last turned.",
       "intro": "The robot starts in the bottom left square, facing right. It has to reach the gray square without entering a black square.",
       "grid": { "rows": ["###G", "##..", "#..#", "..##"], "start": [4, 1], "facing": "right" },
@@ -240,7 +240,7 @@
       }
     },
     {
-      "id": "remove-in-loop", "status": "draft", "difficulty": "hard", "title": "Removing every 4", "topics": ["1.4", "3.10"],
+      "id": "remove-in-loop", "status": "ready", "difficulty": "hard", "title": "Removing every 4", "topics": ["1.4", "3.10"],
       "trap": "Forgetting that REMOVE shifts the later elements left, so that the next element is skipped.",
       "intro": "This code is meant to remove every 4 from the list.",
       "code": ["list ← [4, 4, 7, 4]", "i ← 1", "REPEAT UNTIL(i > LENGTH(list))", "{", "  IF(list[i] = 4)", "  {", "    REMOVE(list, i)", "  }", "  i ← i + 1", "}"],
@@ -280,7 +280,7 @@
       }
     },
     {
-      "id": "mystery-position", "status": "draft", "difficulty": "hard", "title": "A mystery procedure", "topics": ["3.10", "3.12"],
+      "id": "mystery-position", "status": "ready", "difficulty": "hard", "title": "A mystery procedure", "topics": ["3.10", "3.12"],
       "trap": "Seeing a search for the largest value and missing what is returned, and which one counts when there is a tie.",
       "intro": "`list` holds at least one number.",
       "code": ["PROCEDURE mystery(list)", "{", "  best ← list[1]", "  pos ← 1", "  i ← 1", "  FOR EACH n IN list", "  {", "    IF(n ≥ best)", "    {", "      best ← n", "      pos ← i", "    }", "    i ← i + 1", "  }", "  RETURN(pos)", "}"],
@@ -324,7 +324,7 @@
       }
     },
     {
-      "id": "all-positive", "status": "draft", "difficulty": "hard", "title": "Are they all positive?", "topics": ["1.4", "3.10"],
+      "id": "all-positive", "status": "ready", "difficulty": "hard", "title": "Are they all positive?", "topics": ["1.4", "3.10"],
       "trap": "Trusting a loop that forgets an earlier result, because it works for some lists.",
       "intro": "The procedure is meant to return `true` if every number in the list is greater than 0, and `false` otherwise. It has an error.",
       "code": ["PROCEDURE allPositive(list)", "{", "  result ← true", "  FOR EACH n IN list", "  {", "    IF(n > 0)", "    {", "      result ← true", "    }", "    ELSE", "    {", "      result ← false", "    }", "  }", "  RETURN(result)", "}"],

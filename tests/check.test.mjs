@@ -4,9 +4,10 @@ import { test } from "node:test";
 import { checkPack } from "../tools/check.mjs";
 
 const pack = JSON.parse(await readFile(new URL("../content/pseudocode/algorithms.json", import.meta.url), "utf8"));
+const second = JSON.parse(await readFile(new URL("../content/pseudocode/algorithms-2.json", import.meta.url), "utf8"));
 /** Changes a copy of one exercise and returns the problems that the checker finds. */
 function problems(id, change) {
-  const copy = structuredClone(pack);
+  const copy = structuredClone(pack.snippets.some((s) => s.id === id) ? pack : second);
   change(copy.snippets.find((s) => s.id === id));
   return checkPack(copy).problems;
 }
@@ -15,7 +16,7 @@ const finds = (id, change, ...patterns) => {
   for (const pattern of patterns) assert.match(found, pattern);
 };
 
-test("the exercises as they are have no problems", () => assert.deepEqual(checkPack(pack).problems, []));
+test("the exercises as they are have no problems", () => assert.deepEqual([pack, second].flatMap((p) => checkPack(p).problems), []));
 
 test("wrong answer keys are caught, whatever kind they are", () => {
   finds("three-ifs", (s) => { s.questions[0].answer.expected = "pass"; }, /says "pass", but the code gives "pass merit"/);
@@ -56,4 +57,11 @@ test("code outside AP CSP is caught", () => {
   finds("two-assignments", (s) => {
     s.code = ["a ← [1, 2]", "b ← [1, 2]", "i ← 1", "REPEAT 2 TIMES", "{", "  a[i] ← b[i]", "  i ← i + 1", "}", "DISPLAY(a[1])", "DISPLAY(a[2])"];
   }, /two lists with the same index/);
+});
+
+test("wrong chances, undescribed procedures, uneven tables and predictions with nothing to run are caught", () => {
+  finds("random-inside-else", (s) => { s.questions[0].answer.options[2].predicts = ["61"]; }, /option C: is marked correct/);
+  finds("substring-length", (s) => { delete s.intro; }, /has to describe substring/);
+  finds("reasonable-time", (s) => { s.table[1].pop(); }, /"table" is not a valid table/);
+  finds("binary-steps", (s) => { s.questions[0].answer.options[0].predicts = ["9"]; }, /no code to run/);
 });

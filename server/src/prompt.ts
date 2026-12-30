@@ -1,10 +1,10 @@
 import { describeKey, describeOptions } from "../../src/chat";
-import { type AnswerKey, gridText, type Item, LETTERS, type Question } from "../../src/content";
+import { type AnswerKey, gridText, type Item, LETTERS, type Question, tableText } from "../../src/content";
 import type { AskRequest, ReasoningRequest } from "../../src/feedback";
 import type { Verdict } from "../../src/marking";
 
 /** What the pseudocode means, from the exam reference sheet. It differs from most languages in ways that decide the answer. */
-const RULES = `The code is AP Computer Science Principles pseudocode, not a real language. Its rules, from the exam reference sheet:
+const RULES = `Some questions have no code and are about an idea from the course, such as simulations or how fast an algorithm is. For those, read "code" below as the situation in the question. Where there is code, it is AP Computer Science Principles pseudocode, not a real language. Its rules, from the exam reference sheet:
 - \`a ← b\` copies the value of \`b\` into \`a\`. With a list, it copies the whole list, so later changes to one don't change the other.
 - \`DISPLAY(x)\` shows the value and then a space. It never starts a new line.
 - \`/\` keeps the decimals, so \`5 / 2\` is 2.5. \`a MOD b\` is the remainder.
@@ -103,6 +103,7 @@ const codeAndQuestion = (item: Item, question: Question) => {
   return [
     ...(item.intro ? [block("context", item.intro)] : []),
     ...(item.grid ? [block("grid", gridText(item.grid))] : []),
+    ...(item.table ? [block("table", tableText(item.table))] : []),
     ...(item.code.length > 0 ? [block("code", item.code.join("\n"))] : []),
     block("question", input && !prompt.includes(`\`${input}\``) ? `${prompt}\n${input}` : prompt),
     ...(options ? [block("options", options)] : []),

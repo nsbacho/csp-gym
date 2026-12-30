@@ -29,10 +29,20 @@ export const Lines = ({ lines, label }: { lines: string[]; label: string }) => (
   <pre className="code" tabIndex={0} aria-label={label}><code>{lines.map((l, i) => <Line key={i} text={l} />)}</code></pre>
 );
 
+function DataTable({ rows: [head, ...rows] }: { rows: string[][] }) {
+  return (
+    <table className="data">
+      <thead><tr>{head!.map((cell) => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
+      <tbody>{rows.map((row) => <tr key={row.join()}>{row.map((cell, i) => <td key={i}>{cell}</td>)}</tr>)}</tbody>
+    </table>
+  );
+}
+
 function Listing({ item }: { item: Item }) {
   return (
     <>
       {item.grid && <RobotGrid grid={item.grid} />}
+      {item.table && <DataTable rows={item.table} />}
       {item.code.length > 0 && <Lines lines={item.code} label="Pseudocode" />}
     </>
   );
@@ -53,12 +63,13 @@ export function CodePanel({ item }: { item: Item }) {
     addEventListener("resize", look);
     return () => { removeEventListener("scroll", look); removeEventListener("resize", look); };
   }, []);
+  const what = item.code.length > 0 ? "code" : item.grid ? "grid" : "table";
   return (
     <>
       <div className="code-panel" ref={panel}><Listing item={item} /></div>
-      <p className="sheet"><a href={SHEET} target="_blank" rel="noreferrer">Exam reference sheet</a></p>
-      {away && <IconButton icon="code" label={item.code.length > 0 ? "Show code" : "Show the grid"} className="show-code" onClick={() => dialog.current!.showModal()} />}
-      <dialog ref={dialog} className="code-dialog" aria-label={item.code.length > 0 ? "Code" : "Grid"} onClick={(e) => e.target === dialog.current && dialog.current!.close()}>
+      {what !== "table" && <p className="sheet"><a href={SHEET} target="_blank" rel="noreferrer">Exam reference sheet</a></p>}
+      {away && <IconButton icon="code" label={what === "code" ? "Show code" : `Show the ${what}`} className="show-code" onClick={() => dialog.current!.showModal()} />}
+      <dialog ref={dialog} className="code-dialog" aria-label={{ code: "Code", grid: "Grid", table: "Table" }[what]} onClick={(e) => e.target === dialog.current && dialog.current!.close()}>
         <div>
           <IconButton icon="cross" label="Back to the question" onClick={() => dialog.current!.close()} />
           <Listing item={item} />

@@ -5,7 +5,7 @@ import { HomeTitle } from "./HomeTitle";
 import { Icon, IconButton, type IconName, IconNames, Titled } from "./Icon";
 import { clearHandled, removeFlags } from "./flags";
 import { CodePanel, Prose } from "./Code";
-import { findItem, findSnippet, type Item, type PartName, type Question, SECTION, TYPES } from "./content";
+import { findItem, findSnippet, followUpOf, type Item, type PartName, type Question, SECTION, TYPES } from "./content";
 import {
   type AiReply, aiIsOn, askAboutCode, askAboutThinking, askForFeedback, MAX_ANSWER, MAX_EARLIER, readPasscode, savePasscode, SERVER,
 } from "./feedback";
@@ -276,7 +276,7 @@ const LABELS = { question: "", deeper: ", go deeper", followUp: ", follow-up" };
 const eyebrow = (item: Item, review = false) => `${TYPES[item.type]}, ${item.difficulty}${review ? ", review" : LABELS[item.kind]}`;
 
 /** Follow-up questions are titled after the trap the learner fell into, which doesn't fit a review. */
-const titleOf = (item: Item, review: boolean) => (review && item.kind === "followUp" ? "Same idea, different code" : item.title);
+const titleOf = (item: Item, review: boolean) => (review && item.kind === "followUp" ? item.title.replace("Same trap", "Same idea") : item.title);
 
 const Prompt = ({ question, id }: { question: Question; id?: string }) => (
   <>
@@ -369,7 +369,7 @@ const Split = ({ item, note, pad, answering, children }: { item: Item; note?: st
       <div className="snippet">
         {note && <p className="tip">{note}</p>}
         {item.intro && <p className="intro"><Prose>{item.intro}</Prose></p>}
-        <CodePanel item={item} />
+        {(item.code.length > 0 || item.grid || item.table) && <CodePanel item={item} />}
       </div>
       {pad && <ScratchPad key={pad} pad={pad} />}
     </div>
@@ -445,7 +445,7 @@ function Review({ progress, update, attempt, item, from }: ScreenProps & { attem
           {!rated ? <p>Rate your answer to finish.</p>
             : newest && (mistake && overall(attempt) !== "correct"
               ? <Titled icon="calendar" title="When it comes back">
-                  <p className="unseen">{isFollowUp(item) ? "This will come back as a follow-up" : "A follow-up with different code will be ready"} {mistake.dueOn <= now ? "now" : day.format(mistake.dueOn)}.</p>
+                  <p className="unseen">{isFollowUp(item) ? "This will come back as a follow-up" : followUpOf(item.snippet).title === "Same trap, different code" ? "A follow-up with different code will be ready" : "A follow-up with a different question will be ready"} {mistake.dueOn <= now ? "now" : day.format(mistake.dueOn)}.</p>
                   <p aria-hidden="true">{mistake.dueOn <= now ? "Now" : day.format(mistake.dueOn)}</p>
                 </Titled>
               : overall(attempt) !== "correct" ? null
@@ -454,7 +454,7 @@ function Review({ progress, update, attempt, item, from }: ScreenProps & { attem
           {rated && <RateQuestion progress={progress} update={update} item={item} />}
           <div className="row">
             {askButton(question)}
-            {rated && deeper && isOpen(progress, deeper) && <IconButton icon="deeper" label="Go deeper with this code" className="filled" onClick={() => go(doPath(deeper))} />}
+            {rated && deeper && isOpen(progress, deeper) && <IconButton icon="deeper" label={item.code.length > 0 || item.grid ? "Go deeper with this code" : "Go deeper with this question"} className="filled" onClick={() => go(doPath(deeper))} />}
             {rated && isReview && !nextReview && anyReview && <IconButton icon="again" label="Review another now" className="filled" onClick={() => go(reviewPath(anyReview.item))} />}
             <CopyButton icon="copy" label="Copy for chat" text={() => chatText(item, attempt)} />
             {rated && <IconButton icon="next" label={onward[0]} className="primary" onClick={() => go(onward[1])} />}

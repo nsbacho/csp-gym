@@ -3,7 +3,7 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 import { ProgressRecord } from "../server/src/record";
 import { recordStorage } from "../tests/record-storage.mjs";
 
-const { snippets } = JSON.parse(readFileSync("content/pseudocode/algorithms.json", "utf8"));
+const snippets = ["algorithms", "algorithms-2"].flatMap((name) => JSON.parse(readFileSync(`content/pseudocode/${name}.json`, "utf8")).snippets);
 const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
 
 /** Stands in for the server: the real progress record, shared by every device in a test. */

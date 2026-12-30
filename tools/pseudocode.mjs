@@ -8,6 +8,9 @@ export class Unclear extends Error {}
 class Endless extends Error {}
 class Returned { constructor(value) { this.value = value; } }
 
+/** Procedures that aren't on the reference sheet. As on the exam, a question that uses one has to describe it. */
+export const DESCRIBED = ["concat", "substring"];
+
 const WORDS = new Set(["IF", "ELSE", "REPEAT", "TIMES", "UNTIL", "FOR", "EACH", "IN", "PROCEDURE", "RETURN", "NOT", "AND", "OR", "MOD", "true", "false"]);
 const TOKEN = /\s*(?:("[^"\n]*")|(\d+(?:\.\d+)?)|([A-Za-z_]\w*)|(←|≠|≥|≤|[-+*/=<>(){}[\],]))/y;
 
@@ -246,6 +249,14 @@ function runOnce(code, { grid, record, value, random, steps = 100_000 } = {}) {
           if (!Number.isInteger(low) || !Number.isInteger(high) || low > high) throw new Unclear("RANDOM needs two whole numbers in order");
           return low + random(high - low + 1);
         }
+        case "concat": need(2); return args.map((a) => typed(evaluate(a), "string")).join("");
+        case "substring": {
+          need(3);
+          const [text, start, length] = args.map(evaluate);
+          typed(text, "string");
+          if (!Number.isInteger(start) || !Number.isInteger(length) || start < 1 || length < 1 || start + length - 1 > text.length) throw new Unclear("substring goes outside the text");
+          return text.slice(start - 1, start - 1 + length);
+        }
         case "LENGTH": need(1); return (args[0].is === "name" ? listAt(listName()) : evaluate(args[0])).length;
         case "APPEND": need(2); listAt(listName(), true).push(evaluate(args[1])); return undefined;
         case "INSERT": {
@@ -379,7 +390,7 @@ function runOnce(code, { grid, record, value, random, steps = 100_000 } = {}) {
 const noRandom = () => { throw new Unclear("the result is random, so it needs a question about what is possible"); };
 export const run = (code, options = {}) => runOnce(code, { random: noRandom, ...options });
 
-/** Runs code once for every way that its random numbers can come out. */
+/** Runs code once for every way that its random numbers can come out. `chance` is how likely that way is. */
 export function runAll(code, options = {}, most = 20_000) {
   const results = [];
   const picks = [];
@@ -389,7 +400,8 @@ export function runAll(code, options = {}, most = 20_000) {
       if (at === picks.length) picks.push({ now: 0, count });
       return picks[at++].now;
     };
-    results.push(runOnce(code, { ...options, random }));
+    const result = runOnce(code, { ...options, random });
+    results.push({ ...result, chance: picks.reduce((chance, { count }) => chance / count, 1) });
     if (results.length > most) throw new Unclear("there are too many random results to try");
     while (picks.length > 0 && picks.at(-1).now === picks.at(-1).count - 1) picks.pop();
     if (picks.length > 0) picks.at(-1).now++;
