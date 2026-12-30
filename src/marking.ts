@@ -50,7 +50,7 @@ export function sameValue(entered: string, expected: string): boolean {
 
 const FIRST_LETTER = /^[\s"'“”„‘’{[]*([a-z])/i;
 
-/** True when the answer starts with a capital where the key has the same letter in lowercase. iPad handwriting adds these. */
+/** True when the answer starts with a capital where the key has the same letter in lowercase. Auto-capitalization adds these. */
 export function addsCapital(entered: string, expected: string): boolean {
   const mine = FIRST_LETTER.exec(entered)?.[1];
   const theirs = FIRST_LETTER.exec(expected)?.[1];
@@ -61,7 +61,7 @@ type Same = (entered: string, expected: string) => boolean;
 const forgiving = (same: Same): Same => (entered, expected) =>
   same(entered, expected) || (addsCapital(entered, expected) && same(entered.replace(/[a-z]/i, (c) => c.toLowerCase()), expected));
 
-export const CAPITAL_NOTE = "You have a capital first letter where the exact answer has a lowercase one. It still counts as correct, because iPad handwriting can add it.";
+export const CAPITAL_NOTE = "You have a capital first letter where the exact answer has a lowercase one. It still counts as correct, because auto-capitalization can add it.";
 const correct = (capital: boolean): Marked => (capital ? { verdict: "correct", note: CAPITAL_NOTE } : { verdict: "correct" });
 
 const saysError = (text: string) => /^(an?\s+)?(error|exception|throws|\w*exception|runtime error)\b/i.test(text.trim());
