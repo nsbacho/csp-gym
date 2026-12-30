@@ -22,6 +22,12 @@ All questions are original. Never copy questions from College Board or from prep
 | `questions` | One or more. A second question about the same code can have a `change`, a list of `[old text, new text]` |
 | `followUp` | Different code with the same trap: `intro`, `grid`, `code` and one `question`. It is shown alone, days later, so it can't refer back to the first question |
 
+## Reading passages
+
+`passages.json` also has `passages`, by id. Each has a `title`, its paragraphs in `text`, and optional `charts`. Five snippets name the passage in `passage`, in the order they are asked. Their follow-ups stand alone and are about something else. Keep them easy or medium, because Strength doesn't use passages.
+
+A flowchart has a `title`, `blocks` and `arrows`. A block is `[kind, text, column, row]`, with the column 1 or 2 and one of the exam's kinds: `oval` for the start, `io`, `decision` or `result`. An arrow is `[from, to]`, and the two out of a decision also have `"Yes"` and `"No"`.
+
 ## Question
 
 `id`, `type`, `prompt`, `answer` and `explanation`. Optional: `intro`, `input`, `picture`, `tests`, and `deeper`, a harder extra question about the same code. The types are listed in `src/content.ts`.

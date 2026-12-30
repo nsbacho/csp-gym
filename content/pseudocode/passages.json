@@ -1,0 +1,1036 @@
+{
+  "format": "csp-1",
+  "packId": "pseudocode.passages",
+  "title": "Reading passages",
+  "language": "pseudocode",
+  "section": "passages",
+  "passages": {
+    "bikes": {
+      "title": "Bicycles for a whole city",
+      "text": ["A city rents out bicycles. In the original system, the bicycles stand at stations. A rider types the number of a membership card at a station, takes a bicycle, and returns it to any station.", "The upgraded system has no stations and no cards. A rider uses a phone app to find a bicycle nearby, scans the code on it, and leaves it anywhere in the city at the end of the ride.", "The upgraded system (but not the original system) stores a record of every ride in a database. The record contains the rider's account, the times when the ride started and ended, and the location of the bicycle every 10 seconds.", "The flowcharts show how a ride starts in each system."],
+      "charts": [
+        {
+          "title": "Original system",
+          "blocks": {
+            "start": ["oval", "Start", 1, 1],
+            "card": ["io", "Input: number of the membership card", 1, 2],
+            "valid": ["decision", "Is the card valid?", 1, 3],
+            "any": ["decision", "Is a bicycle at this station?", 1, 4],
+            "go": ["result", "A bicycle is released", 1, 5],
+            "no": ["result", "No bicycle is released", 2, 4]
+          },
+          "arrows": [["start", "card"], ["card", "valid"], ["valid", "any", "Yes"], ["valid", "no", "No"], ["any", "go", "Yes"], ["any", "no", "No"]]
+        },
+        {
+          "title": "Upgraded system",
+          "blocks": {
+            "start": ["oval", "Start", 1, 1],
+            "place": ["io", "Input: location of the rider's phone", 1, 2],
+            "map": ["io", "Output: map of bicycles nearby", 1, 3],
+            "code": ["io", "Input: code on the bicycle", 1, 4],
+            "broken": ["decision", "Is it reported as broken?", 1, 5],
+            "other": ["io", "Output: message to choose another", 2, 5],
+            "no": ["result", "The bicycle stays locked", 2, 6],
+            "go": ["result", "It is unlocked, and the record starts", 1, 6]
+          },
+          "arrows": [["start", "place"], ["place", "map"], ["map", "code"], ["code", "broken"], ["broken", "other", "Yes"], ["other", "no"], ["broken", "go", "No"]]
+        }
+      ]
+    },
+    "parks": {
+      "title": "Water for the city's parks",
+      "text": ["A city waters the grass and trees in its 60 parks. Until last year, workers set a timer in each park, and the sprinklers ran at the same time every day. The workers visited every park each week to adjust the timers.", "The city now uses a computing innovation instead. Sensors in the ground measure how wet the soil is in each park. Every hour, a program combines these measurements with the weather forecast of a national weather service. For each park, it decides when to turn on the sprinklers and for how long. Workers can see the decisions on a website and change them.", "The system stores all measurements, all watering times and all changes made by workers. In its first summer, the parks used 30 percent less water than in the summer before. It also rained more often than in the summer before.", "The company that built the system has sold it to many cities. It uses the stored data of all of them to improve the program's decisions."]
+    },
+    "pills": {
+      "title": "A box that remembers",
+      "text": ["A company makes a box that helps people take their medicine at the right times. The original box sounds an alarm at times that the user sets. The user presses a button to stop it.", "The upgraded box is connected to the Internet and has a scale under the medicine. When a dose is due, it sounds an alarm for a short time. It checks the weight 30 minutes later. If the medicine is still there, the box sends a message to a family member chosen by the user.", "The upgraded box (but not the original box) stores data on the company's server: the names of the medicines, the phone number of the family member, and whether each dose was taken or missed.", "The flowcharts show what each box does when it checks the clock."],
+      "charts": [
+        {
+          "title": "Original box",
+          "blocks": {
+            "start": ["oval", "Start", 1, 1],
+            "time": ["io", "Input: time from the clock", 1, 2],
+            "due": ["decision", "Is it time for a dose?", 1, 3],
+            "none": ["result", "Nothing happens", 2, 3],
+            "alarm": ["io", "Output: alarm", 1, 4],
+            "press": ["io", "Input: user presses the button", 1, 5],
+            "stop": ["result", "The alarm stops", 1, 6]
+          },
+          "arrows": [["start", "time"], ["time", "due"], ["due", "none", "No"], ["due", "alarm", "Yes"], ["alarm", "press"], ["press", "stop"]]
+        },
+        {
+          "title": "Upgraded box",
+          "blocks": {
+            "start": ["oval", "Start", 1, 1],
+            "time": ["io", "Input: time from the clock", 1, 2],
+            "due": ["decision", "Is it time for a dose?", 1, 3],
+            "none": ["result", "Nothing happens", 2, 3],
+            "alarm": ["io", "Output: short alarm", 1, 4],
+            "weight": ["io", "Input: weight after 30 minutes", 1, 5],
+            "less": ["decision", "Is the weight lower?", 1, 6],
+            "message": ["io", "Output: message to the family member", 2, 6],
+            "taken": ["result", "The dose is stored as taken", 1, 7],
+            "missed": ["result", "The dose is stored as missed", 2, 7]
+          },
+          "arrows": [
+            ["start", "time"],
+            ["time", "due"],
+            ["due", "none", "No"],
+            ["due", "alarm", "Yes"],
+            ["alarm", "weight"],
+            ["weight", "less"],
+            ["less", "taken", "Yes"],
+            ["less", "message", "No"],
+            ["message", "missed"]
+          ]
+        }
+      ]
+    },
+    "museum": {
+      "title": "A guide in your pocket",
+      "text": ["A museum has replaced its printed maps with a phone app. Small radio transmitters tell the app which room the visitor is in. The app then plays a recording about that room in the language that the visitor chose at the start.", "Visitors can mark works of art as favorites. The app uses the favorites to suggest rooms that earlier visitors with similar favorites liked.", "For each visit, the museum stores the language, the favorites, and the time spent in each room. The visit is stored under a random number, not under a name. Visitors who want a summary of their visit can enter an email address, which is then stored with the visit.", "The app needs a phone that is less than five years old and a data plan. The museum has ten phones to lend. Once a month, it publishes one table on its website: the total number of visitors to each room."]
+    }
+  },
+  "snippets": [
+    {
+      "id": "bikes-new-input",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Starting a ride",
+      "topics": ["1.2", "5.1"],
+      "trap": "Choosing data that both systems need, or that sounds useful but isn't used.",
+      "passage": "bikes",
+      "code": [],
+      "takeaway": "To compare two systems, go through the inputs of both flowcharts and look for what appears in only one.",
+      "questions": [
+        {
+          "id": "new-input",
+          "type": "key-ideas",
+          "prompt": "Which input does the upgraded system need to start a ride that the original system did not need?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The number of the rider's membership card", "why": "That is an input of the original system. The upgraded flowchart doesn't use it." },
+              { "text": "The place where the rider wants to end the ride", "why": "Neither flowchart asks for this. The rider can leave the bicycle anywhere." },
+              { "text": "The current location of the rider's phone", "why": "The app needs it to show the bicycles nearby. At a station, the original system had no use for it.", "correct": true },
+              { "text": "The number of bicycles at the nearest station", "why": "The original system checks whether a bicycle is at the station. The upgraded system has no stations." }
+            ]
+          },
+          "explanation": "In the upgraded flowchart, the first input is the location of the phone. It doesn't appear in the original flowchart."
+        }
+      ],
+      "followUp": {
+        "intro": "At a train station, travelers used to buy tickets from a machine by choosing a destination and paying with coins. Now they use an app. They choose a destination, pay with a stored bank card, and get a message if their train is late.",
+        "code": [],
+        "question": {
+          "id": "ticket-machine",
+          "type": "key-ideas",
+          "prompt": "Which data does the app need that the machine did not need?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The price of a ticket to the destination", "why": "The machine needed this too, to know how much to ask for." },
+              { "text": "The bank card details of the traveler", "why": "The machine took coins, so it needed no card. The app pays with the stored card.", "correct": true },
+              { "text": "The destination that the traveler chooses", "why": "Travelers chose a destination on the machine as well." },
+              { "text": "The reason why the traveler takes the train", "why": "Neither the machine nor the app is described as using this." }
+            ]
+          },
+          "explanation": "Both need the destination and the price. Only the app takes the money from a stored card."
+        }
+      }
+    },
+    {
+      "id": "bikes-other-source",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Where the data comes from",
+      "topics": ["1.2", "5.1"],
+      "trap": "Thinking that all input to a program comes from the person using it.",
+      "passage": "bikes",
+      "code": [],
+      "takeaway": "A program can also use data that it already has or that comes from other sources. Ask of each piece of data who or what provides it.",
+      "questions": [
+        {
+          "id": "other-source",
+          "type": "key-ideas",
+          "prompt": "Which data is NOT provided by the rider or the rider's phone at the start of a ride, but is necessary for the upgraded system to work as described?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Whether the bicycle is reported as broken", "why": "The system looks this up after the scan. The rider who is starting the ride doesn't provide it.", "correct": true },
+              { "text": "The code on the bicycle", "why": "This is necessary, but the rider provides it by scanning it with the phone." },
+              { "text": "The number of the rider's membership card", "why": "The upgraded system doesn't use the card at all." },
+              { "text": "The location of the rider's phone", "why": "This is necessary, but it comes from the rider's phone." }
+            ]
+          },
+          "explanation": "The flowchart checks whether the bicycle is reported as broken. That information has to be in the system before the rider scans the code."
+        }
+      ],
+      "followUp": {
+        "intro": "A driver enters a destination in a parking app. The app shows the free parking spaces near it. Each parking space has a sensor that detects whether a car is there.",
+        "code": [],
+        "question": {
+          "id": "parking-app",
+          "type": "key-ideas",
+          "prompt": "Which data is necessary for the app to work as described, but is not provided by the driver?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The address of the destination", "why": "This is necessary, but the driver enters it." },
+              { "text": "The color of the driver's car", "why": "The app doesn't need this to find a free space." },
+              { "text": "The driver's usual parking times", "why": "The app shows spaces that are free now. The description doesn't mention usual times." },
+              { "text": "The state of each parking space", "why": "The sensors provide it, and without it the app can't tell which spaces are free.", "correct": true }
+            ]
+          },
+          "explanation": "The driver provides only the destination. The sensors provide the rest."
+        }
+      }
+    },
+    {
+      "id": "bikes-effect",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "What the new system leads to",
+      "topics": ["1.2", "5.1"],
+      "trap": "Mixing up what an innovation is made to do with what happens because people use it.",
+      "passage": "bikes",
+      "code": [],
+      "takeaway": "The purpose is what an innovation is made to do. Its effects are what happens to people and places once it is in use.",
+      "questions": [
+        {
+          "id": "effect",
+          "type": "key-ideas",
+          "prompt": "Which of the following is a potential effect of the upgraded system rather than a purpose of it?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Riders can find a bicycle that is close to them.", "why": "This is what the app was made for, so it is a purpose." },
+              { "text": "Sidewalks are blocked where many riders leave their bicycles.", "why": "Nobody built the system for this. It can happen because riders leave bicycles anywhere.", "correct": true },
+              { "text": "Riders can end a ride at places that have no station.", "why": "This is the reason for having no stations, so it is a purpose." },
+              { "text": "Bicycles that are reported as broken are not rented out.", "why": "The flowchart has a step for exactly this, so it is part of what the system is made to do." }
+            ]
+          },
+          "explanation": "A purpose is what the innovation is intended to do. An effect is what happens when people use it, and it may be unwanted."
+        }
+      ],
+      "followUp": {
+        "intro": "An app lets people order meals from restaurants and have them delivered to their homes.",
+        "code": [],
+        "question": {
+          "id": "food-delivery",
+          "type": "key-ideas",
+          "prompt": "Which of the following is a potential effect of the app rather than a purpose of it?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Customers can compare the menus of several restaurants.", "why": "The app is made to help people choose a meal, so this is part of its purpose." },
+              { "text": "Customers can pay for a meal before it is delivered.", "why": "Ordering and paying are what the app is made to do." },
+              { "text": "The amount of waste from food packaging in the city grows.", "why": "This happens because many people use the app. It isn't what the app is for.", "correct": true },
+              { "text": "Drivers get the address to which a meal has to be taken.", "why": "The app has to do this to deliver meals, so it belongs to its purpose." }
+            ]
+          },
+          "explanation": "More waste is a result of many people using the app. The other three are things the app was built to do."
+        }
+      }
+    },
+    {
+      "id": "bikes-privacy",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "A record of every ride",
+      "topics": ["5.6"],
+      "trap": "Mixing up concerns about privacy with other concerns about data, such as storage or cost.",
+      "passage": "bikes",
+      "code": [],
+      "takeaway": "Locations and times that are stored with an account can reveal a person's home, work and habits.",
+      "questions": [
+        {
+          "id": "privacy",
+          "type": "key-ideas",
+          "prompt": "Which of the following is the most serious data privacy concern about the stored records of the upgraded system?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The records could show how many bicycles the city owns.", "why": "This is information about the city, not about a person." },
+              { "text": "The records could need more storage as rides are added.", "why": "This is a concern about storage, not about anyone's privacy." },
+              { "text": "The records could be lost if the database is damaged.", "why": "This is a concern about keeping data safe from loss. Nobody learns anything private from it." },
+              { "text": "The records could show where a rider lives and works.", "why": "The account and the locations are stored together, so regular rides reveal a person's places and habits.", "correct": true }
+            ]
+          },
+          "explanation": "Each record connects a rider's account with places and times. Over many rides, this shows where the rider lives and when they are usually away."
+        }
+      ],
+      "followUp": {
+        "intro": "Members of a gym open the door with a personal key card. The gym stores the number of the card and the time of every visit.",
+        "code": [],
+        "question": {
+          "id": "gym-doors",
+          "type": "key-ideas",
+          "prompt": "Which of the following is the most serious data privacy concern about the stored visits?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Someone could learn at what times a member is usually away from home.", "why": "Each visit is connected to one member's card, so the times show that person's habits.", "correct": true },
+              { "text": "Someone could learn how many people visited the gym in one month.", "why": "A total doesn't say anything about one person." },
+              { "text": "The stored visits could take up more space than the gym has paid for.", "why": "This is about storage, not about privacy." },
+              { "text": "The clock of the door could be wrong, so that the times are incorrect.", "why": "This is about how accurate the data is, not about who learns something private." }
+            ]
+          },
+          "explanation": "Regular times that are connected to one person show when that person is not at home."
+        }
+      }
+    },
+    {
+      "id": "bikes-least-benefit",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "What the records are good for",
+      "topics": ["2.3", "5.1"],
+      "trap": "Overlooking the word LEAST, or accepting a benefit that has nothing to do with the stored data.",
+      "passage": "bikes",
+      "code": [],
+      "takeaway": "When a question says LEAST, check each choice against the data that is stored. The one that doesn't need the data is the answer.",
+      "questions": [
+        {
+          "id": "least-benefit",
+          "type": "key-ideas",
+          "prompt": "Which of the following is LEAST likely to be a benefit of storing the record of every ride?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The city can see on which streets new bicycle lanes would help most riders.", "why": "The stored locations show which streets are used, so this is a likely benefit." },
+              { "text": "The company can move bicycles to areas where many rides start.", "why": "The records show where rides start, so this is a likely benefit." },
+              { "text": "A rider can unlock a bicycle while the phone has no Internet connection.", "why": "Records of past rides don't connect a phone to the system, so storing them doesn't help here.", "correct": true },
+              { "text": "A rider who is charged too much can ask for the length of a ride to be checked.", "why": "The start and end times are stored, so this is a likely benefit." }
+            ]
+          },
+          "explanation": "Three of the statements use the stored times or locations. Unlocking without a connection doesn't depend on past rides at all."
+        }
+      ],
+      "followUp": {
+        "intro": "A library stores the title and the dates of every loan, but not who borrowed the book.",
+        "code": [],
+        "question": {
+          "id": "library-loans",
+          "type": "key-ideas",
+          "prompt": "Which of the following is LEAST likely to be a benefit of storing this data?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The library can see which books are borrowed most often.", "why": "The titles of all loans are stored, so this is likely." },
+              { "text": "The library can remind a person to return a certain book.", "why": "The data doesn't say who has the book, so it can't be used for a reminder.", "correct": true },
+              { "text": "The library can see in which months most books are borrowed.", "why": "The dates of the loans are stored, so this is likely." },
+              { "text": "The library can see which books nobody has borrowed for years.", "why": "Books without recent loans can be found from the titles and dates." }
+            ]
+          },
+          "explanation": "A reminder needs the name of the borrower, and that is not stored."
+        }
+      }
+    },
+    {
+      "id": "parks-other-source",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "What the program needs to know",
+      "topics": ["1.2", "5.1"],
+      "trap": "Thinking that a system collects all of its data itself.",
+      "passage": "parks",
+      "code": [],
+      "takeaway": "Many computing innovations combine data that they collect with data from somebody else.",
+      "questions": [
+        {
+          "id": "other-source",
+          "type": "key-ideas",
+          "prompt": "Which data is necessary for the system to work as described, but is NOT measured by the city's sensors?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "How wet the soil is in each park", "why": "This is necessary, but it is exactly what the sensors measure." },
+              { "text": "How many people visit each park", "why": "The program doesn't use the number of visitors." },
+              { "text": "How much rain is expected", "why": "The forecast comes from the national weather service, and the program uses it for its decisions.", "correct": true },
+              { "text": "How the timers were set last year", "why": "The timers have been replaced, and the program doesn't use their settings." }
+            ]
+          },
+          "explanation": "The program combines two kinds of data: the measurements of the city's sensors and the forecast of another organization."
+        }
+      ],
+      "followUp": {
+        "intro": "A bus stop has a screen. A program combines the current position of each bus, sent by the bus itself, with reports about closed roads from the police. It shows how many minutes each bus will still need.",
+        "code": [],
+        "question": {
+          "id": "bus-times",
+          "type": "key-ideas",
+          "prompt": "Which data is necessary for the program to work as described, but is NOT sent by the buses?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The roads that are closed at the moment", "why": "The police report them, and the program uses them to work out the time.", "correct": true },
+              { "text": "The current position of each bus", "why": "This is necessary, but the buses send it." },
+              { "text": "The number of people at the bus stop", "why": "The description doesn't mention it, and the arrival time is worked out without it." },
+              { "text": "The number of minutes shown on the screen", "why": "This is the output of the program, not data that it needs." }
+            ]
+          },
+          "explanation": "The buses send their positions. The closed roads come from the police."
+        }
+      }
+    },
+    {
+      "id": "parks-cause",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Thirty percent less water",
+      "topics": ["2.3", "5.1"],
+      "trap": "Taking a change that happened after an innovation as proof that the innovation caused it.",
+      "passage": "parks",
+      "code": [],
+      "takeaway": "When two things changed at the same time, compare cases in which only one of them changed.",
+      "questions": [
+        {
+          "id": "cause",
+          "type": "key-ideas",
+          "prompt": "The city wants to know whether the new system is the reason that less water was used. Which additional data would be most useful?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The amount of water that similar parks with timers used in the same summer", "why": "These parks had the same rain but not the new system, so the comparison shows what the system itself changed.", "correct": true },
+              { "text": "The amount of water that the city's parks used in each hour of the summer", "why": "This shows when the water was used, but not what would have happened without the system." },
+              { "text": "The number of sensors that were placed in the ground of each of the parks", "why": "This describes the system. It doesn't show whether the system or the rain made the difference." },
+              { "text": "The amount of water that the city's parks used in the summer two years ago", "why": "This is another summer with its own weather, so the effect of the rain still can't be separated from the effect of the system." }
+            ]
+          },
+          "explanation": "The first summer with the system also had more rain. Only a comparison in which the weather is the same can separate the two possible causes."
+        }
+      ],
+      "followUp": {
+        "intro": "A school gave all of its students a new math app. In the same month, it also made math lessons 15 minutes longer. At the end of the year, the grades in math were better than before.",
+        "code": [],
+        "question": {
+          "id": "app-and-grades",
+          "type": "key-ideas",
+          "prompt": "Which data would be most useful to find out whether the app is the reason for the better grades?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "How many minutes all the students together used the app", "why": "This shows how much the app was used, but the longer lessons could still be the reason." },
+              { "text": "How the students at the same school did in their history lessons", "why": "History has neither the app nor the longer lessons, so it can't tell the two apart." },
+              { "text": "How much the math grades at the school changed in earlier years", "why": "This shows whether the change is unusual, but not which of the two causes led to it." },
+              { "text": "How math grades changed at a school with longer lessons but no app", "why": "Both schools had longer lessons, so a difference between them points to the app.", "correct": true }
+            ]
+          },
+          "explanation": "Two things changed at once. Comparing with a school where only the lessons changed shows what the app added."
+        }
+      }
+    },
+    {
+      "id": "parks-broken-sensor",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "One wrong measurement",
+      "topics": ["1.4", "5.1"],
+      "trap": "Thinking that a computer notices wrong input, or that one wrong value affects every decision.",
+      "passage": "parks",
+      "code": [],
+      "takeaway": "A program follows its input. Wrong input leads to wrong decisions, even when the program itself has no error.",
+      "questions": [
+        {
+          "id": "broken-sensor",
+          "type": "key-ideas",
+          "prompt": "The sensors in one park break and always report that the soil is dry. No worker changes anything. What is the most likely result?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The program notices the error and stops watering in that park.", "why": "Nothing in the passage says that the program checks its measurements. It uses the data that it gets." },
+              { "text": "That park gets too much water, and the other parks are not affected.", "why": "The program decides for each park, and it treats the wrong measurement as a true one.", "correct": true },
+              { "text": "All of the parks get too much water until the sensors are repaired.", "why": "The program decides for each park, so the other parks still use their own measurements." },
+              { "text": "That park gets no water, because the measurements can't be used.", "why": "The measurements look like ordinary ones for dry soil, and dry soil leads to more watering." }
+            ]
+          },
+          "explanation": "The program can't see the park. It only has the measurements, and these say that the soil needs water."
+        }
+      ],
+      "followUp": {
+        "intro": "At the entrance of a parking garage, a sign shows the number of free spaces on each floor. A sensor in every space reports whether a car is there. All of the sensors on floor 2 break and always report a car.",
+        "code": [],
+        "question": {
+          "id": "parking-sensor",
+          "type": "key-ideas",
+          "prompt": "What will the sign most likely show?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "All floors as full", "why": "The number is shown for each floor, and the sensors on the other floors still work." },
+              { "text": "The correct numbers for all floors", "why": "The program has no other source than the sensors, so it can't correct them." },
+              { "text": "Floor 2 as full, and the correct numbers for the other floors", "why": "The program believes the reports from floor 2, and the other floors have working sensors.", "correct": true },
+              { "text": "Floor 2 as empty, and the correct numbers for the other floors", "why": "The sensors report a car in every space, so the floor looks full, not empty." }
+            ]
+          },
+          "explanation": "The sign repeats what the sensors report. Only the reports from floor 2 are wrong."
+        }
+      }
+    },
+    {
+      "id": "parks-unintended",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Fewer visits to the parks",
+      "topics": ["5.1"],
+      "trap": "Choosing something that the system is made to do as an unintended effect.",
+      "passage": "parks",
+      "code": [],
+      "takeaway": "When a program takes over a task, also ask what else people did or noticed while they were doing it.",
+      "questions": [
+        {
+          "id": "unintended",
+          "type": "key-ideas",
+          "prompt": "Which of the following may be an unintended effect of using the new system?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The sprinklers run for a shorter time when rain is expected.", "why": "The program uses the forecast for exactly this, so it is intended." },
+              { "text": "The parks with dry soil get more water than the parks with wet soil.", "why": "The sensors are there to make this possible, so it is intended." },
+              { "text": "The workers can change a decision that they think is wrong.", "why": "The website was made to let them do this, so it is intended." },
+              { "text": "The workers notice broken benches and fallen branches later than before.", "why": "They no longer visit every park each week for the timers, and nobody planned for what else they noticed there.", "correct": true }
+            ]
+          },
+          "explanation": "The visits were for the timers, but the workers could also see other problems. This side effect of the old way was lost without anyone planning it."
+        }
+      ],
+      "followUp": {
+        "intro": "A power company used to send people to every house to read the electricity meter. New meters now send their numbers over the Internet, and the company can offer lower prices at quiet times of the day.",
+        "code": [],
+        "question": {
+          "id": "meter-reader",
+          "type": "key-ideas",
+          "prompt": "Which of the following may be an unintended effect of the new meters?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The company knows the numbers without sending anyone to the houses.", "why": "This is what the meters were made for." },
+              { "text": "Nobody comes by who might notice that an older person needs help.", "why": "The visits had a second use that nobody planned for, and it is lost with them.", "correct": true },
+              { "text": "Customers can pay a lower price for electricity at some times of the day.", "why": "The company introduced the meters partly to offer this, so it is intended." },
+              { "text": "The numbers reach the company more often than once in a month.", "why": "Sending the numbers over the Internet is meant to make this possible." }
+            ]
+          },
+          "explanation": "The purpose of the visits was to read the meters. That someone regularly came to the door was a benefit nobody had planned."
+        }
+      }
+    },
+    {
+      "id": "parks-many-cities",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Data from many cities",
+      "topics": ["2.3", "5.1"],
+      "trap": "Thinking that more data is automatically free of errors or makes other data unnecessary.",
+      "passage": "parks",
+      "code": [],
+      "takeaway": "Data from more sources covers more situations. It still has to be checked, and current measurements are still needed.",
+      "questions": [
+        {
+          "id": "many-cities",
+          "type": "key-ideas",
+          "prompt": "Which of the following is the most likely benefit of using the stored data of many cities, instead of the data of only one?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The program's decisions can no longer be wrong, because there is so much data.", "why": "More data can help, but it can still contain errors and leave things out." },
+              { "text": "The data of each city becomes private, because it is mixed with other data.", "why": "Sharing data with a company doesn't make it more private." },
+              { "text": "The program can learn from kinds of weather and soil that one city has not had.", "why": "Other cities have other conditions, so the program is better prepared when they appear.", "correct": true },
+              { "text": "The cities no longer need sensors, because the company already has enough data.", "why": "The program still has to know how wet the soil is in each park now." }
+            ]
+          },
+          "explanation": "A single city has only a few kinds of weather and soil. The data of many cities covers more situations."
+        }
+      ],
+      "followUp": {
+        "intro": "An app turns speech into text. At first, it was built with recordings of people from one town. Now the company also uses recordings from many countries.",
+        "code": [],
+        "question": {
+          "id": "speech-app",
+          "type": "key-ideas",
+          "prompt": "What is the most likely benefit of the additional recordings?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The app understands more ways of pronouncing the same words.", "why": "People from different places speak differently, and the new recordings include more of these ways.", "correct": true },
+              { "text": "The app no longer makes any mistakes with words it has heard.", "why": "More recordings can reduce mistakes, but they can't rule them out." },
+              { "text": "The app can work without a microphone, because it knows more voices.", "why": "It still has to receive the speech that it turns into text." },
+              { "text": "The app needs less storage, because it has more recordings to use.", "why": "More recordings need more storage, not less." }
+            ]
+          },
+          "explanation": "Recordings from one town contain only a few ways of speaking. More varied recordings help the app with more people."
+        }
+      }
+    },
+    {
+      "id": "pills-only-upgraded",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "What the box can know",
+      "topics": ["1.2", "5.1"],
+      "trap": "Thinking that a system knows more than its sensors can measure.",
+      "passage": "pills",
+      "code": [],
+      "takeaway": "Separate what a sensor measures from what people conclude from it.",
+      "questions": [
+        {
+          "id": "only-upgraded",
+          "type": "key-ideas",
+          "prompt": "Which of the following can the upgraded box find out, but the original box could NOT?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Whether the medicine was swallowed by the user", "why": "The scale only shows that the medicine is gone. It could have been dropped or taken by someone else." },
+              { "text": "Whether the medicine was removed from the box", "why": "The weight on the scale is lower once the medicine is gone. The original box had no scale.", "correct": true },
+              { "text": "Whether it is time for the next dose", "why": "Both flowcharts check this with the time from the clock." },
+              { "text": "Whether the user is awake when the alarm starts", "why": "The upgraded box has no input that shows this. The scale only measures the medicine." }
+            ]
+          },
+          "explanation": "The new input is a weight. From a weight, the box can tell that the medicine is no longer there, and nothing more."
+        }
+      ],
+      "followUp": {
+        "intro": "A company replaces a paper training diary with a watch. A sensor in the watch measures how the arm moves, and a program counts steps from this.",
+        "code": [],
+        "question": {
+          "id": "step-counter",
+          "type": "key-ideas",
+          "prompt": "Which of the following can the watch measure, but the paper diary could not?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Whether the person enjoyed the walk", "why": "A sensor for movement can't measure this. A person could write it in a diary." },
+              { "text": "Whether the person's feet touched the ground", "why": "The watch only measures the arm. It counts steps from that, so it can be wrong." },
+              { "text": "Whether the person planned to walk further", "why": "The watch has no input about plans." },
+              { "text": "Whether the person's arm moved in a regular way", "why": "This is exactly what the sensor in the watch measures.", "correct": true }
+            ]
+          },
+          "explanation": "The sensor measures the movement of the arm. Everything else, even the number of steps, is only a conclusion from it."
+        }
+      }
+    },
+    {
+      "id": "pills-new-data",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Sending a message",
+      "topics": ["1.2", "5.1"],
+      "trap": "Choosing data that both systems need.",
+      "passage": "pills",
+      "code": [],
+      "takeaway": "A new function often needs new data. Ask what the new step in the flowchart can't work without.",
+      "questions": [
+        {
+          "id": "new-data",
+          "type": "key-ideas",
+          "prompt": "Which data has to be provided for the upgraded box to work as described, but was NOT needed by the original box?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The current time of day", "why": "Both boxes read the time from the clock." },
+              { "text": "The times when doses are due", "why": "The user has to set these on both boxes." },
+              { "text": "A sound that the user can hear", "why": "The alarm is an output of both boxes, not data that has to be provided." },
+              { "text": "The phone number of a family member", "why": "Without it, the upgraded box couldn't send its message. The original box sent no messages.", "correct": true }
+            ]
+          },
+          "explanation": "Both boxes need the time and the times of the doses. Only the upgraded box contacts someone else."
+        }
+      ],
+      "followUp": {
+        "intro": "An old doorbell rings when someone presses its button. A new one also takes a photo and sends it to the owner's phone.",
+        "code": [],
+        "question": {
+          "id": "doorbell",
+          "type": "key-ideas",
+          "prompt": "Which data does the new doorbell need to work as described, but the old one did not?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "That someone has pressed the button", "why": "Both doorbells react to the button." },
+              { "text": "The name of the person at the door", "why": "The new doorbell sends a photo. It isn't described as needing a name." },
+              { "text": "Where to send the photo", "why": "The new doorbell has to know which phone belongs to the owner. The old one sent nothing.", "correct": true },
+              { "text": "How loudly the bell should ring", "why": "The description doesn't mention it, and it would matter for both doorbells." }
+            ]
+          },
+          "explanation": "The new step is sending a photo. For that, the doorbell has to know the owner's phone."
+        }
+      }
+    },
+    {
+      "id": "pills-late-dose",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "A late dose",
+      "topics": ["3.6", "5.1"],
+      "trap": "Following what seems sensible instead of the steps in the flowchart.",
+      "passage": "pills",
+      "code": [],
+      "takeaway": "Follow a flowchart one block at a time, and use only the inputs that it shows.",
+      "questions": [
+        {
+          "id": "late-dose",
+          "type": "key-ideas",
+          "prompt": "An alarm sounds at 8:00. The user takes the medicine out of the box at 8:45. According to the flowchart, what does the upgraded box do about this dose?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "It sends a message to the family member and stores the dose as missed.", "why": "The box checks the weight at 8:30. The medicine is still there, so it follows the branch labeled No.", "correct": true },
+              { "text": "It sends a message to the family member and stores the dose as taken.", "why": "The branch with the message leads to a dose that is stored as missed. The weight isn't checked again for this dose." },
+              { "text": "It sends no message and stores the dose as taken.", "why": "This would happen if the medicine had been gone at 8:30." },
+              { "text": "It sends no message and stores the dose as missed.", "why": "In the flowchart, a dose is stored as missed only after the message has been sent." }
+            ]
+          },
+          "explanation": "Only the weight at 8:30 counts. It isn't lower, so the message is sent and the dose is stored as missed, although the user takes it later."
+        }
+      ],
+      "followUp": {
+        "intro": "When a washing program ends, a machine sends a message to its owner. It checks the door 20 minutes later. If the door has been opened, the machine turns itself off. If not, it turns the clothes for ten more minutes and then turns itself off.",
+        "code": [],
+        "question": {
+          "id": "washing-machine",
+          "type": "key-ideas",
+          "prompt": "A program ends at 3:00, and the owner opens the door at 3:25. What does the machine do?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "It turns itself off at 3:20 and never turns the clothes.", "why": "At 3:20, the door hasn't been opened yet, so the machine doesn't turn itself off." },
+              { "text": "It is turning the clothes when the owner opens the door.", "why": "At 3:20, the door is still closed, so the machine turns the clothes until 3:30.", "correct": true },
+              { "text": "It sends a second message when the door is still closed.", "why": "The description has only one message, at the end of the program." },
+              { "text": "It starts to turn the clothes when the owner opens the door.", "why": "The machine checks the door at 3:20. It doesn't wait for the owner." }
+            ]
+          },
+          "explanation": "The only check is at 3:20. The door is closed then, so the machine turns the clothes from 3:20 to 3:30."
+        }
+      }
+    },
+    {
+      "id": "pills-least-privacy",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Data about health",
+      "topics": ["5.6"],
+      "trap": "Choosing any problem with the device as a concern about data privacy.",
+      "passage": "pills",
+      "code": [],
+      "takeaway": "Data privacy is about who can learn something about a person. Other problems of a device are a different matter.",
+      "questions": [
+        {
+          "id": "least-privacy",
+          "type": "key-ideas",
+          "prompt": "Which of the following is LEAST likely to be a data privacy concern about the upgraded box?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The company could show advertisements that match the user's medicines.", "why": "The names of the medicines are on the company's server, so this is a privacy concern." },
+              { "text": "Someone who breaks into the server could learn which illness a user has.", "why": "The names of medicines often reveal an illness, so this is a privacy concern." },
+              { "text": "The alarm could be too quiet for some users to hear it.", "why": "This is a problem, but it has nothing to do with who learns something about the user.", "correct": true },
+              { "text": "The family member could learn about doses that the user would rather not discuss.", "why": "The message tells another person something about the user's health, so this is a privacy concern." }
+            ]
+          },
+          "explanation": "A privacy concern is about who can learn or use personal data. How loud the alarm is involves no personal data."
+        }
+      ],
+      "followUp": {
+        "intro": "A school lends tablets to its students. An app on each tablet stores which pages a student reads and for how long.",
+        "code": [],
+        "question": {
+          "id": "school-tablet",
+          "type": "key-ideas",
+          "prompt": "Which of the following is LEAST likely to be a data privacy concern about the app?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The battery of the tablet could run out before the school day ends.", "why": "This is inconvenient, but nobody learns anything about a student from it.", "correct": true },
+              { "text": "The maker of the app could sell the lists of pages to other companies.", "why": "This passes on data about what students read, so it is a privacy concern." },
+              { "text": "Other students could find out what someone reads about their health.", "why": "Personal interests would be revealed, so this is a privacy concern." },
+              { "text": "Teachers could see at what times of the night a student was reading.", "why": "This shows a student's habits at home, so it is a privacy concern." }
+            ]
+          },
+          "explanation": "Three of the statements describe someone learning about a student. The battery reveals nothing about anyone."
+        }
+      }
+    },
+    {
+      "id": "pills-tradeoff",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Something for something",
+      "topics": ["5.1", "5.6"],
+      "trap": "Naming two advantages, or two facts, when asked for a tradeoff.",
+      "passage": "pills",
+      "code": [],
+      "takeaway": "A tradeoff has two sides: something is gained, and something else is given up for it.",
+      "questions": [
+        {
+          "id": "tradeoff",
+          "type": "key-ideas",
+          "prompt": "Which statement best describes a tradeoff of the upgraded box, compared with the original box?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The family can react to missed doses, and the scale makes sure that the box can tell.", "why": "These are two advantages. In a tradeoff, something is given up." },
+              { "text": "The box needs a scale, and it also needs a connection to the Internet.", "why": "These are two things the box needs. Nothing is gained here." },
+              { "text": "The original box had a button, but the upgraded box checks the weight instead.", "why": "This is a difference between the boxes. It doesn't say what is better or worse." },
+              { "text": "The family can react to missed doses, but the user keeps less of their health private.", "why": "The user gains safety and gives up some privacy, so one thing is exchanged for another.", "correct": true }
+            ]
+          },
+          "explanation": "In a tradeoff, a benefit comes together with a disadvantage. Here, more safety comes with less privacy."
+        }
+      ],
+      "followUp": {
+        "intro": "A team moves from paper calendars to one shared calendar on the Internet. Everyone in the team can see everyone's appointments.",
+        "code": [],
+        "question": {
+          "id": "shared-calendar",
+          "type": "key-ideas",
+          "prompt": "Which statement best describes a tradeoff of the shared calendar?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Meetings are easier to plan, and changes reach everyone at once.", "why": "These are two advantages, so nothing is given up." },
+              { "text": "Meetings are easier to plan, but everyone sees when others see a doctor.", "why": "The team gains something, and each person gives up some privacy.", "correct": true },
+              { "text": "The old calendars were made of paper, but the new one is on the Internet.", "why": "This is a difference. It doesn't say what is gained or given up." },
+              { "text": "The new calendar needs a password, and it also needs an Internet connection.", "why": "These are two requirements, and neither of them is a benefit." }
+            ]
+          },
+          "explanation": "Easier planning is the benefit, and less privacy is what the team gives up for it."
+        }
+      }
+    },
+    {
+      "id": "museum-which-recording",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Choosing what to play",
+      "topics": ["1.2", "5.1"],
+      "trap": "Naming all the data that a system stores, instead of what one function needs.",
+      "passage": "museum",
+      "code": [],
+      "takeaway": "A system may store a lot of data. For each function, ask which data that function can't work without.",
+      "questions": [
+        {
+          "id": "which-recording",
+          "type": "key-ideas",
+          "prompt": "Which data does the app need in order to choose the recording that it plays in a room?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The visitor's favorites and email address", "why": "The favorites are used for suggestions, and the email address for the summary." },
+              { "text": "The visitor's language and current room", "why": "The room decides what the recording is about, and the language decides which version is played.", "correct": true },
+              { "text": "The visitor's current room and favorites", "why": "The room is needed, but the favorites are used only to suggest rooms. The language is missing." },
+              { "text": "The visitor's language and time in each room", "why": "The language is needed, but the time in each room is only stored. The current room is missing." }
+            ]
+          },
+          "explanation": "According to the first paragraph, the app plays a recording about the room in the chosen language. It needs no other data for this."
+        }
+      ],
+      "followUp": {
+        "intro": "An app stores a person's home town, birthday and favorite color. Every morning, it shows the weather forecast for the town. On birthdays, it also shows a cake in the favorite color.",
+        "code": [],
+        "question": {
+          "id": "weather-clothes",
+          "type": "key-ideas",
+          "prompt": "Which of the stored data does the app need in order to show the weather forecast?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The home town and the birthday", "why": "The birthday is only needed for the cake." },
+              { "text": "The favorite color and the home town", "why": "The favorite color is only needed for the cake." },
+              { "text": "All of the stored data", "why": "Two of the three are used only for the cake." },
+              { "text": "Only the home town", "why": "The forecast is for the town, and nothing else is needed for it.", "correct": true }
+            ]
+          },
+          "explanation": "The birthday and the color belong to another function, the cake."
+        }
+      }
+    },
+    {
+      "id": "museum-who-is-known",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "A number instead of a name",
+      "topics": ["5.6"],
+      "trap": "Thinking that data without a name can't identify anyone, or that all of it does.",
+      "passage": "museum",
+      "code": [],
+      "takeaway": "Removing names doesn't help when other data that identifies a person is stored next to them.",
+      "questions": [
+        {
+          "id": "who-is-known",
+          "type": "key-ideas",
+          "prompt": "For which visitors do the stored visits most directly show who the person is?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The visitors who asked for a summary", "why": "Their email address is stored with the visit, and it leads to one person.", "correct": true },
+              { "text": "The visitors who marked many favorites", "why": "Favorites show what someone likes. Under a random number, they don't directly say who it is." },
+              { "text": "The visitors who chose a rare language", "why": "This makes the group smaller, but it isn't as direct as an address that belongs to one person." },
+              { "text": "No visitors, because all visits have a random number", "why": "The number hides the name, but some visits are stored together with an email address." }
+            ]
+          },
+          "explanation": "An email address is personally identifiable information. Stored next to the random number, it connects the whole visit with a person."
+        }
+      ],
+      "followUp": {
+        "intro": "A school runs a survey about stress. Each answer is stored under a random number, without a name. At the end, students can enter their phone number to take part in a prize drawing. It is stored with their answers.",
+        "code": [],
+        "question": {
+          "id": "survey-number",
+          "type": "key-ideas",
+          "prompt": "Whose answers can most directly be connected with a person?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The answers of all students, because each of them has a number", "why": "A random number alone doesn't lead to a person." },
+              { "text": "The answers of the students who wrote the most", "why": "Long answers may contain hints, but the stored data doesn't directly say who wrote them." },
+              { "text": "The answers of the students who entered a phone number", "why": "A phone number belongs to one person, and it is stored with the answers.", "correct": true },
+              { "text": "Nobody's answers, because no names were stored", "why": "A phone number can identify a person just as a name can." }
+            ]
+          },
+          "explanation": "The phone number is personally identifiable information, and it is stored next to the answers."
+        }
+      }
+    },
+    {
+      "id": "museum-left-out",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Visitors without the right phone",
+      "topics": ["5.2"],
+      "trap": "Improving the app for people who can already use it.",
+      "passage": "museum",
+      "code": [],
+      "takeaway": "To reduce the digital divide, start with what people without access are missing, not with more functions.",
+      "questions": [
+        {
+          "id": "left-out",
+          "type": "key-ideas",
+          "prompt": "Which change would do most to help the visitors who can NOT use the app as it is described?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Adding recordings about more works of art", "why": "This helps people who can already use the app." },
+              { "text": "Sending the summary to every visitor by email", "why": "This comes after a visit with the app, so it doesn't help people who couldn't use it." },
+              { "text": "Placing a second transmitter in every large room", "why": "This could make the app more accurate, but only for people who can use it." },
+              { "text": "Offering printed maps again and more phones to lend", "why": "Visitors without a suitable phone or a data plan would get the information in another way.", "correct": true }
+            ]
+          },
+          "explanation": "The app needs a newer phone and a data plan. People who don't have these need a way that doesn't depend on them."
+        }
+      ],
+      "followUp": {
+        "intro": "A theater sells its tickets only on its website. Some people in the town have no Internet connection at home.",
+        "code": [],
+        "question": {
+          "id": "online-only-tickets",
+          "type": "key-ideas",
+          "prompt": "Which change would do most to help these people buy tickets?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Selling tickets by phone and at the theater", "why": "Both ways work without an Internet connection.", "correct": true },
+              { "text": "Showing larger photos of the plays on the website", "why": "People who can't open the website don't see the photos." },
+              { "text": "Sending an email when new plays are announced", "why": "Without an Internet connection, the email doesn't reach them at home." },
+              { "text": "Making the website faster on older computers", "why": "A computer without a connection can't open the website, however fast it is." }
+            ]
+          },
+          "explanation": "Only selling tickets by phone or at the theater removes the need for an Internet connection."
+        }
+      }
+    },
+    {
+      "id": "museum-suggestions",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Rooms that are suggested",
+      "topics": ["5.1", "5.3"],
+      "trap": "Choosing a function of the app as an unintended effect.",
+      "passage": "museum",
+      "code": [],
+      "takeaway": "When a program learns from what people did before, it can make existing differences larger.",
+      "questions": [
+        {
+          "id": "suggestions",
+          "type": "key-ideas",
+          "prompt": "Which of the following may be an unintended effect of the suggestions?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Visitors see rooms that fit the favorites they have marked.", "why": "This is what the suggestions are made for." },
+              { "text": "Visitors hear the recordings in the language they have chosen.", "why": "This is intended, and it has nothing to do with the suggestions." },
+              { "text": "Rooms that few people have liked so far get even fewer visitors.", "why": "The suggestions come from the choices of earlier visitors, so rooms that were rarely liked are rarely suggested.", "correct": true },
+              { "text": "Rooms that earlier visitors with similar favorites liked are suggested.", "why": "This describes exactly how the suggestions are meant to work." }
+            ]
+          },
+          "explanation": "The app learns from earlier visitors and then influences later ones. What is already popular becomes more popular, although nobody planned this."
+        }
+      ],
+      "followUp": {
+        "intro": "A music app fills a list called \"For you\" with songs that people with a similar taste have played often. Many people play only the songs on this list.",
+        "code": [],
+        "question": {
+          "id": "music-list",
+          "type": "key-ideas",
+          "prompt": "Which of the following may be an unintended effect of the list?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "People find songs that match what they usually play.", "why": "This is the purpose of the list." },
+              { "text": "New musicians are rarely heard, because few people have played them.", "why": "The list depends on what has been played before, so songs without many plays stay out of it.", "correct": true },
+              { "text": "People with a similar taste get lists with similar songs.", "why": "This is how the list is meant to work." },
+              { "text": "Songs that were played often by similar people appear on the list.", "why": "This describes the rule of the list, so it is intended." }
+            ]
+          },
+          "explanation": "New songs need to be played to get on the list, and they need to be on the list to be played."
+        }
+      }
+    },
+    {
+      "id": "museum-published",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "One table a month",
+      "topics": ["2.3"],
+      "trap": "Answering with data that is stored, although the question is about the data that is published.",
+      "passage": "museum",
+      "code": [],
+      "takeaway": "Before you answer a question with data, check exactly which data you have and what each number counts.",
+      "questions": [
+        {
+          "id": "published",
+          "type": "key-ideas",
+          "prompt": "A reader has only the table that the museum publishes each month. Which question can the reader answer?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Which room had the most visitors in May?", "why": "The table has the total number of visitors to each room for the month.", "correct": true },
+              { "text": "In which room did visitors stay the longest in May?", "why": "The museum stores the time in each room, but it doesn't publish it." },
+              { "text": "Which language did most visitors choose in May?", "why": "The museum stores the languages, but the table has only the number of visitors to each room." },
+              { "text": "How many visitors saw more than one room in May?", "why": "The table has totals for each room. They don't show whether the same person was in several rooms." }
+            ]
+          },
+          "explanation": "The published table contains one number for each room. Times, languages and the paths of single visitors are stored but not published."
+        }
+      ],
+      "followUp": {
+        "intro": "A bakery stores every sale with its time and all the products in it. Its manager gets only one table each week: the number of pieces sold of each product.",
+        "code": [],
+        "question": {
+          "id": "shop-totals",
+          "type": "key-ideas",
+          "prompt": "Which question can the manager answer with the table alone?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Which products are often bought together?", "why": "The bakery stores this, but the table has only a total for each product." },
+              { "text": "At what time of the day is most bread sold?", "why": "The times of the sales are stored, but they aren't in the table." },
+              { "text": "How many customers bought something this week?", "why": "The table counts pieces. One customer can buy several of them." },
+              { "text": "Which product sold the fewest pieces this week?", "why": "The table has the number of pieces for each product, so the smallest can be found.", "correct": true }
+            ]
+          },
+          "explanation": "The table has one total for each product. Everything about times and customers is missing from it."
+        }
+      }
+    }
+  ]
+}

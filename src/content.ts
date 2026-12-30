@@ -1,4 +1,5 @@
 // The exercise format, as described in docs/exercise-format.md, and the exercises built into the app.
+import passagePack from "../content/pseudocode/passages.json";
 import algorithms from "../content/pseudocode/algorithms.json";
 import impact from "../content/pseudocode/impact.json";
 import networks from "../content/pseudocode/networks.json";
@@ -27,6 +28,12 @@ export interface Grid { rows: string[]; start: [row: number, column: number]; fa
 /** A drawing of connected devices. `devices` gives each one a column and a row, and each link names its two ends. */
 export interface Network { devices: Record<string, [column: number, row: number]>; links: [from: string, to: string][] }
 
+export const SHAPES = { oval: "Start", io: "Input or output", decision: "Decision", result: "Result" } as const;
+/** Each block has its kind, its text, and a column and a row. An arrow can have a label, for the way out of a decision. */
+export interface Flowchart { title: string; blocks: Record<string, [kind: keyof typeof SHAPES, text: string, column: number, row: number]>; arrows: [from: string, to: string, label?: string][] }
+/** A text about a computing innovation, with five questions, like the one on the exam. */
+export interface Passage { id: string; title: string; text: string[]; charts?: Flowchart[] }
+
 export type Change = [from: string, to: string][];
 interface SnippetQuestion extends Question {
   type: ExerciseType;
@@ -42,6 +49,7 @@ export const SECTIONS = {
   algorithms: "Algorithms and Programming",
   networks: "Computer Systems and Networks",
   impact: "Impact of Computing",
+  passages: "Reading passages",
 } as const;
 export type SectionId = keyof typeof SECTIONS;
 
@@ -54,6 +62,8 @@ export interface Snippet {
   section: SectionId;
   difficulty: Difficulty;
   title: string;
+  /** The id of the passage that the questions are about. The follow-up stands alone. */
+  passage?: string;
   intro?: string;
   grid?: Grid;
   table?: string[][];
@@ -82,6 +92,7 @@ export interface Item {
   /** Rows of cells. The first row is the heading. */
   table?: string[][];
   network?: Network;
+  passage?: Passage;
   /** Empty when the question is about a grid, a table or only an idea. */
   code: string[];
   /** True when the code differs from the snippet's own version. */
@@ -107,14 +118,17 @@ export type ExerciseType = keyof typeof TYPES;
 export const changedCode = (code: string[], change: Change = []) =>
   change.reduce((text, [from, to]) => text.replace(from, () => to), code.join("\n")).split("\n");
 
+export const PASSAGES: Passage[] = Object.entries(passagePack.passages).map(([id, passage]) => ({ id, ...passage as unknown as Omit<Passage, "id"> }));
+
 function itemsOf(snippet: Snippet): Item[] {
   const { id, section, difficulty, takeaway, grid, table, network } = snippet;
+  const passage = PASSAGES.find((p) => p.id === snippet.passage);
   const shared = { snippet: id, section, difficulty, takeaway };
   const { question, ...followUpCode } = snippet.followUp;
   return [
     ...snippet.questions.flatMap((q): Item[] => {
       const main: Item = {
-        ...shared, grid, table, network, code: snippet.code.length ? changedCode(snippet.code, q.change) : [], id: `${id}.${q.id}`, part: "main", kind: "question",
+        ...shared, grid, table, network, ...(passage && { passage }), code: snippet.code.length ? changedCode(snippet.code, q.change) : [], id: `${id}.${q.id}`, part: "main", kind: "question",
         type: q.type, title: snippet.title, intro: q.intro ?? snippet.intro, changed: q.change !== undefined, questions: [q], picture: q.picture,
       };
       return q.deeper ? [main, { ...main, part: "deeper", kind: "deeper", picture: undefined, questions: [{ ...q.deeper, id: "deeper" }] }] : [main];
@@ -127,7 +141,7 @@ function itemsOf(snippet: Snippet): Item[] {
 }
 
 // Listed by hand, because the server also uses this file and can't search folders.
-const packs = [creative, data, algorithms, algorithms2, networks, impact] as unknown as { section: SectionId; snippets: Omit<Snippet, "section">[] }[];
+const packs = [creative, data, algorithms, algorithms2, networks, impact, passagePack] as unknown as { section: SectionId; snippets: Omit<Snippet, "section">[] }[];
 // Never remove a snippet or change an id, because saved progress refers to it.
 export const SNIPPETS: Snippet[] = packs.flatMap(({ section, snippets }) => snippets.map((s) => ({ ...s, section })));
 
@@ -153,6 +167,15 @@ export function gridText({ rows, start, facing }: Grid): string {
 /** The network in words, for screen readers and for the AI. */
 export const networkText = ({ devices, links }: Network) =>
   `A network with the devices ${Object.keys(devices).join(", ")}. Direct connections: ${links.map(([a, b]) => `${a} and ${b}`).join("; ")}.`;
+
+/** A flowchart in words, for screen readers and for the AI. */
+export const flowchartText = ({ title, blocks, arrows }: Flowchart) => [`Flowchart: ${title}`, ...Object.entries(blocks).map(([id, [kind, text]]) => {
+  const next = arrows.filter(([from]) => from === id).map(([, to, label]) => `${label ? `${label}: ` : ""}go to "${blocks[to]![1]}"`);
+  return `- ${kind === "decision" ? "Decision: " : kind === "result" ? "Result: " : ""}${text}${next.length > 0 ? ` (${next.join("; ")})` : ""}`;
+})].join("\n");
+
+/** The passage with its flowcharts in words, for the AI. */
+export const passageText = ({ title, text, charts = [] }: Passage) => [title, ...text, ...charts.map(flowchartText)].join("\n\n");
 
 /** A table as plain text, one row per line. */
 export const tableText = (rows: string[][]) => rows.map((row) => row.join(" | ")).join("\n");

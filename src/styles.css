@@ -457,3 +457,9 @@ label.option:has(:focus-visible) { outline: 3px solid var(--accent); outline-off
 .robot-grid .robot { fill: #0a5cff; }
 .sheet { margin-top: .6rem; font-size: .9375rem; }
 .card .actions { align-items: center; } .card .list .primary { width: auto; }
+.passage > * + * { margin-top: .75rem; } .passage { padding-block: .9rem .25rem; } .open-passage { margin-block: .9rem .25rem; }
+.flowchart { margin: 1.25rem 0 0; } .flowchart figcaption { font-weight: 650; margin-bottom: .35rem; } .flowchart svg { display: block; width: 100%; }
+.flowchart svg :is(rect, ellipse, polygon, polyline), .flowchart-key svg * { fill: light-dark(#ffffff, #0b0e13); stroke: var(--ink); stroke-width: 1.2; } .flowchart svg polyline { fill: none; }
+.flowchart svg .tip-of-arrow { fill: var(--ink); stroke: none; } .flowchart svg text { fill: var(--ink); font-size: 12px; text-anchor: middle; dominant-baseline: central; }
+.flowchart-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .4rem .9rem; padding: 0; list-style: none; font-size: .875rem; }
+.flowchart-key li { display: flex; gap: .55rem; align-items: center; } .flowchart-key svg { flex: none; width: 2.6rem; }

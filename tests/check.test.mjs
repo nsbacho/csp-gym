@@ -65,3 +65,13 @@ test("wrong chances, undescribed procedures, uneven tables and predictions with 
   finds("reasonable-time", (s) => { s.table[1].pop(); }, /"table" is not a valid table/);
   finds("binary-steps", (s) => { s.questions[0].answer.options[0].predicts = ["9"]; }, /no code to run/);
 });
+
+test("passages need five questions each, and flowcharts that can be followed", async () => {
+  const passages = JSON.parse(await readFile(new URL("../content/pseudocode/passages.json", import.meta.url), "utf8"));
+  const after = (change) => { const copy = structuredClone(passages); change(copy); return checkPack(copy).problems.join("\n"); };
+  assert.equal(after(() => {}), "");
+  assert.match(after((p) => { p.snippets[0].passage = "none"; }), /passage "none" doesn't exist/);
+  assert.match(after((p) => { p.snippets.pop(); }), /needs five questions/);
+  assert.match(after((p) => { p.passages.bikes.charts[0].arrows.pop(); }), /block "any" has the wrong ways out/);
+  assert.match(after((p) => { p.passages.bikes.charts[0].blocks.no[2] = 1; }), /on top of another/);
+});

@@ -2,11 +2,13 @@
 
 A web app for practicing for the AP Computer Science Principles exam. It started as a copy of [Code Reading Gym](https://github.com/nsbacho/code-reading-gym). You read some code in the exam's pseudocode, answer one question about it, and get feedback aimed at likely misreadings. Anything you miss comes back on a later day with different code, and what you got right comes back for review after a week.
 
-It has 100 exercises, each with a follow-up, on the five big ideas of the course. You can practice one section or a mix, in three ways:
+It has 100 exercises, each with a follow-up, on the five big ideas of the course, and four reading passages about computing innovations with five questions each. You can practice one section or a mix, in three ways:
 
 - **Sprint**: five easy to medium questions.
 - **Strength**: up to three hard questions. It also asks how you got each answer.
 - **Endurance**: 20 easy to medium questions at the pace of the exam, with the feedback at the end. Each one you complete makes the next 5 questions longer, up to 35.
+
+The questions about a passage stay together. A sprint on reading passages is one passage, and a mixed endurance session ends with one.
 
 Progress is kept on your device. With a passcode, it also syncs between your devices through a private server, and AI feedback sends what you write to an AI company. Without a passcode, nothing you type is sent anywhere. Scratch pad notes are never sent, and are deleted when you leave the feedback.
 
@@ -47,7 +49,7 @@ From then on, every push to `main` updates the app. If pushes stop reaching the 
 
 | Path | What it holds |
 | --- | --- |
-| `content/pseudocode/` | The code snippets and their questions, one file per section |
+| `content/pseudocode/` | The code snippets and their questions, one file per section. `passages.json` also has the passages |
 | `content/handled-flags.json` | Flagged problems that have been fixed. The app removes them from every device |
 | `content/reworded.json` | Unclear questions that have been reworded, so that the app asks them again |
 | `docs/exercise-format.md` | How to write a snippet and its questions |

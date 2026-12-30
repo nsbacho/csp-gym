@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { Item } from "./content";
+import type { Item, Passage } from "./content";
+import { FlowchartDrawing, FlowchartKey } from "./FlowchartDrawing";
 import { IconButton } from "./Icon";
 import { NetworkDrawing } from "./NetworkDrawing";
 import { RobotGrid } from "./RobotGrid";
@@ -39,9 +40,18 @@ function DataTable({ rows: [head, ...rows] }: { rows: string[][] }) {
   );
 }
 
+const PassageText = ({ passage: { title, text, charts } }: { passage: Passage }) => (
+  <div className="passage">
+    <h2>{title}</h2>
+    {text.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+    {charts && <><FlowchartKey />{charts.map((chart) => <FlowchartDrawing key={chart.title} chart={chart} />)}</>}
+  </div>
+);
+
 function Listing({ item }: { item: Item }) {
   return (
     <>
+      {item.passage && <PassageText passage={item.passage} />}
       {item.grid && <RobotGrid grid={item.grid} />}
       {item.network && <NetworkDrawing network={item.network} />}
       {item.table && <DataTable rows={item.table} />}
@@ -50,8 +60,12 @@ function Listing({ item }: { item: Item }) {
   );
 }
 
-/** The code for an exercise. Once most of it scrolls away, a button brings it back over the page. */
-export function CodePanel({ item }: { item: Item }) {
+/**
+ * The code for an exercise. Once most of it scrolls away, a button brings it back over the page. On a phone, a passage that
+ * the learner has already `read` starts closed, so that the question comes first.
+ */
+export function CodePanel({ item, read }: { item: Item; read?: boolean }) {
+  const [closed, setClosed] = useState(() => read === true && item.passage !== undefined && !matchMedia("(min-width: 56rem)").matches);
   const panel = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [away, setAway] = useState(false);
@@ -65,13 +79,13 @@ export function CodePanel({ item }: { item: Item }) {
     addEventListener("resize", look);
     return () => { removeEventListener("scroll", look); removeEventListener("resize", look); };
   }, []);
-  const what = item.code.length > 0 ? "code" : item.grid ? "grid" : item.network ? "network" : "table";
+  const what = item.passage ? "passage" : item.code.length > 0 ? "code" : item.grid ? "grid" : item.network ? "network" : "table";
   return (
     <>
-      <div className="code-panel" ref={panel}><Listing item={item} /></div>
+      <div className="code-panel" ref={panel}>{closed ? <button type="button" className="open-passage" onClick={() => setClosed(false)}>Show the passage</button> : <Listing item={item} />}</div>
       {(what === "code" || what === "grid") && <p className="sheet"><a href={SHEET} target="_blank" rel="noreferrer">Exam reference sheet</a></p>}
       {away && <IconButton icon="code" label={what === "code" ? "Show code" : `Show the ${what}`} className="show-code" onClick={() => dialog.current!.showModal()} />}
-      <dialog ref={dialog} className="code-dialog" aria-label={{ code: "Code", grid: "Grid", table: "Table", network: "Network" }[what]} onClick={(e) => e.target === dialog.current && dialog.current!.close()}>
+      <dialog ref={dialog} className="code-dialog" aria-label={{ passage: "Passage", code: "Code", grid: "Grid", table: "Table", network: "Network" }[what]} onClick={(e) => e.target === dialog.current && dialog.current!.close()}>
         <div>
           <IconButton icon="cross" label="Back to the question" onClick={() => dialog.current!.close()} />
           <Listing item={item} />

@@ -254,29 +254,36 @@ const MIXED = (Object.keys(SECTIONS) as SectionId[])
 
 /**
  * Chooses the questions of a new session, from one section or from all: follow-ups that are due, then reviews that are ready, then new questions, and then
- * whatever was seen longest ago. No two are about the same code. Code that was missed today waits for its follow-up, so there
+ * whatever was seen longest ago. The questions about a passage stay together: a sprint on passages is one passage, and a mixed
+ * endurance session ends with one, much as the exam does. No two are about the same code. Code that was missed today waits for its follow-up, so there
  * may be fewer questions than the mode has room for, or none.
  */
 export function buildSession(progress: Progress, mode: Mode, now: Date, id: string, section?: SectionId): Session {
   const { difficulties } = MODES[mode];
   const size = sizeOf(progress, mode);
   const missed = mistakes(progress);
+  const isNew = (item: Item) => isOpen(progress, item) && !missed.some((m) => m.snippet === item.snippet);
+  // The next passage with new questions. Only the new ones are asked.
+  const nextPassage = MIXED.find((item) => item.passage && isNew(item))?.passage;
+  const set = MIXED.filter((item) => item.passage && item.passage === nextPassage && isNew(item));
+  if (mode === "sprint" && section === "passages" && set.length > 0) return { id, mode, startedAt: now.toISOString(), items: set.map((item) => ({ key: draftKey(item) })) };
+  const last = mode === "endurance" && !section ? set : [];
   const candidates = [
     ...missed.filter((m) => m.dueOn <= now).map((m) => ({ item: m.followUp, review: false })),
     ...reviews(progress, now).ready.map((r) => ({ item: r.item, review: true })),
-    ...MIXED.filter((item) => isOpen(progress, item) && !missed.some((m) => m.snippet === item.snippet)).map((item) => ({ item, review: false })),
+    ...MIXED.filter((item) => isNew(item) && (section === "passages" || !item.passage)).map((item) => ({ item, review: false })),
     ...reviewQueue(progress, standings(progress).snippets).map((r) => ({ item: r.item, review: true })),
   ];
   const chosen = new Map<string, Session["items"][number]>();
   for (const { item, review } of candidates) {
-    if (chosen.size === size) break;
+    if (chosen.size === size - last.length) break;
     if (section && item.section !== section) continue;
     // Nothing in an endurance session can wait for the learner to rate it.
     if (mode === "endurance" && item.questions[0].answer.kind === "explain") continue;
-    if (chosen.has(item.snippet) || !(difficulties as readonly Difficulty[]).includes(item.difficulty)) continue;
+    if (chosen.has(item.snippet) || last.some((l) => l.snippet === item.snippet) || !(difficulties as readonly Difficulty[]).includes(item.difficulty)) continue;
     chosen.set(item.snippet, { key: draftKey(item), ...(review && { review: true as const }) });
   }
-  return { id, mode, startedAt: now.toISOString(), items: [...chosen.values()] };
+  return { id, mode, startedAt: now.toISOString(), items: [...chosen.values(), ...last.map((item) => ({ key: draftKey(item) }))] };
 }
 
 export interface SessionPlace { item: Item; review: boolean; attempt?: Attempt }

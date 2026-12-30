@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 
-const snippets = ["algorithms", "algorithms-2", "creative", "data", "networks", "impact"].flatMap((name) => JSON.parse(readFileSync(`content/pseudocode/${name}.json`, "utf8")).snippets);
+const snippets = ["algorithms", "algorithms-2", "creative", "data", "networks", "impact", "passages"].flatMap((name) => JSON.parse(readFileSync(`content/pseudocode/${name}.json`, "utf8")).snippets);
 const find = (snippet: string, id: string) => snippets.find((s: any) => s.id === snippet).questions.find((q: any) => q.id === id);
 
 /** Fills in the question on the screen from the answer key, or leaves it blank. */
@@ -133,6 +133,32 @@ test("an endurance session goes on without feedback, and ends with all of it", a
   await page.goto("/#/practice");
   await page.getByRole("button", { name: "End this endurance session" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "0 of 1 correct" })).toBeVisible();
+});
+
+test("a sprint on passages has the five questions about one passage", async ({ page }) => {
+  await page.goto("/#/practice");
+  await page.getByLabel("Section").selectOption("Reading passages");
+  await expect(page.getByRole("button", { name: "Start Strength" })).toBeDisabled();
+  await page.getByRole("button", { name: "Start Sprint" }).click();
+  await expect(page.getByRole("img", { name: /^Flowchart: / })).toHaveCount(2);
+  const wide = page.viewportSize()!.width >= 896;
+  for (let i = 1; i <= 5; i++) {
+    await expect(page.getByText(`Sprint, ${i} of 5`)).toBeVisible();
+    // On a phone, the passage starts closed once it has been read.
+    const open = page.getByRole("button", { name: "Show the passage", exact: true });
+    await expect(open).toHaveCount(i > 1 && !wide ? 1 : 0);
+    if (i === 2 && !wide) await open.click();
+    if (i <= 2) await expect(page.getByRole("heading", { name: "Bicycles for a whole city" })).toBeVisible();
+    await noSidewaysScroll(page);
+    const snippet = snippets.find((s: any) => page.url().includes(`/do/${s.id}.`));
+    await page.getByRole("radio").nth(snippet.questions[0].answer.options.findIndex((o: any) => o.correct)).check();
+    await page.getByRole("button", { name: "Check my answer" }).click();
+    await page.getByRole("button", { name: i === 5 ? "See your results" : "Next question" }).click();
+  }
+  await expect(page.getByRole("heading", { level: 1, name: "5 of 5 correct" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to Practice" }).click();
+  await page.getByRole("button", { name: "Start Sprint" }).click();
+  await expect(page.getByRole("heading", { name: "Water for the city's parks" })).toBeVisible();
 });
 
 test("a mode with nothing left for today can't be started", async ({ page }) => {

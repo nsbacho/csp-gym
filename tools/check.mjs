@@ -9,9 +9,11 @@ const DIFFICULTIES = ["easy", "medium", "hard"];
 
 // What each object may contain. A trailing "?" marks an optional field.
 const SHAPES = {
-  pack: { format: "string", packId: "string", title: "string", language: "string", section: "string", snippets: "list" },
+  pack: { format: "string", packId: "string", title: "string", language: "string", section: "string", "passages?": "object", snippets: "list" },
+  passage: { title: "string", text: "strings", "charts?": "list" },
+  chart: { title: "string", blocks: "object", arrows: "list" },
   snippet: {
-    id: "string", status: "string", difficulty: "string", title: "string", topics: "strings", trap: "string", "intro?": "string",
+    id: "string", status: "string", difficulty: "string", title: "string", topics: "strings", trap: "string", "intro?": "string", "passage?": "string",
     "grid?": "object", "table?": "table", "network?": "network", code: "lines", takeaway: "string", questions: "list", followUp: "object",
   },
   followUp: { "intro?": "string", "grid?": "object", "table?": "table", "network?": "network", code: "lines", question: "object" },
@@ -142,6 +144,19 @@ export function checkPack(pack) {
     return false;
   }
 
+  function checkChart({ blocks, arrows }, where) {
+    const places = new Set();
+    for (const [id, [kind, text, column, row]] of Object.entries(blocks)) {
+      const out = arrows.filter((a) => a[0] === id);
+      if (!["oval", "io", "decision", "result"].includes(kind) || !isText(text) || !(column >= 1 && column <= 2) || !(row >= 1)) say(where, `block "${id}" is not valid`);
+      if (places.has(`${column},${row}`)) say(where, `block "${id}" is on top of another one`);
+      places.add(`${column},${row}`);
+      if (kind === "decision" ? out.map((a) => a[2]).sort().join() !== "No,Yes" : out.length !== (kind === "result" ? 0 : 1)) say(where, `block "${id}" has the wrong ways out`);
+      if (kind !== "oval" && !arrows.some((a) => a[1] === id)) say(where, `nothing leads to block "${id}"`);
+    }
+    for (const [from, to] of arrows) if (!blocks[from] || !blocks[to]) say(where, `an arrow from "${from}" to "${to}" has no block`);
+  }
+
   const wrongs = (list, name, where) => list.forEach((w, i) => shape(w, name, `${where} / commonWrong ${i + 1}`));
   const distinct = (texts, where) => {
     const all = texts.filter((t) => t !== undefined).map(tidy);
@@ -245,6 +260,13 @@ export function checkPack(pack) {
 
   if (!shape(pack, "pack", "pack")) return { problems, ran, unproved };
   if (pack.language !== "pseudocode") say("pack", 'the language should be "pseudocode"');
+  const passages = pack.passages ?? {};
+  for (const [id, p] of Object.entries(passages)) {
+    const where = `passage ${id}`;
+    if (!shape(p, "passage", where)) continue;
+    if (pack.snippets.filter((s) => s.passage === id).length !== 5) say(where, "needs five questions, like the exam");
+    for (const chart of p.charts ?? []) if (shape(chart, "chart", where)) checkChart(chart, `${where} / ${chart.title}`);
+  }
   const ids = new Set();
   for (const s of pack.snippets) {
     const where = s?.id ?? "exercise with no id";
@@ -254,6 +276,7 @@ export function checkPack(pack) {
     if (!["draft", "ready"].includes(s.status)) say(where, 'status should be "draft" or "ready"');
     if (!DIFFICULTIES.includes(s.difficulty)) say(where, "difficulty should be easy, medium or hard");
     for (const t of s.topics) if (!/^[1-5]\.\d{1,2}$/.test(t)) say(where, `topic ${quoted(t)} is not an AP CSP topic number`);
+    if (s.passage !== undefined && !passages[s.passage]) say(where, `the passage ${quoted(s.passage)} doesn't exist`);
     const asked = new Set();
     if (gridIsFine(s.grid, where)) for (const q of s.questions) {
       const at = `${where} / ${q?.id}`;

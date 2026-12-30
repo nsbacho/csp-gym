@@ -1,4 +1,4 @@
-import { findItem, gridText, networkText, tableText, type Item, LETTERS, optionText, type Question, TYPES } from "./content";
+import { findItem, gridText, networkText, passageText, tableText, type Item, LETTERS, optionText, type Question, TYPES } from "./content";
 import { shortId } from "./flags";
 import type { Answer } from "./marking";
 import type { Attempt, Flag } from "./progress";
@@ -50,6 +50,7 @@ export function chatText(item: Item, attempt: Attempt): string {
       + "Point out any misconception I may not have noticed, with a counterexample if you can. Then ask me whether I want to discuss anything.",
     `## ${TYPES[item.type]}, ${item.difficulty}: ${item.title}`,
     ...(item.intro ? [item.intro] : []),
+    ...(item.passage ? [passageText(item.passage)] : []),
     ...(item.grid ? [gridText(item.grid)] : []),
     ...(item.network ? [networkText(item.network)] : []),
     ...(item.table ? [tableText(item.table)] : []),

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { chatText } from "./chat";
-import { findItem, findSnippet, followUpOf, type Item, ITEMS, type Question, SNIPPETS } from "./content";
+import { findItem, findSnippet, followUpOf, type Item, ITEMS, PASSAGES, type Question, SNIPPETS } from "./content";
+import { FITS, MOST_LINES, wrapped } from "./FlowchartDrawing";
 import { type Answer, CAPITAL_NOTE, emptyAnswer, isIncomplete, mark, sameValue, valueIsRight } from "./marking";
 import {
   answeredSoFar, type Attempt, breakdown, buildSession, draftKey, emptyProgress, isRated, mistakes, MODES, openSession, type Progress, results, reviewIds, reviews, sessionPlaces, sessionResult, submit, unfinished,
@@ -197,12 +198,33 @@ describe("sessions", () => {
     const session = buildSession(emptyProgress(), "endurance", on(4), "e");
     const items = sessionPlaces(emptyProgress(), session).map((p) => p.item);
     expect(items.every((i) => i.difficulty !== "hard" && i.questions[0].answer.kind !== "explain")).toBe(true);
-    expect(new Set(items.map((i) => i.section)).size).toBe(5);
+    expect(new Set(items.map((i) => i.section)).size).toBe(6);
+    expect(new Set(items.slice(-5).map((i) => i.passage?.id))).toEqual(new Set([PASSAGES[0]!.id]));
+    expect(items.slice(0, -5).some((i) => i.passage)).toBe(false);
     const tag = { session: { id: "e", mode: "endurance" as const, startedAt: session.startedAt } };
     const progress = { ...withAttempts(attempt(items[0]!, 5, true, { ...tag, seconds: 60 }), attempt(items[1]!, 5, true, { ...tag, seconds: 30 }), attempt(items[2]!, 6, false, { ...tag, seconds: 45 })), session };
     const result = sessionResult(progress, "e")!;
     expect(result.seconds).toBe(135);
     expect(breakdown(result.places).halves).toEqual([{ right: 2, total: 2 }, { right: 0, total: 1 }]);
+  });
+  test("a sprint on passages is one whole passage, and only then the next", () => {
+    const about = (progress: Progress) => sessionPlaces(progress, buildSession(progress, "sprint", on(4), "s", "passages")).map((p) => p.item);
+    const first = about(emptyProgress());
+    expect(first.map((i) => i.passage)).toEqual(Array(5).fill(PASSAGES[0]));
+    expect(about(withAttempts(...first.slice(0, 2).map((i) => attempt(i, 4, true)))).map((i) => i.id)).toEqual(first.slice(2).map((i) => i.id));
+    expect(about(withAttempts(...first.map((i) => attempt(i, 4, true)))).map((i) => i.passage)).toEqual(Array(5).fill(PASSAGES[1]));
+    expect(sessionPlaces(emptyProgress(), buildSession(emptyProgress(), "sprint", on(4), "s")).some((p) => p.item.passage)).toBe(false);
+  });
+  test("an endurance session on passages keeps each passage together", () => {
+    const items = sessionPlaces(emptyProgress(), buildSession(emptyProgress(), "endurance", on(4), "e", "passages")).map((p) => p.item.passage!.id);
+    expect(items).toEqual(PASSAGES.flatMap((p) => Array(5).fill(p.id)));
+  });
+  test("the text of every flowchart block fits into its shape", () => {
+    for (const { charts = [] } of PASSAGES) for (const { blocks } of charts) for (const [kind, text] of Object.values(blocks)) {
+      const lines = wrapped(text, FITS[kind]);
+      expect(lines.length, text).toBeLessThanOrEqual(MOST_LINES);
+      expect(Math.max(...lines.map((l) => l.length)), text).toBeLessThanOrEqual(FITS[kind]);
+    }
   });
   test("every mode has enough questions to start with", () => {
     for (const { size, difficulties } of Object.values(MODES)) expect(main.filter((i) => (difficulties as readonly string[]).includes(i.difficulty)).length).toBeGreaterThanOrEqual(size);

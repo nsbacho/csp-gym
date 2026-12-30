@@ -1,5 +1,5 @@
 import { describeKey, describeOptions } from "../../src/chat";
-import { type AnswerKey, gridText, type Item, LETTERS, networkText, type Question, tableText } from "../../src/content";
+import { type AnswerKey, gridText, type Item, LETTERS, networkText, passageText, type Question, tableText } from "../../src/content";
 import type { AskRequest, ReasoningRequest } from "../../src/feedback";
 import type { Verdict } from "../../src/marking";
 
@@ -102,6 +102,7 @@ const codeAndQuestion = (item: Item, question: Question) => {
   const options = describeOptions(question);
   return [
     ...(item.intro ? [block("context", item.intro)] : []),
+    ...(item.passage ? [block("passage", passageText(item.passage))] : []),
     ...(item.grid ? [block("grid", gridText(item.grid))] : []),
     ...(item.network ? [block("network", networkText(item.network))] : []),
     ...(item.table ? [block("table", tableText(item.table))] : []),
