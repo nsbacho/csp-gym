@@ -4,7 +4,7 @@ import { chatText, describeAnswer, flagsText } from "./chat";
 import { HomeTitle } from "./HomeTitle";
 import { Icon, IconButton, type IconName, IconNames, Titled } from "./Icon";
 import { clearHandled, removeFlags } from "./flags";
-import { CodePanel, Prose } from "./Code";
+import { CodePanel, InBlocks, Prose } from "./Code";
 import { findItem, findSnippet, followUpOf, type Item, type PartName, type Question, type SectionId, SECTIONS, TYPES } from "./content";
 import {
   type AiReply, aiIsOn, askAboutCode, askAboutThinking, askForFeedback, MAX_ANSWER, MAX_EARLIER, readPasscode, savePasscode, SERVER,
@@ -408,7 +408,7 @@ function Practice({ progress, update, item, asReview }: ScreenProps & { item: It
 
 /** While answering in landscape, the styles move the scratch pad under the answer. It stays one element, so turning the device keeps it as it was. */
 const Split = ({ item, note, pad, answering, read, children }: { item: Item; note?: string; pad?: string; answering?: boolean; /** True when the learner has read the passage before. */ read?: boolean; children: ReactNode }) => (
-  <div className={answering ? "split answering" : "split"}>
+  <InBlocks value={item.blocks === true}><div className={answering ? "split answering" : "split"}>
     <div className="reading">
       <div className="snippet">
         {note && <p className="tip">{note}</p>}
@@ -418,7 +418,7 @@ const Split = ({ item, note, pad, answering, read, children }: { item: Item; not
       {pad && <ScratchPad key={pad} pad={pad} />}
     </div>
     <div className="answers">{children}</div>
-  </div>
+  </div></InBlocks>
 );
 
 function Review({ progress, update, attempt, item, from }: ScreenProps & { attempt: Attempt; item: Item; from: string }) {

@@ -18,6 +18,7 @@ All questions are original. Never copy questions from College Board or from prep
 | `table` | Optional rows of cells. The first row is the heading |
 | `network` | Optional drawing: `devices` with a column and row for each name, and `links` as pairs of names |
 | `code` | One line of code per text, at most 44 characters. Empty when there is only a grid or a table, or when the question is about an idea |
+| `blocks` | Optional. `true` shows the code, also in the options, in the exam's block form. The blocks are drawn from `code`, so nothing else changes. A follow-up has its own |
 | `takeaway` | One or two sentences to remember |
 | `questions` | One or more. A second question about the same code can have a `change`, a list of `[old text, new text]` |
 | `followUp` | Different code with the same trap: `intro`, `grid`, `code` and one `question`. It is shown alone, days later, so it can't refer back to the first question |

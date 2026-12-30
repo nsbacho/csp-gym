@@ -49,7 +49,7 @@ From then on, every push to `main` updates the app. If pushes stop reaching the 
 
 | Path | What it holds |
 | --- | --- |
-| `content/pseudocode/` | The code snippets and their questions, one file per section. `passages.json` also has the passages |
+| `content/pseudocode/` | The code snippets and their questions, one file per section. Some of the code is shown in the block form of the exam. `passages.json` also has the passages |
 | `content/handled-flags.json` | Flagged problems that have been fixed. The app removes them from every device |
 | `content/reworded.json` | Unclear questions that have been reworded, so that the app asks them again |
 | `docs/exercise-format.md` | How to write a snippet and its questions |

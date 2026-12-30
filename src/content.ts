@@ -69,9 +69,11 @@ export interface Snippet {
   table?: string[][];
   network?: Network;
   code: string[];
+  /** Shows the code in the block form of the exam. */
+  blocks?: boolean;
   takeaway: string;
   questions: SnippetQuestion[];
-  followUp: { intro?: string; grid?: Grid; table?: string[][]; network?: Network; code: string[]; question: Question & { type: ExerciseType } };
+  followUp: { intro?: string; grid?: Grid; table?: string[][]; network?: Network; code: string[]; blocks?: boolean; question: Question & { type: ExerciseType } };
 }
 
 export type PartName = "main" | "deeper";
@@ -95,6 +97,8 @@ export interface Item {
   passage?: Passage;
   /** Empty when the question is about a grid, a table or only an idea. */
   code: string[];
+  /** True when the code is shown in block form. */
+  blocks?: boolean;
   /** True when the code differs from the snippet's own version. */
   changed: boolean;
   questions: [Question];
@@ -121,14 +125,14 @@ export const changedCode = (code: string[], change: Change = []) =>
 export const PASSAGES: Passage[] = Object.entries(passagePack.passages).map(([id, passage]) => ({ id, ...passage as unknown as Omit<Passage, "id"> }));
 
 function itemsOf(snippet: Snippet): Item[] {
-  const { id, section, difficulty, takeaway, grid, table, network } = snippet;
+  const { id, section, difficulty, takeaway, grid, table, network, blocks } = snippet;
   const passage = PASSAGES.find((p) => p.id === snippet.passage);
   const shared = { snippet: id, section, difficulty, takeaway };
   const { question, ...followUpCode } = snippet.followUp;
   return [
     ...snippet.questions.flatMap((q): Item[] => {
       const main: Item = {
-        ...shared, grid, table, network, ...(passage && { passage }), code: snippet.code.length ? changedCode(snippet.code, q.change) : [], id: `${id}.${q.id}`, part: "main", kind: "question",
+        ...shared, grid, table, network, blocks, ...(passage && { passage }), code: snippet.code.length ? changedCode(snippet.code, q.change) : [], id: `${id}.${q.id}`, part: "main", kind: "question",
         type: q.type, title: snippet.title, intro: q.intro ?? snippet.intro, changed: q.change !== undefined, questions: [q], picture: q.picture,
       };
       return q.deeper ? [main, { ...main, part: "deeper", kind: "deeper", picture: undefined, questions: [{ ...q.deeper, id: "deeper" }] }] : [main];

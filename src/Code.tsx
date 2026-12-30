@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { Blocks } from "./Blocks";
 import type { Item, Passage } from "./content";
 import { FlowchartDrawing, FlowchartKey } from "./FlowchartDrawing";
 import { IconButton } from "./Icon";
@@ -27,9 +28,12 @@ function Line({ text }: { text: string }) {
 export const Prose = ({ children }: { children: string }) =>
   children.split("`").map((piece, i) => (i % 2 ? <code key={i}>{piece}</code> : piece));
 
-export const Lines = ({ lines, label }: { lines: string[]; label: string }) => (
+/** True inside a question that shows its code, and the code in its options, as blocks. */
+export const InBlocks = createContext(false);
+
+export const Lines = ({ lines, label }: { lines: string[]; label: string }) => (useContext(InBlocks) ? <Blocks lines={lines} label={label} /> : (
   <pre className="code" tabIndex={0} aria-label={label}><code>{lines.map((l, i) => <Line key={i} text={l} />)}</code></pre>
-);
+));
 
 function DataTable({ rows: [head, ...rows] }: { rows: string[][] }) {
   return (

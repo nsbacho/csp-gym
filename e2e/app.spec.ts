@@ -31,7 +31,7 @@ async function answer(page: Page, question: any, right: boolean) {
 }
 const mainPath = (snippet: any) => `/#/do/${snippet.id}.${snippet.questions[0].id}/main`;
 const codeFits = async (page: Page) => {
-  for (const box of await page.locator(".code").all()) expect(await box.evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
+  for (const box of await page.locator(".code, .blocks").all()) expect(await box.evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
 };
 const algorithms = snippets.slice(0, 32);
 const pickAlgorithms = (page: Page) => page.getByLabel("Section").selectOption("Algorithms and Programming");
@@ -161,6 +161,16 @@ test("a sprint on passages has the five questions about one passage", async ({ p
   await expect(page.getByRole("heading", { name: "Water for the city's parks" })).toBeVisible();
 });
 
+test("some code is shown in the exam's block form, and fits on the screen", async ({ page }) => {
+  for (const [id, count] of [["wall-follower.path", 4], ["digit-loop.follow-up", 1]] as const) {
+    await page.goto(`/#/do/${id}/main`);
+    const blocks = page.getByRole("img", { name: /in block form/ });
+    await expect(blocks).toHaveCount(count);
+    for (const block of await blocks.all()) expect(await block.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+    await noSidewaysScroll(page);
+  }
+});
+
 test("a mode with nothing left for today can't be started", async ({ page }) => {
   for (const snippet of hard) {
     await page.goto(mainPath(snippet));
@@ -179,7 +189,7 @@ for (let from = 0; from < snippets.length; from += PART) test(`every question, G
   test.setTimeout(180_000);
   for (const snippet of snippets.slice(from, from + PART)) {
     await page.goto(mainPath(snippet));
-    if (snippet.code.length > 0 || snippet.grid || snippet.table || snippet.network) await expect(page.locator(".code, .robot-grid, .data, .network").first()).toBeVisible();
+    if (snippet.code.length > 0 || snippet.grid || snippet.table || snippet.network) await expect(page.locator(".code, .blocks, .robot-grid, .data, .network").first()).toBeVisible();
     await noSidewaysScroll(page);
     await codeFits(page);
     await answer(page, snippet.questions[0], true);

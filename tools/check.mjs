@@ -14,9 +14,9 @@ const SHAPES = {
   chart: { title: "string", blocks: "object", arrows: "list" },
   snippet: {
     id: "string", status: "string", difficulty: "string", title: "string", topics: "strings", trap: "string", "intro?": "string", "passage?": "string",
-    "grid?": "object", "table?": "table", "network?": "network", code: "lines", takeaway: "string", questions: "list", followUp: "object",
+    "grid?": "object", "table?": "table", "network?": "network", code: "lines", "blocks?": "boolean", takeaway: "string", questions: "list", followUp: "object",
   },
-  followUp: { "intro?": "string", "grid?": "object", "table?": "table", "network?": "network", code: "lines", question: "object" },
+  followUp: { "intro?": "string", "grid?": "object", "table?": "table", "network?": "network", code: "lines", "blocks?": "boolean", question: "object" },
   question: {
     id: "string", type: "string", "intro?": "string", "change?": "list", prompt: "string", "input?": "string", answer: "object",
     "explanation?": "string", "picture?": "lines", "tests?": "list", "deeper?": "object",
@@ -157,6 +157,10 @@ export function checkPack(pack) {
     for (const [from, to] of arrows) if (!blocks[from] || !blocks[to]) say(where, `an arrow from "${from}" to "${to}" has no block`);
   }
 
+  function blocksAreFine({ blocks, code, question }, questions, where) {
+    if (blocks && code.length === 0 && ![question ?? questions].flat().some((q) => q?.answer?.options?.some((o) => o.code))) say(where, "has no code to show in blocks");
+  }
+
   const wrongs = (list, name, where) => list.forEach((w, i) => shape(w, name, `${where} / commonWrong ${i + 1}`));
   const distinct = (texts, where) => {
     const all = texts.filter((t) => t !== undefined).map(tidy);
@@ -277,6 +281,7 @@ export function checkPack(pack) {
     if (!DIFFICULTIES.includes(s.difficulty)) say(where, "difficulty should be easy, medium or hard");
     for (const t of s.topics) if (!/^[1-5]\.\d{1,2}$/.test(t)) say(where, `topic ${quoted(t)} is not an AP CSP topic number`);
     if (s.passage !== undefined && !passages[s.passage]) say(where, `the passage ${quoted(s.passage)} doesn't exist`);
+    blocksAreFine(s, s.questions, where);
     const asked = new Set();
     if (gridIsFine(s.grid, where)) for (const q of s.questions) {
       const at = `${where} / ${q?.id}`;
@@ -292,6 +297,7 @@ export function checkPack(pack) {
     if (s.questions.length === 0) say(where, "needs a question");
     const at = `${where} / follow-up`;
     if (!shape(s.followUp, "followUp", at) || !gridIsFine(s.followUp.grid, at)) continue;
+    blocksAreFine(s.followUp, [], at);
     codeLimits(s.followUp.code, at, s.followUp.intro);
     ask(s.followUp.question, "question", s.followUp.code.join("\n"), s.followUp.grid, at);
     if (!TYPES.includes(s.followUp.question.type)) say(at, `unknown type ${quoted(s.followUp.question.type)}`);

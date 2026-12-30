@@ -1,7 +1,10 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { chatText } from "./chat";
 import { findItem, findSnippet, followUpOf, type Item, ITEMS, PASSAGES, type Question, SNIPPETS } from "./content";
 import { FITS, MOST_LINES, wrapped } from "./FlowchartDrawing";
+import { Blocks } from "./Blocks";
 import { type Answer, CAPITAL_NOTE, emptyAnswer, isIncomplete, mark, sameValue, valueIsRight } from "./marking";
 import {
   answeredSoFar, type Attempt, breakdown, buildSession, draftKey, emptyProgress, isRated, mistakes, MODES, openSession, type Progress, results, reviewIds, reviews, sessionPlaces, sessionResult, submit, unfinished,
@@ -121,6 +124,16 @@ describe("progress", () => {
     const progress = withAttempts(attempt(first, 4, true), attempt(followUp, 5, true), attempt(first, 6, false));
     expect(answeredSoFar(progress)).toEqual({ done: 1, total: main.length });
   });
+});
+
+test("block form shows every part of the code, in order", () => {
+  const parts = (text: string) => text.replace(/[(){}[\]\s\u00a0]/g, "");
+  const all = ITEMS.flatMap((item) => [item.code, ...item.questions.flatMap((q) => (q.answer.kind === "choice" ? q.answer.options.flatMap((o) => (o.code ? [o.code] : [])) : []))]).filter((code) => code.length > 0);
+  expect(all.length).toBeGreaterThan(80);
+  for (const code of all) {
+    const shown = renderToStaticMarkup(createElement(Blocks, { lines: code, label: "" })).replace(/^<div[^>]*>/, "").replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#x27;/g, "'");
+    expect(parts(shown)).toBe(parts(code.join("\n")));
+  }
 });
 
 describe("sessions", () => {

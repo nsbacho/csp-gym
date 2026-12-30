@@ -33,6 +33,7 @@
       ],
       "followUp": {
         "code": ["a ← 3 MOD 8", "b ← 16 MOD 8", "DISPLAY(a)", "DISPLAY(b)"],
+        "blocks": true,
         "question": {
           "id": "small",
           "type": "output-prediction",
@@ -79,6 +80,7 @@
       ],
       "followUp": {
         "code": ["PROCEDURE diff(a, b)", "{", "  RETURN(a - b)", "}", "", "DISPLAY(diff(2, diff(9, 4)))"],
+        "blocks": true,
         "question": {
           "id": "inside",
           "type": "code-tracing",
@@ -105,6 +107,7 @@
       "trap": "Missing that a line inside a loop runs again in every pass.",
       "intro": "This code is meant to display the sum of the numbers in the list, but it has an error.",
       "code": ["nums ← [4, 9, 2]", "FOR EACH n IN nums", "{", "  total ← 0", "  total ← total + n", "}", "DISPLAY(total)"],
+      "blocks": true,
       "takeaway": "Set the starting value before the loop. Inside the loop, it wipes out the work of the earlier passes.",
       "questions": [
         {
@@ -219,6 +222,7 @@
       ],
       "followUp": {
         "code": ["nums ← [3, 1, 4, 2]", "i ← nums[1]", "DISPLAY(i)", "DISPLAY(nums[i])"],
+        "blocks": true,
         "question": {
           "id": "looked-up",
           "type": "code-tracing",
@@ -246,6 +250,7 @@
       "trap": "Getting the boundary wrong when a condition is turned around with NOT.",
       "intro": "`age` is a number that already has a value.",
       "code": ["IF(age ≥ 16)", "{", "  canDrive ← true", "}", "ELSE", "{", "  canDrive ← false", "}"],
+      "blocks": true,
       "takeaway": "A comparison is already `true` or `false`, so it can be assigned directly. The opposite of `≥` is `<`, not `≤`.",
       "questions": [
         {
@@ -407,6 +412,7 @@
       "trap": "Testing only ordinary values and not the ones at the boundary.",
       "intro": "The procedure is meant to return 5 for ages up to and including 12, 6 for ages 65 and over, and 10 for all others. It has an error.",
       "code": ["PROCEDURE price(age)", "{", "  IF(age < 12)", "  {", "    RETURN(5)", "  }", "  IF(age > 65)", "  {", "    RETURN(6)", "  }", "  RETURN(10)", "}"],
+      "blocks": true,
       "takeaway": "Test the values at each boundary. That is where `<` and `≤` give different results.",
       "questions": [
         {
@@ -454,6 +460,7 @@
       "topics": ["3.8", "3.17"],
       "trap": "Expecting twice the work for twice the elements when one loop is inside another.",
       "code": ["list ← [7, 4, 9]", "steps ← 0", "FOR EACH a IN list", "{", "  FOR EACH b IN list", "  {", "    steps ← steps + 1", "  }", "}", "DISPLAY(steps)"],
+      "blocks": true,
       "takeaway": "When a loop is inside another loop over the same list, the work grows with the square of the length.",
       "questions": [
         {
@@ -644,6 +651,7 @@
       "trap": "Overwriting a value before it has been saved.",
       "intro": "This list has at least two elements. The code should swap its first and last elements and leave the others as they are.",
       "code": ["list ← [5, 8, 1, 9]", "last ← LENGTH(list)"],
+      "blocks": true,
       "takeaway": "To swap two values, save one of them in a third variable before you overwrite it.",
       "questions": [
         {
@@ -762,6 +770,7 @@
       ],
       "followUp": {
         "code": ["a ← 4 + 17 MOD 5", "b ← (4 + 17) MOD 5", "DISPLAY(a)", "DISPLAY(b)"],
+        "blocks": true,
         "question": {
           "id": "parentheses",
           "type": "output-prediction",
@@ -919,6 +928,7 @@
       ],
       "followUp": {
         "code": ["PROCEDURE mystery(n)", "{", "  r ← 0", "  REPEAT UNTIL(n = 0)", "  {", "    d ← n MOD 10", "    r ← r * 10 + d", "    n ← (n - d) / 10", "  }", "  RETURN(r)", "}", "", "DISPLAY(mystery(306))"],
+        "blocks": true,
         "question": {
           "id": "shifted",
           "type": "code-tracing",
@@ -945,6 +955,7 @@
       "topics": ["3.15"],
       "trap": "Adding the two chances, although the second one only counts when the first fails.",
       "code": ["IF(RANDOM(1, 5) = 1)", "{", "  DISPLAY(\"win\")", "}", "ELSE", "{", "  IF(RANDOM(1, 2) = 1)", "  {", "    DISPLAY(\"win\")", "  }", "  ELSE", "  {", "    DISPLAY(\"lose\")", "  }", "}"],
+      "blocks": true,
       "takeaway": "Code inside `ELSE` runs only in the remaining cases, so its chance is a part of what is left.",
       "questions": [
         {
@@ -1029,6 +1040,7 @@
       "followUp": {
         "intro": "The procedure is meant to return `true` if the numbers in the list never go down from one element to the next, and `false` otherwise. It has an error.",
         "code": ["PROCEDURE inOrder(list)", "{", "  prev ← list[1]", "  FOR EACH n IN list", "  {", "    IF(n < prev)", "    {", "      RETURN(false)", "    }", "  }", "  RETURN(true)", "}"],
+        "blocks": true,
         "question": {
           "id": "reveals",
           "type": "logical-error",
@@ -1056,6 +1068,7 @@
       "intro": "The robot starts in the bottom left square, facing up. It has to reach the gray square without entering a black square.",
       "grid": { "rows": ["....", ".##.", ".##.", ".##G"], "start": [4, 1], "facing": "up" },
       "code": [],
+      "blocks": true,
       "takeaway": "`REPEAT UNTIL(NOT CAN_MOVE(forward))` goes straight on until something is in the way.",
       "questions": [
         {
