@@ -31,7 +31,7 @@ export const Mine = ({ text, code }: { text: string; code?: boolean }) => text.t
 export interface AiState { waiting?: boolean; reply?: AiReply; problem?: string; onAsk?: () => void }
 
 const THINKING_TEXT: Record<Verdict, string> = {
-  correct: "Your thinking fits the code.", partly: "Your thinking is partly right.", missed: "Your thinking doesn't fit the code.",
+  correct: "Your thinking is right.", partly: "Your thinking is partly right.", missed: "Your thinking isn't right yet.",
 };
 
 const NO_FIX = "The AI didn't say what was missing. Compare your answer with the correct one, or ask about it below.";
@@ -84,7 +84,7 @@ export function AskBox({ asked, open, onAsk, onClose }: { asked: Exchange[]; ope
       setWaiting(false);
     }
   };
-  const label = "What do you want to know about this code?";
+  const label = "What do you want to know?";
   return (
     <div className="ask">
       {asked.map((e, i) => (

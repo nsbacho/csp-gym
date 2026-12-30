@@ -623,7 +623,7 @@ function ServerSettings() {
       <p>{on ? `Sync is on. AI feedback is ${writtenAiIsOn() ? "on" : aiIsOn() ? "on, except for written responses" : "off for your passcode"}.` : "Sync and AI feedback are off. Enter the same passcode on each of your devices to share your progress between them."}</p>
       <ul className="facts">
         <li><strong>Sync</strong> saves your answers, ratings and flags on this app's private server. Unfinished answers and scratch pad notes stay on this device.</li>
-        <li><strong>AI feedback</strong> checks sentence answers, responds to your thinking on other questions, and answers questions about the code. What you write is sent to Google's Gemini, together with your answer, so don't put personal details in it.</li>
+        <li><strong>AI feedback</strong> checks sentence answers, responds to your thinking on other questions, and answers what you ask about a question. What you write is sent to Google's Gemini, together with your answer, so don't put personal details in it.</li>
       </ul>
       <form className="settings" onSubmit={(e) => { e.preventDefault(); keep(passcode.trim()); }}>
         <label>Passcode<input type="password" autoComplete="off" value={passcode} onChange={(e) => setPasscode(e.target.value)} /></label>

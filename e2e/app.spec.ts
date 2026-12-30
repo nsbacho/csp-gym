@@ -663,7 +663,7 @@ test("the AI responds to the thinking behind a marked answer, without changing t
   await expect(page.getByLabel("Explain your thinking (optional)")).toHaveValue("It repeats while n is under 5.");
   await page.getByRole("textbox").first().fill("2.5");
   await page.getByRole("button", { name: "Check my answer" }).click();
-  await expect(page.getByRole("heading", { name: "Your thinking doesn't fit the code." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your thinking isn't right yet." })).toBeVisible();
   await expect(page.locator(".badge")).toHaveText("Correct");
   await noSidewaysScroll(page);
   await page.reload();
@@ -684,12 +684,12 @@ test("the learner can ask about the code, more than once", async ({ page }) => {
   await expect(page.locator(".badge")).toHaveText("Missed");
   await expect(page.getByRole("heading", { name: "Your thinking" })).toHaveCount(0);
   await page.getByRole("button", { name: "Ask about this" }).click();
-  await expect(page.getByLabel("What do you want to know about this code?")).toHaveAttribute("autocapitalize", "none");
-  await page.getByLabel("What do you want to know about this code?").fill("Why isn't it 2?");
+  await expect(page.getByLabel("What do you want to know?")).toHaveAttribute("autocapitalize", "none");
+  await page.getByLabel("What do you want to know?").fill("Why isn't it 2?");
   await page.getByRole("button", { name: "Ask the AI" }).click();
   await expect(page.getByText("Reply 1 about")).toBeVisible();
   await page.getByRole("button", { name: "Ask something else" }).click();
-  await page.getByLabel("What do you want to know about this code?").fill("And with 8?");
+  await page.getByLabel("What do you want to know?").fill("And with 8?");
   await page.getByRole("button", { name: "Ask the AI" }).click();
   await expect(page.getByText("Reply 2 about")).toBeVisible();
   await noSidewaysScroll(page);
@@ -711,10 +711,10 @@ test("a question that can't be sent is kept, and nothing new shows while AI feed
   await turnOnAi(page);
   await page.goto(review);
   await page.getByRole("button", { name: "Ask about this" }).click();
-  await page.getByLabel("What do you want to know about this code?").fill("Why?");
+  await page.getByLabel("What do you want to know?").fill("Why?");
   await page.getByRole("button", { name: "Ask the AI" }).click();
   await expect(page.getByText("You may be offline.")).toBeVisible();
-  await expect(page.getByLabel("What do you want to know about this code?")).toHaveValue("Why?");
+  await expect(page.getByLabel("What do you want to know?")).toHaveValue("Why?");
 });
 
 const inked = (page: Page) => page.locator("canvas").evaluate((c) => {
