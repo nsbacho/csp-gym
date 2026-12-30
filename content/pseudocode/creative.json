@@ -1,0 +1,589 @@
+{
+  "format": "csp-1",
+  "packId": "pseudocode.creative",
+  "title": "Creative Development",
+  "language": "pseudocode",
+  "section": "creative",
+  "snippets": [
+    {
+      "id": "who-to-ask",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "An app for the bus stop",
+      "topics": ["1.1"],
+      "trap": "Thinking that skilled programmers can replace the views of the people who will use the program.",
+      "intro": "Four programmers, all in their twenties, are building an app that shows when the next bus comes. Many of the riders who will use it are over 70, and some have poor eyesight.",
+      "code": [],
+      "takeaway": "People with different experiences notice different problems. Asking future users early leads to a program that works for more of them.",
+      "questions": [
+        {
+          "id": "best-step",
+          "type": "key-ideas",
+          "prompt": "Which step is most likely to make the app work well for these riders?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Adding a fifth programmer who works in the same way as the others", "why": "Another person with the same experience is likely to miss the same problems." },
+              { "text": "Asking friends of the four programmers to try the finished app", "why": "Their friends are probably of a similar age, and changes are harder once the app is finished." },
+              { "text": "Talking with riders of different ages while the app is being designed", "why": "The riders know what they need, and at this point the design can still change easily.", "correct": true },
+              { "text": "Writing a longer description of the app for the app store", "why": "A description tells people what the app does. It doesn't make the app easier to use." }
+            ]
+          },
+          "explanation": "The programmers don't share the riders' experience. Riders can point out problems, such as text that is too small, before the design is settled."
+        }
+      ],
+      "followUp": {
+        "intro": "A company makes software that recognizes voices. It works well for the people who built it, but often misunderstands people with other accents.",
+        "code": [],
+        "question": {
+          "id": "accents",
+          "type": "key-ideas",
+          "prompt": "Which change to the way the company works would best prevent problems like this?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Using faster computers during development", "why": "Speed isn't the problem. The software was built without hearing enough different voices." },
+              { "text": "Giving each programmer a separate part to finish alone", "why": "Working apart makes it less likely that someone notices the problem." },
+              { "text": "Testing the software more often with the same people", "why": "It already works for them. More tests with the same voices don't show the problem." },
+              { "text": "Including people with many different accents in design and testing", "why": "More perspectives help a team avoid bias that it can't see itself.", "correct": true }
+            ]
+          },
+          "explanation": "The team's own voices gave a one-sided picture. Bringing in different people during development helps avoid that bias."
+        }
+      }
+    },
+    {
+      "id": "pair-at-work",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Two people, one computer",
+      "topics": ["1.1"],
+      "trap": "Thinking that collaboration only means dividing the work so that each person does less.",
+      "intro": "Two students write a program together at one computer. One types while the other reads each line, asks questions and thinks ahead. They swap roles every 15 minutes.",
+      "code": [],
+      "takeaway": "In pair programming, two people work on the same code at the same time, so mistakes are noticed early and both know the code.",
+      "questions": [
+        {
+          "id": "benefits",
+          "type": "key-ideas",
+          "prompt": "Which two are benefits of working this way?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "text": "Mistakes can be noticed while the code is being written.", "why": "The second person reads along, so errors are often caught at once.", "correct": true },
+              { "text": "The finished program needs no testing.", "why": "Two people can miss the same mistake, so the program still has to be tested." },
+              { "text": "Both students understand how the code works.", "why": "They talk about each line and swap roles, so neither depends on the other to explain it.", "correct": true },
+              { "text": "Each student only has to know half of the program.", "why": "That happens when work is divided. Here both work on all of it." }
+            ]
+          },
+          "explanation": "This is pair programming. Its strength is that two people think about the same code, not that the work is split."
+        }
+      ],
+      "followUp": {
+        "intro": "Three students disagree about how the menu of their game should work. Two want buttons, and one wants keyboard commands.",
+        "code": [],
+        "question": {
+          "id": "disagree",
+          "type": "key-ideas",
+          "prompt": "Which reaction is the best example of effective collaboration?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The student who has written the most code decides.", "why": "Writing more code doesn't make someone's idea about the menu better, and the others aren't heard." },
+              { "text": "Each one explains their reasons, and they agree on what to try with users.", "why": "They communicate, look for agreement and let users help to settle it.", "correct": true },
+              { "text": "Each one builds a separate version of the game.", "why": "That avoids the disagreement instead of solving it, and takes three times the work." },
+              { "text": "They leave out the menu so that nobody has to give in.", "why": "The game loses something it needs, and the disagreement isn't solved." }
+            ]
+          },
+          "explanation": "Good teams communicate, negotiate and build agreement. Hearing the reasons and testing the ideas does that."
+        }
+      }
+    },
+    {
+      "id": "door-inputs",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "A door that opens by itself",
+      "topics": ["1.2"],
+      "trap": "Thinking that input only means what a person types.",
+      "intro": "The program in a store's automatic door gets a signal from a motion sensor. It also gets the time from another program, so that the door stays locked at night. When someone comes near during the day, it opens the door and plays a chime.",
+      "code": [],
+      "takeaway": "Input is any data that a program receives, from people, sensors or other programs. Output is any data that it sends out, such as movement or sound.",
+      "questions": [
+        {
+          "id": "inputs",
+          "type": "key-ideas",
+          "prompt": "Which two are inputs to the program?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "text": "The chime", "why": "The program sends the sound out, so it is output." },
+              { "text": "The signal from the motion sensor", "why": "It is data that the program receives, although nobody types anything.", "correct": true },
+              { "text": "The movement of the door", "why": "The program causes this movement, so it is output." },
+              { "text": "The time from the other program", "why": "Input can also come from another program.", "correct": true }
+            ]
+          },
+          "explanation": "The program receives the sensor signal and the time. It produces the movement of the door and the chime."
+        }
+      ],
+      "followUp": {
+        "intro": "In a drawing app, nothing happens until the user does something. Tapping a color changes the pen, and dragging a finger draws a line.",
+        "code": [],
+        "question": {
+          "id": "events",
+          "type": "key-ideas",
+          "prompt": "Which statement about this app is true?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "It has no input, because the user doesn't type.", "why": "Taps and drags are input too. They tell the program where and what to draw." },
+              { "text": "Its statements all run once, in order from top to bottom.", "why": "Which statements run, and when, depends on what the user does." },
+              { "text": "Parts of its code run when an event, such as a tap, happens.", "why": "This is event-driven programming: an event triggers the code that belongs to it.", "correct": true },
+              { "text": "Its output is the position of the user's finger.", "why": "The position is data that the program receives, so it is input. The line on the screen is output." }
+            ]
+          },
+          "explanation": "A tap or a drag is an event. It supplies input, and it triggers the code that responds to it."
+        }
+      }
+    },
+    {
+      "id": "purpose-of-app",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "What is it for?",
+      "topics": ["1.2"],
+      "trap": "Describing what a program does or how it works when asked for its purpose.",
+      "intro": "A phone app photographs a plant, compares the photo with thousands of others and displays the plant's name. It was made to help hikers avoid poisonous plants.",
+      "code": [],
+      "takeaway": "The purpose of a program is the problem it solves or the interest it serves. Its function is what it does when it runs.",
+      "questions": [
+        {
+          "id": "purpose",
+          "type": "key-ideas",
+          "prompt": "Which of these describes the purpose of the app?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Keeping hikers safe from poisonous plants", "why": "This is the problem that the app was made to solve.", "correct": true },
+              { "text": "Displaying the name of a plant", "why": "This is what the app does. The purpose is why someone would want that." },
+              { "text": "Comparing a photo with thousands of others", "why": "This is how the app finds the name." },
+              { "text": "Using the camera of a phone", "why": "This is how the app gets its input." }
+            ]
+          },
+          "explanation": "The purpose says why the app exists. The other three describe what it does or how it does it."
+        }
+      ],
+      "followUp": {
+        "intro": "A program reads how many steps a person walks each day. It displays a chart of the past week and plays a melody when the person reaches 8,000 steps. It was made to encourage people to walk more.",
+        "code": [],
+        "question": {
+          "id": "function",
+          "type": "key-ideas",
+          "prompt": "Which of these describes what the program does, and not its purpose?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Getting people to walk more", "why": "That is the reason the program was made." },
+              { "text": "Helping people to stay healthy", "why": "That is a reason for having the program, not something it does when it runs." },
+              { "text": "Making people want to reach a goal", "why": "That is the effect that its makers hope for." },
+              { "text": "Showing the steps of the past week in a chart", "why": "This is something that happens when the program runs.", "correct": true }
+            ]
+          },
+          "explanation": "The function is what the program does with its input: it shows a chart and plays a melody. The purpose is to encourage walking."
+        }
+      }
+    },
+    {
+      "id": "small-pieces",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Building a quiz game",
+      "topics": ["1.3"],
+      "trap": "Mixing up incremental development, which adds working pieces, with iterative development, which revises.",
+      "intro": "A student plans a quiz game with questions, a timer and a high score list. The student writes the part that asks questions and tests it. Only when it works does the student add the timer, test again, and then add the high score list.",
+      "code": [],
+      "takeaway": "Incremental means adding one working piece at a time. Iterative means going back to improve what is there. A project can be both.",
+      "questions": [
+        {
+          "id": "which-process",
+          "type": "key-ideas",
+          "prompt": "Which word describes this way of working best?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Exploratory, because the student doesn't know what the game will be", "why": "The student has planned all three parts from the start." },
+              { "text": "Incremental, because each piece works before the next is added", "why": "The problem is split into pieces, and each one is tested before it joins the rest.", "correct": true },
+              { "text": "Iterative, because the student revises the game after feedback", "why": "Nobody gives feedback here, and no finished part is revised." },
+              { "text": "Collaborative, because the game has several parts", "why": "One student does all the work. Several parts don't make it a collaboration." }
+            ]
+          },
+          "explanation": "The game grows piece by piece, and every piece is tested before the next one. That is incremental development."
+        }
+      ],
+      "followUp": {
+        "intro": "A team shows an early version of its recipe app to ten people. They find the search confusing, so the team redesigns it, shows the app again and makes further changes.",
+        "code": [],
+        "question": {
+          "id": "again",
+          "type": "key-ideas",
+          "prompt": "Why is this an example of an iterative process?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The app is divided into small pieces that are built one after another.", "why": "That would be incremental. Here the same part, the search, is changed." },
+              { "text": "The team follows its first plan until the app is finished.", "why": "The team changes its plan because of what the ten people say." },
+              { "text": "The app contains a loop that repeats the search.", "why": "Iterative describes how the team works, not what the code does." },
+              { "text": "The team goes back to an earlier step and revises its design after feedback.", "why": "Refining something again and again because of feedback is what makes a process iterative.", "correct": true }
+            ]
+          },
+          "explanation": "The team returns to the design after hearing from users. Repeating the steps to improve the result makes the process iterative."
+        }
+      }
+    },
+    {
+      "id": "before-coding",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Finding out what is needed",
+      "topics": ["1.3"],
+      "trap": "Mixing up finding out what a program needs to do with deciding how to build it.",
+      "intro": "A school wants an app for ordering lunch. Before anything is designed, the developers watch the lunch line, interview the kitchen staff and ask students to fill in a survey.",
+      "code": [],
+      "takeaway": "Investigation finds out what a program must do and for whom. Design decides how it will do that.",
+      "questions": [
+        {
+          "id": "why",
+          "type": "key-ideas",
+          "prompt": "What is the main reason for this step?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "To learn what the app has to do and what limits there are", "why": "Investigation leads to the requirements of the program.", "correct": true },
+              { "text": "To find the errors in the code of the app", "why": "There is no code yet. Errors are found in testing." },
+              { "text": "To draw the layout of the app's screens", "why": "That belongs to the design, which comes after this step." },
+              { "text": "To explain to students how to order with the app", "why": "The app doesn't exist yet, so there is nothing to explain." }
+            ]
+          },
+          "explanation": "Observing, interviewing and asking questions are ways to investigate. The results show what the app must do."
+        }
+      ],
+      "followUp": {
+        "intro": "The developers of the lunch app now know what it must do. They sketch each screen, decide which modules the program will have and plan how they will test it.",
+        "code": [],
+        "question": {
+          "id": "phase",
+          "type": "key-ideas",
+          "prompt": "Which phase of development is this?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Investigating", "why": "They already know what the app must do. Now they plan how to build it." },
+              { "text": "Testing", "why": "They plan the tests, but there is nothing to test yet." },
+              { "text": "Designing", "why": "Sketching screens, planning modules and planning tests are all part of design.", "correct": true },
+              { "text": "Documenting", "why": "Documentation describes a program and how it was made. These sketches and plans decide how it will be made." }
+            ]
+          },
+          "explanation": "The design phase outlines how the program will meet its requirements. That includes screens, modules and a plan for testing."
+        }
+      }
+    },
+    {
+      "id": "comments-gone",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Notes in a program",
+      "topics": ["1.3"],
+      "trap": "Thinking that comments change what a program does, or that they are only for other people.",
+      "intro": "A program works correctly and has many comments. By accident, all of the comments are deleted. Nothing else changes.",
+      "code": [],
+      "takeaway": "Comments are for people. They don't change how a program runs, but they make it easier to understand, correct and change.",
+      "questions": [
+        {
+          "id": "after",
+          "type": "key-ideas",
+          "prompt": "What is the most likely result?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The program still runs, but gives different results.", "why": "Comments aren't carried out, so the results stay the same." },
+              { "text": "The program stops with an error where the first comment was.", "why": "A program doesn't need its comments to run." },
+              { "text": "The program runs as before, and nothing has been lost.", "why": "It does run as before, but the explanations for people are gone." },
+              { "text": "The program runs as before, but is harder to change later.", "why": "Without the comments, people have to work out again what each part is for.", "correct": true }
+            ]
+          },
+          "explanation": "Comments don't affect how the program runs. They help people to understand it, and that help is now missing."
+        }
+      ],
+      "followUp": {
+        "intro": "A student writes a program alone and doesn't plan to share it.",
+        "code": [],
+        "question": {
+          "id": "alone",
+          "type": "key-ideas",
+          "prompt": "Which is the best advice about documentation for this student?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Leave it out, because nobody else will read the code.", "why": "The student will read it again. After a few months, it's hard to remember why something was done." },
+              { "text": "Write it while working on the program, because it also helps the author.", "why": "Documentation helps to develop and maintain a program, also when working alone.", "correct": true },
+              { "text": "Write it all at the end, when the program can't change any more.", "why": "By then, some of the reasons are forgotten, and it hasn't helped during the work." },
+              { "text": "Write it only for the parts that have errors.", "why": "Parts that work also have to be understood when the program is changed." }
+            ]
+          },
+          "explanation": "Programmers should document a program throughout its development. It helps the author as well as others."
+        }
+      }
+    },
+    {
+      "id": "borrowed-code",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Code from a website",
+      "topics": ["1.3"],
+      "trap": "Thinking that free code, or code that was changed, needs no acknowledgment.",
+      "intro": "A student finds a sorting procedure on a website that lets anyone use its code for free. The student copies it into a program, changes the names of the variables and hands the program in.",
+      "code": [],
+      "takeaway": "Say where code comes from when you didn't write it, even if it is free to use or you changed it.",
+      "questions": [
+        {
+          "id": "should",
+          "type": "key-ideas",
+          "prompt": "What should the student do about the procedure?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Nothing, because the code is free to use", "why": "Free to use doesn't mean that the student wrote it. Its origin still has to be named." },
+              { "text": "Nothing, because the variable names are different", "why": "New names don't change who wrote the procedure." },
+              { "text": "Name its source in the program's documentation", "why": "A comment with the author or the origin is enough to acknowledge it.", "correct": true },
+              { "text": "Take it out, because programs can't use other people's code", "why": "Using existing code is normal and useful, as long as it's allowed and acknowledged." }
+            ]
+          },
+          "explanation": "Code written by someone else has to be acknowledged. A comment with the author's name or the website does that."
+        }
+      ],
+      "followUp": {
+        "intro": "Two students write a procedure together. Later, each of them uses it in a separate program of their own.",
+        "code": [],
+        "question": {
+          "id": "together",
+          "type": "key-ideas",
+          "prompt": "What should each student write in the documentation of their own program?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "That the procedure was developed together with the other student", "why": "Code that was developed together has to be acknowledged, too.", "correct": true },
+              { "text": "That the other student wrote the procedure", "why": "That isn't true. They wrote it together." },
+              { "text": "Nothing about it, because each student helped to write it", "why": "Helping to write it doesn't make it one person's own work." },
+              { "text": "Only what the procedure does, because its origin doesn't matter", "why": "What it does is useful to know, but the shared work still has to be acknowledged." }
+            ]
+          },
+          "explanation": "Acknowledgment isn't only for code from the internet. It also applies to code that was written with someone else."
+        }
+      }
+    },
+    {
+      "id": "kinds-of-errors",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "What kind of error?",
+      "topics": ["1.4"],
+      "trap": "Thinking that a program without an error message has no error, or calling every error a syntax error.",
+      "intro": "A program is meant to add 10 percent to a price. It runs without any error message. For a price of 50, it displays 60 instead of 55.",
+      "code": [],
+      "takeaway": "A syntax error breaks the rules of the language, a run-time error happens while the program runs, and a logic error gives a wrong result.",
+      "questions": [
+        {
+          "id": "kind",
+          "type": "key-ideas",
+          "prompt": "What kind of error does the program have?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "A syntax error", "why": "Then the code would break the rules of the language. This code runs." },
+              { "text": "A run-time error", "why": "That kind happens during execution, for example a division by zero that stops the program." },
+              { "text": "An overflow error", "why": "That happens when a number is too large to be stored. 60 is a small number." },
+              { "text": "A logic error", "why": "The program follows the rules of the language, but its algorithm is wrong. It seems to add 10 instead of 10 percent.", "correct": true }
+            ]
+          },
+          "explanation": "The program runs to the end and gives a wrong answer. The mistake is in what it was told to do, so it is a logic error."
+        }
+      ],
+      "followUp": {
+        "intro": "A program displays the third element of a list that the user enters. It works for lists with three or more elements. When a user enters only two, the program stops with an error message.",
+        "code": [],
+        "question": {
+          "id": "third",
+          "type": "key-ideas",
+          "prompt": "What kind of error is this?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "A syntax error, because there is an error message", "why": "With a syntax error, the code breaks the rules of the language. This program runs for longer lists." },
+              { "text": "A run-time error, because it happens while the program is running", "why": "Whether it happens depends on what the user enters during execution.", "correct": true },
+              { "text": "An overflow error, because the list is too short", "why": "Overflow is about numbers outside the range that can be stored, not about the length of a list." },
+              { "text": "No error, because it works for other lists", "why": "A program has to work for a variety of inputs. A list with two elements stops it." }
+            ]
+          },
+          "explanation": "The code follows the rules of the language, but looking up an element that doesn't exist fails during execution. That is a run-time error."
+        }
+      }
+    },
+    {
+      "id": "too-many-points",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "A score that jumps",
+      "topics": ["1.4"],
+      "trap": "Thinking that computers can store a whole number of any size, or mixing up overflow with rounding.",
+      "intro": "A game stores the score in a fixed number of bits. The largest score it can store is 32,767. A player with 32,767 points earns one more point, and the game suddenly shows -32,768.",
+      "code": [],
+      "takeaway": "An overflow error happens when a number is outside the range that the computer has set aside for it.",
+      "questions": [
+        {
+          "id": "cause",
+          "type": "key-ideas",
+          "prompt": "What is the cause?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "A rounding error, because the score is no longer exact", "why": "Rounding errors are small differences in numbers with decimals. Here a whole number is too large." },
+              { "text": "An overflow error, because the new score is out of range", "why": "The bits that store the score can't hold 32,768.", "correct": true },
+              { "text": "A syntax error, because the code breaks the language's rules", "why": "The game runs, so its code follows the rules of the language." },
+              { "text": "A mistake by the player, because the score is too high", "why": "The player did nothing wrong. The program can't store a score that the game allows." }
+            ]
+          },
+          "explanation": "The next score would be 32,768, one more than the largest number that fits. That is overflow."
+        }
+      ],
+      "followUp": {
+        "intro": "A program counts the views of videos. The language it is written in uses 32 bits for each whole number, positive or negative, so the largest one is 2,147,483,647.",
+        "code": [],
+        "question": {
+          "id": "language",
+          "type": "key-ideas",
+          "prompt": "One video already has 2,147,483,647 views. What is most likely to happen at the next view?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The count becomes 2,147,483,648.", "why": "That number needs more than the space this language has for a whole number." },
+              { "text": "The computer adds another bit to make room.", "why": "In this language, every whole number has exactly 32 bits. Some other languages can add more." },
+              { "text": "The count is rounded to the nearest billion.", "why": "Rounding affects numbers with decimals. A whole number that is too large isn't rounded." },
+              { "text": "The count is wrong, or the program stops with an error.", "why": "The new count is out of range. What happens then depends on the language, but the right count can't be stored.", "correct": true }
+            ]
+          },
+          "explanation": "The count is already the largest number that fits. One more is an overflow, so the program can't store the correct count."
+        }
+      }
+    },
+    {
+      "id": "best-tests",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "Choosing test values",
+      "topics": ["1.4"],
+      "trap": "Choosing many ordinary values instead of values at and just beyond the boundaries.",
+      "intro": "A procedure gets the price of an order in whole dollars. The price is never negative. The procedure should return \"error\" if the price is 0, \"pay shipping\" from 1 to 49, and \"free shipping\" for 50 or more.",
+      "code": [],
+      "takeaway": "Test at each boundary and just beyond it, so that every kind of result is checked where it begins and ends.",
+      "questions": [
+        {
+          "id": "set",
+          "type": "key-ideas",
+          "prompt": "Which set of test values is most likely to reveal a mistake in the procedure?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "0, 10, 25, 80", "why": "Every kind of result appears, but nothing is tested at 1, 49 or 50. Writing `>` instead of `≥` would go unnoticed." },
+              { "text": "1, 2, 48, 49", "why": "These include two boundary values, but nothing tests the error or free shipping." },
+              { "text": "0, 1, 49, 50", "why": "These are the last value of one kind of result and the first of the next, at both boundaries.", "correct": true },
+              { "text": "49, 50, 51, 100", "why": "The boundary at 50 is tested well, but the one between 0 and 1 isn't tested at all." }
+            ]
+          },
+          "explanation": "Mistakes such as `>` instead of `≥` show only at the boundaries. The results change between 0 and 1 and between 49 and 50, so those four values test the most."
+        }
+      ],
+      "followUp": {
+        "intro": "A password must have at least 8 and at most 20 characters. A program checks the length. The programmer has already tested passwords with 8 and 20 characters, and both were correctly accepted.",
+        "code": [],
+        "question": {
+          "id": "next-tests",
+          "type": "key-ideas",
+          "prompt": "Which two lengths are most likely to reveal a mistake that may still be in the program?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "9 and 19", "why": "Both are inside the allowed range, next to values that are already accepted." },
+              { "text": "1 and 100", "why": "Both should be rejected, but they are far from the limits. A program that accepts 7 or 21 would pass this test." },
+              { "text": "12 and 16", "why": "Both are ordinary lengths in the middle, where mistakes are least likely to show." },
+              { "text": "7 and 21", "why": "They are just outside the limits, so they show whether the program rejects what it should.", "correct": true }
+            ]
+          },
+          "explanation": "The tests at the limits show that allowed lengths are accepted. Values just beyond the limits show whether others are rejected."
+        }
+      }
+    },
+    {
+      "id": "positive-average",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "An average that is sometimes wrong",
+      "topics": ["1.4", "3.10"],
+      "trap": "Trusting a program because it gives the right result for ordinary input.",
+      "intro": "The procedure is meant to return the average of the numbers greater than 0 in a list, and to ignore all others. Every list has at least one number greater than 0. The procedure has an error.",
+      "code": ["PROCEDURE average(list)", "{", "  total ← 0", "  count ← 0", "  FOR EACH n IN list", "  {", "    IF(n > 0)", "    {", "      total ← total + n", "    }", "    count ← count + 1", "  }", "  RETURN(total / count)", "}"],
+      "takeaway": "Work out the expected result by hand before you test. Include input that the program has to treat in a special way.",
+      "questions": [
+        {
+          "id": "reveals",
+          "type": "logical-error",
+          "prompt": "Which two calls return the wrong value, and so show the error?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "call": "average([5, 0, 7])", "should": "6", "correct": true, "why": "The 0 should be ignored, but it is counted, so this returns `12 / 3`, which is 4." },
+              { "call": "average([2, 4, 6])", "should": "4", "why": "Every number is greater than 0, so counting them all is right. This returns 4." },
+              { "call": "average([9, -3])", "should": "9", "correct": true, "why": "The -3 isn't added, but it is counted, so this returns `9 / 2`, which is 4.5." },
+              { "call": "average([8])", "should": "8", "why": "The only number is greater than 0. This returns 8." }
+            ]
+          },
+          "explanation": "`count ← count + 1` is outside the `IF` block, so it also counts the numbers that should be ignored. The error shows only when the list has such a number.",
+          "deeper": {
+            "prompt": "How would you correct the procedure? Answer in one sentence.",
+            "answer": {
+              "kind": "explain",
+              "model": "Move `count ← count + 1` into the `IF` block, so that only numbers greater than 0 are counted.",
+              "lookFor": ["Did you make the procedure count only the numbers that it adds?"],
+              "slips": [
+                { "says": "Start `count` at 1.", "why": "Then the count is always one too high. `average([2, 4, 6])` would return 3." },
+                { "says": "Change `n > 0` to `n ≥ 0`.", "why": "Adding 0 changes nothing, and the 0 would still be counted." }
+              ]
+            }
+          }
+        }
+      ],
+      "followUp": {
+        "intro": "This code is meant to display the sum of the list, but the result is too small. To find the error, the programmer adds the line `DISPLAY(total)` inside the loop.",
+        "code": ["list ← [5, 2, 4]", "total ← 0", "i ← 1", "REPEAT UNTIL(i = LENGTH(list))", "{", "  total ← total + list[i]", "  DISPLAY(total)", "  i ← i + 1", "}"],
+        "question": {
+          "id": "extra-output",
+          "type": "code-tracing",
+          "prompt": "What is displayed?",
+          "answer": {
+            "kind": "output",
+            "expected": "5 7",
+            "commonWrong": [
+              { "text": "5 7 11", "why": "That is what a correct loop would show. When `i` becomes 3, the condition is true, so the last element is never added." },
+              { "text": "7", "why": "`DISPLAY(total)` is inside the loop, so it runs in every pass." },
+              { "text": "5 2", "why": "The code displays the running total, not the elements." },
+              { "text": "5", "why": "When `i` is 2, `2 = 3` is false, so the loop runs a second time." }
+            ]
+          },
+          "explanation": "Only two totals appear for three elements. The extra output shows that the loop ends one pass too early. It should repeat until `i > LENGTH(list)`."
+        }
+      }
+    }
+  ]
+}

@@ -124,10 +124,12 @@ describe("progress", () => {
 
 describe("sessions", () => {
   const on = (day: number, hour = 22) => new Date(2027, 0, day, hour);
+  const section = "algorithms";
   const itemsOf = (progress: Progress, mode: "sprint" | "strength", day: number) =>
-    sessionPlaces(progress, buildSession(progress, mode, on(day), "s")).map((p) => p.item);
-  const easier = main.filter((i) => i.difficulty !== "hard");
-  const hard = main.filter((i) => i.difficulty === "hard");
+    sessionPlaces(progress, buildSession(progress, mode, on(day), "s", section)).map((p) => p.item);
+  const inSection = main.filter((i) => i.section === section);
+  const easier = inSection.filter((i) => i.difficulty !== "hard");
+  const hard = inSection.filter((i) => i.difficulty === "hard");
 
   test("a new sprint has five new questions that aren't hard, and a strength session has only hard ones", () => {
     expect(itemsOf(emptyProgress(), "sprint", 4)).toEqual(easier.slice(0, 5));
@@ -144,7 +146,7 @@ describe("sessions", () => {
   });
   test("when nothing is new, what was seen longest ago fills the session as reviews", () => {
     const progress = withAttempts(...easier.map((item) => attempt(item, 4, true)));
-    const session = buildSession(progress, "sprint", on(5), "s");
+    const session = buildSession(progress, "sprint", on(5), "s", section);
     expect(session.items).toHaveLength(5);
     expect(session.items.every((i) => i.review)).toBe(true);
     expect(new Set(sessionPlaces(progress, session).map((p) => p.item.snippet)).size).toBe(5);
@@ -153,7 +155,7 @@ describe("sessions", () => {
     expect(itemsOf(withAttempts(...hard.map((item) => attempt(item, 4, false))), "strength", 4)).toEqual([]);
   });
   test("a session goes on until each question is answered, and keeps its result after the next one starts", () => {
-    const session = buildSession(emptyProgress(), "strength", new Date(2027, 0, 4, 21), "one");
+    const session = buildSession(emptyProgress(), "strength", new Date(2027, 0, 4, 21), "one", section);
     let progress: Progress = { ...emptyProgress(), session };
     expect(openSession(progress)!.next.item).toBe(hard[0]);
     const tag = { session: { id: "one", mode: "strength" as const, startedAt: session.startedAt } };
@@ -175,6 +177,14 @@ describe("sessions", () => {
     const session = buildSession(emptyProgress(), "sprint", on(4), "one");
     const saved = submit(first, { [first.questions[0].id]: perfect(first.questions[0]) }, on(4), "x", {}, false, session);
     expect(saved.session).toEqual({ id: "one", mode: "sprint", startedAt: on(4).toISOString() });
+  });
+  test("without a section, a session mixes them, and results are kept for each", () => {
+    const session = buildSession(emptyProgress(), "sprint", on(4), "s");
+    expect(new Set(sessionPlaces(emptyProgress(), session).map((p) => p.item.section)).size).toBe(2);
+    const creative = main.find((i) => i.section === "creative")!;
+    const progress = withAttempts(attempt(creative, 4, true), attempt(easier[0]!, 4, false));
+    expect(results(progress).sections).toEqual([{ section: "creative", right: 1, total: 1 }, { section: "algorithms", right: 0, total: 1 }]);
+    expect(answeredSoFar(progress, section)).toEqual({ done: 1, total: inSection.length });
   });
   test("every mode has enough questions to start with", () => {
     for (const { size, difficulties } of Object.values(MODES)) expect(main.filter((i) => (difficulties as readonly string[]).includes(i.difficulty)).length).toBeGreaterThanOrEqual(size);

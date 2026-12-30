@@ -38,7 +38,11 @@ async function turnOn(page: Page, passcode = "open sesame") {
 /** Answers the next question by leaving it blank, and rates it if needed. */
 async function answerNext(page: Page) {
   await page.goto("/#/practice");
-  await page.getByRole("button", { name: /^Start( Sprint)?$|Next question/ }).click();
+  const onward = page.getByRole("button", { name: /^Start( Sprint)?$|Next question/ });
+  await expect(onward).toBeVisible();
+  const section = page.getByLabel("Section");
+  if (await section.count()) await section.selectOption("Algorithms and Programming");
+  await onward.click();
   await page.getByRole("button", { name: "Check my answer" }).click();
   await page.getByRole("button", { name: "Check it anyway" }).click();
   await expect(page.getByRole("heading", { name: "Takeaway" })).toBeVisible();

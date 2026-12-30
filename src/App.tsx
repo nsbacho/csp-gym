@@ -5,7 +5,7 @@ import { HomeTitle } from "./HomeTitle";
 import { Icon, IconButton, type IconName, IconNames, Titled } from "./Icon";
 import { clearHandled, removeFlags } from "./flags";
 import { CodePanel, Prose } from "./Code";
-import { findItem, findSnippet, followUpOf, type Item, type PartName, type Question, SECTION, TYPES } from "./content";
+import { findItem, findSnippet, followUpOf, type Item, type PartName, type Question, type SectionId, SECTIONS, TYPES } from "./content";
 import {
   type AiReply, aiIsOn, askAboutCode, askAboutThinking, askForFeedback, MAX_ANSWER, MAX_EARLIER, readPasscode, savePasscode, SERVER,
 } from "./feedback";
@@ -212,9 +212,10 @@ function PracticeStart({ progress, update }: ScreenProps) {
   const now = useNow();
   const unrated = unfinished(progress);
   const open = openSession(progress);
-  const { done, total } = answeredSoFar(progress);
+  const { section } = progress;
+  const { done, total } = answeredSoFar(progress, section);
   const start = (mode: Mode) => {
-    const session = buildSession(progress, mode, new Date(), crypto.randomUUID());
+    const session = buildSession(progress, mode, new Date(), crypto.randomUUID(), section);
     update((p) => ({ ...p, session }));
     go(pathTo(sessionPlaces(progress, session)[0]!));
   };
@@ -240,12 +241,15 @@ function PracticeStart({ progress, update }: ScreenProps) {
       )}
       {!open && (
         <section className="card">
-          <p className="eyebrow">{SECTION.eyebrow}</p>
-          <h2>{SECTION.name}</h2>
+          <h2><label htmlFor="section">Section</label></h2>
+          <select id="section" value={section ?? ""} onChange={(e) => update((p) => ({ ...p, section: (e.target.value || undefined) as SectionId | undefined }))}>
+            <option value="">All sections, mixed</option>
+            {Object.entries(SECTIONS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          </select>
           <p className="state">{done} of {total} questions answered</p>
           <ul className="list">
             {(Object.keys(MODES) as Mode[]).map((mode) => {
-              const empty = buildSession(progress, mode, now, "").items.length === 0;
+              const empty = buildSession(progress, mode, now, "", section).items.length === 0;
               return (
                 <li key={mode}>
                   <div><strong>{MODES[mode].name}</strong><span>{empty ? "Nothing left for today. What you missed comes back tomorrow." : MODES[mode].about}</span></div>
@@ -661,19 +665,28 @@ function FollowUps({ progress }: ScreenProps) {
 }
 
 function Stats({ progress }: ScreenProps) {
-  const { right, total, types, modes } = results(progress);
-  const rows = [...modes.map((m) => ({ ...m, name: MODES[m.mode].name })), ...types.map((t) => ({ ...t, name: TYPES[t.type] }))];
+  const { right, total, sections, types, modes } = results(progress);
+  const groups = [
+    ["By mode", modes.map((m) => ({ ...m, name: MODES[m.mode].name }))],
+    ["By section", sections.map((s) => ({ ...s, name: SECTIONS[s.section] }))],
+    ["By kind of question", types.map((t) => ({ ...t, name: TYPES[t.type] }))],
+  ] as const;
   return (
     <Page title="Stats">
       {total === 0 ? <p>Your results appear here after your first answer.</p> : (
         <>
           <p className="score"><strong>{right} of {total}</strong> correct so far</p>
-          <ul className="bars">{rows.map((t) => (
-            <li key={t.name}>
-              <span>{t.name}</span><span>{t.right} of {t.total}</span>
-              <div aria-hidden="true"><div style={{ width: `${(t.right / t.total) * 100}%` }} /></div>
-            </li>
-          ))}</ul>
+          {groups.map(([heading, rows]) => rows.length > 0 && (
+            <section key={heading}>
+              <h2>{heading}</h2>
+              <ul className="bars">{rows.map((t) => (
+                <li key={t.name}>
+                  <span>{t.name}</span><span>{t.right} of {t.total}</span>
+                  <div aria-hidden="true"><div style={{ width: `${(t.right / t.total) * 100}%` }} /></div>
+                </li>
+              ))}</ul>
+            </section>
+          ))}
           <p className="state">Each practice question counts once. Follow-ups, reviews and “Go deeper” questions aren't counted.</p>
         </>
       )}

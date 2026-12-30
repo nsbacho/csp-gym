@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 
-const snippets = ["algorithms", "algorithms-2"].flatMap((name) => JSON.parse(readFileSync(`content/pseudocode/${name}.json`, "utf8")).snippets);
+const snippets = ["algorithms", "algorithms-2", "creative"].flatMap((name) => JSON.parse(readFileSync(`content/pseudocode/${name}.json`, "utf8")).snippets);
 const find = (snippet: string, id: string) => snippets.find((s: any) => s.id === snippet).questions.find((q: any) => q.id === id);
 
 /** Fills in the question on the screen from the answer key, or leaves it blank. */
@@ -33,8 +33,10 @@ const mainPath = (snippet: any) => `/#/do/${snippet.id}.${snippet.questions[0].i
 const codeFits = async (page: Page) => {
   for (const box of await page.locator(".code").all()) expect(await box.evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
 };
-const easier = snippets.filter((s: any) => s.difficulty !== "hard");
-const hard = snippets.filter((s: any) => s.difficulty === "hard");
+const algorithms = snippets.slice(0, 32);
+const pickAlgorithms = (page: Page) => page.getByLabel("Section").selectOption("Algorithms and Programming");
+const easier = algorithms.filter((s: any) => s.difficulty !== "hard");
+const hard = algorithms.filter((s: any) => s.difficulty === "hard");
 const withDeeper = snippets.find((s: any) => s.questions[0].deeper);
 
 const noSidewaysScroll = async (page: Page) =>
@@ -47,6 +49,7 @@ test.beforeEach(async ({ page }) => {
 test("a sprint gives five questions one after the other, with the results at the end", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Practice" }).click();
+  await pickAlgorithms(page);
   await noSidewaysScroll(page);
   await page.getByRole("button", { name: "Start Sprint" }).click();
   for (const [i, snippet] of easier.slice(0, 5).entries()) {
@@ -60,13 +63,14 @@ test("a sprint gives five questions one after the other, with the results at the
   await expect(page.getByText(/^It took \d+ s/)).toBeVisible();
   await noSidewaysScroll(page);
   await page.getByRole("button", { name: "Back to Practice" }).click();
-  await expect(page.getByText(`5 of ${snippets.length} questions answered`)).toBeVisible();
+  await expect(page.getByText(`5 of ${algorithms.length} questions answered`)).toBeVisible();
   await page.goto("/#/stats");
   await expect(page.locator(".bars li").first()).toHaveText(/^Sprint4 of 5/);
 });
 
 test("a strength session asks for the thinking, also without AI, and can be continued or ended", async ({ page }) => {
   await page.goto("/#/practice");
+  await pickAlgorithms(page);
   await page.getByRole("button", { name: "Start Strength" }).click();
   await page.getByLabel("How did you get your answer?").fill("The index moves on after each REMOVE.");
   await answer(page, hard[0].questions[0], true);
@@ -81,7 +85,7 @@ test("a strength session asks for the thinking, also without AI, and can be cont
   await expect(page.getByRole("link", { name: "Practice" })).toContainText("Strength, 2 of 3");
   await page.getByRole("link", { name: "Practice" }).click();
   await page.getByRole("button", { name: "End this strength session" }).click();
-  await expect(page.getByText(`1 of ${snippets.length} questions answered`)).toBeVisible();
+  await expect(page.getByText(`1 of ${algorithms.length} questions answered`)).toBeVisible();
   await page.goto("/#/past");
   await expect(page.locator(".list li")).toHaveCount(2);
 });
@@ -92,6 +96,8 @@ test("a mode with nothing left for today can't be started", async ({ page }) => 
     await answer(page, snippet.questions[0], false);
   }
   await page.goto("/#/practice");
+  await expect(page.getByRole("button", { name: "Start Strength" })).toBeEnabled();
+  await pickAlgorithms(page);
   await expect(page.getByRole("button", { name: "Start Strength" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Start Sprint" })).toBeEnabled();
 });
@@ -360,6 +366,7 @@ test("the app opens with no connection", async ({ page, context }) => {
   // Every alphabet's file includes the space, which is what check() tests by default, so name some letters.
   await expect.poll(() => page.evaluate(() => document.fonts.check('16px "Inter Variable"', "Practice"))).toBe(true);
   await page.getByRole("link", { name: "Practice" }).click();
+  await pickAlgorithms(page);
   await page.getByRole("button", { name: "Start Sprint" }).click();
   await expect(page.getByRole("heading", { level: 1, name: snippets[0].title })).toBeVisible();
   expect(await page.evaluate(() => document.fonts.check('16px "JetBrains Mono Variable"'))).toBe(true);
@@ -655,6 +662,7 @@ test("Back goes up one level, and is missing where it would only repeat Home", a
   }
   const [first, second] = snippets;
   await page.goto("/#/practice");
+  await pickAlgorithms(page);
   await page.getByRole("button", { name: "Start Sprint" }).click();
   await expect(up("Practice")).toBeVisible();
   await answer(page, first.questions[0], true);

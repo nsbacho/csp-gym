@@ -1,4 +1,4 @@
-import { type Difficulty, type ExerciseType, findItem, followUpOf, type Item, ITEMS, type PartName, TYPES } from "./content";
+import { type Difficulty, type ExerciseType, findItem, followUpOf, type Item, ITEMS, type PartName, type SectionId, SECTIONS, TYPES } from "./content";
 import type { AiReply, Exchange } from "./feedback";
 import { type Answer, mark, type Verdict } from "./marking";
 import { isAboutOldWording, isOut, type Opinion } from "./opinions";
@@ -47,6 +47,8 @@ export interface Progress {
   version: 1;
   /** The latest session, finished or not. */
   session?: Session;
+  /** The section chosen for practice on this device. Missing for a mix of all of them. */
+  section?: SectionId;
   attempts: Attempt[];
   /** Answers typed but not submitted yet, by "item/part". */
   drafts: Record<string, Record<string, Answer>>;
@@ -227,23 +229,29 @@ export const latest = (progress: Progress, item: Item) =>
 export const isOpen = (progress: Progress, item: Item) =>
   !isOut(progress, item) && !progress.attempts.some((a) => a.exerciseId === item.id && a.part === item.part && !isStale(a));
 
+/** Every practice question. The sections are mixed so that each one is spread evenly, and keeps its own order. */
+const MIXED = (Object.keys(SECTIONS) as SectionId[])
+  .flatMap((section) => ITEMS.filter((item) => item.kind === "question" && item.section === section).map((item, i, all) => ({ item, at: (i + .5) / all.length })))
+  .sort((a, b) => a.at - b.at).map(({ item }) => item);
+
 /**
- * Chooses the questions of a new session: follow-ups that are due, then reviews that are ready, then new questions, and then
+ * Chooses the questions of a new session, from one section or from all: follow-ups that are due, then reviews that are ready, then new questions, and then
  * whatever was seen longest ago. No two are about the same code. Code that was missed today waits for its follow-up, so there
  * may be fewer questions than the mode has room for, or none.
  */
-export function buildSession(progress: Progress, mode: Mode, now: Date, id: string): Session {
+export function buildSession(progress: Progress, mode: Mode, now: Date, id: string, section?: SectionId): Session {
   const { size, difficulties } = MODES[mode];
   const missed = mistakes(progress);
   const candidates = [
     ...missed.filter((m) => m.dueOn <= now).map((m) => ({ item: m.followUp, review: false })),
     ...reviews(progress, now).ready.map((r) => ({ item: r.item, review: true })),
-    ...ITEMS.filter((item) => item.kind === "question" && isOpen(progress, item) && !missed.some((m) => m.snippet === item.snippet)).map((item) => ({ item, review: false })),
+    ...MIXED.filter((item) => isOpen(progress, item) && !missed.some((m) => m.snippet === item.snippet)).map((item) => ({ item, review: false })),
     ...reviewQueue(progress, standings(progress).snippets).map((r) => ({ item: r.item, review: true })),
   ];
   const chosen = new Map<string, Session["items"][number]>();
   for (const { item, review } of candidates) {
     if (chosen.size === size) break;
+    if (section && item.section !== section) continue;
     if (chosen.has(item.snippet) || !(difficulties as readonly Difficulty[]).includes(item.difficulty)) continue;
     chosen.set(item.snippet, { key: draftKey(item), ...(review && { review: true as const }) });
   }
@@ -293,22 +301,23 @@ export function sessionResult(progress: Progress, id: string): SessionResult | u
 }
 
 /** How many of the practice questions have been answered. Reworded questions count as not answered yet, because they are asked again. */
-export function answeredSoFar(progress: Progress) {
-  const items = ITEMS.filter((item) => item.kind === "question");
+export function answeredSoFar(progress: Progress, section?: SectionId) {
+  const items = MIXED.filter((item) => !section || item.section === section);
   return { done: items.filter((item) => !isOpen(progress, item)).length, total: items.length };
 }
 
-/** How many practice questions were fully correct, in all, by type and by mode. The latest answer to each question counts, except reviews. */
+/** How many practice questions were fully correct, in all, by section, by type and by mode. The latest answer to each question counts, except reviews. */
 export function results(progress: Progress) {
-  const answers = new Map<string, { type: ExerciseType; mode?: Mode; correct: boolean }>();
+  const answers = new Map<string, { section: SectionId; type: ExerciseType; mode?: Mode; correct: boolean }>();
   const reviewed = reviewIds(progress);
   for (const attempt of progress.attempts) {
     const item = itemOf(attempt);
-    if (item?.kind === "question" && !reviewed.has(attempt.id) && isRated(attempt, item)) answers.set(item.id, { type: item.type, mode: attempt.session?.mode, correct: overall(attempt) === "correct" });
+    if (item?.kind === "question" && !reviewed.has(attempt.id) && isRated(attempt, item)) answers.set(item.id, { section: item.section, type: item.type, mode: attempt.session?.mode, correct: overall(attempt) === "correct" });
   }
   const count = (list: { correct: boolean }[]) => ({ right: list.filter((a) => a.correct).length, total: list.length });
   const all = [...answers.values()];
+  const sections = (Object.keys(SECTIONS) as SectionId[]).map((section) => ({ section, ...count(all.filter((a) => a.section === section)) }));
   const types = (Object.keys(TYPES) as ExerciseType[]).map((type) => ({ type, ...count(all.filter((a) => a.type === type)) }));
   const modes = (Object.keys(MODES) as Mode[]).map((mode) => ({ mode, ...count(all.filter((a) => a.mode === mode)) }));
-  return { ...count(all), types: types.filter((t) => t.total > 0), modes: modes.filter((m) => m.total > 0) };
+  return { ...count(all), sections: sections.filter((s) => s.total > 0), types: types.filter((t) => t.total > 0), modes: modes.filter((m) => m.total > 0) };
 }

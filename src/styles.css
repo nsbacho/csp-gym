@@ -162,6 +162,7 @@ textarea[rows="2"] { min-height: calc(2lh + 1.2rem); } textarea[rows="3"] { min-
 }
 
 .score { color: var(--muted); } .score strong { display: block; font: 600 3.5rem/1 var(--head); color: var(--ink); }
+select { width: 100%; min-height: 2.75rem; margin-block: .4rem .6rem; padding: .5rem .7rem; font: inherit; color: inherit; background: light-dark(#ffffff, #0b0e13); border: 1px solid var(--seam); border-radius: 0; }
 .bars { display: grid; gap: .9rem; margin-block: 1.5rem 1rem; }
 .bars li { display: grid; grid-template-columns: 1fr auto; gap: .3rem 1rem; }
 .bars span + span { color: var(--muted); font-variant-numeric: tabular-nums; }

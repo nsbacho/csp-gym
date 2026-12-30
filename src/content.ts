@@ -1,6 +1,7 @@
 // The exercise format, as described in docs/exercise-format.md, and the exercises built into the app.
 import algorithms from "../content/pseudocode/algorithms.json";
 import algorithms2 from "../content/pseudocode/algorithms-2.json";
+import creative from "../content/pseudocode/creative.json";
 
 export interface Slip { says: string; why: string }
 export interface WrongValue { text?: string; error?: boolean; why: string }
@@ -28,12 +29,20 @@ interface SnippetQuestion extends Question {
   picture?: string[];
   deeper?: Omit<Question, "id">;
 }
+/** The parts of the exam. More are added here as their exercises are written. */
+export const SECTIONS = {
+  creative: "Creative Development",
+  algorithms: "Algorithms and Programming",
+} as const;
+export type SectionId = keyof typeof SECTIONS;
+
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 export type Difficulty = typeof DIFFICULTIES[number];
 
 /** Some code, or a situation, that can come back later with a different question. */
 export interface Snippet {
   id: string;
+  section: SectionId;
   difficulty: Difficulty;
   title: string;
   intro?: string;
@@ -54,6 +63,7 @@ export interface Item {
   kind: "question" | "deeper" | "followUp";
   /** The snippet it belongs to. A missed question brings back this snippet's follow-up. */
   snippet: string;
+  section: SectionId;
   type: ExerciseType;
   difficulty: Difficulty;
   title: string;
@@ -87,8 +97,8 @@ export const changedCode = (code: string[], change: Change = []) =>
   change.reduce((text, [from, to]) => text.replace(from, () => to), code.join("\n")).split("\n");
 
 function itemsOf(snippet: Snippet): Item[] {
-  const { id, difficulty, takeaway, grid, table } = snippet;
-  const shared = { snippet: id, difficulty, takeaway };
+  const { id, section, difficulty, takeaway, grid, table } = snippet;
+  const shared = { snippet: id, section, difficulty, takeaway };
   const { question, ...followUpCode } = snippet.followUp;
   return [
     ...snippet.questions.flatMap((q): Item[] => {
@@ -105,13 +115,10 @@ function itemsOf(snippet: Snippet): Item[] {
   ];
 }
 
-/** The parts of the exam. More are added here as their exercises are written. */
-export const SECTION = { name: algorithms.title, eyebrow: "Big idea 3" };
-
 // Listed by hand, because the server also uses this file and can't search folders.
-const packs = [algorithms, algorithms2] as unknown as { snippets: Snippet[] }[];
+const packs = [creative, algorithms, algorithms2] as unknown as { section: SectionId; snippets: Omit<Snippet, "section">[] }[];
 // Never remove a snippet or change an id, because saved progress refers to it.
-export const SNIPPETS: Snippet[] = packs.flatMap((pack) => pack.snippets);
+export const SNIPPETS: Snippet[] = packs.flatMap(({ section, snippets }) => snippets.map((s) => ({ ...s, section })));
 
 export const ITEMS: Item[] = SNIPPETS.flatMap(itemsOf);
 const byKey = new Map(ITEMS.map((item) => [`${item.id}/${item.part}`, item]));

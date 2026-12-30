@@ -62,7 +62,7 @@ test("an unclear question is asked again once it is reworded, for a new answer a
   expect(opinionOf(before, first)).toBeUndefined();
   expect(isBackReworded(before, first)).toBe(true);
   expect(answeredSoFar(before)).toEqual({ done: items.length - 1, total: items.length });
-  expect(buildSession(before, "sprint", on(6), "s").items[0]!.key).toBe(`${first.id}/main`);
+  expect(buildSession(before, "sprint", on(6), "s", "algorithms").items[0]!.key).toBe(`${first.id}/main`);
   const again = rate({ ...before, attempts: [...before.attempts, answer(first, 6)] }, first, "good", 6);
   expect(isBackReworded(again, first)).toBe(false);
   expect(opinionOf(again, first)).toMatchObject({ choice: "good" });

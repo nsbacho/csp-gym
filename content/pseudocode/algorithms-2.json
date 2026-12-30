@@ -559,9 +559,9 @@
             "pick": 2,
             "options": [
               { "text": "The city can try out one more bus without buying it.", "why": "Trying something without the cost of doing it for real is a main reason to simulate.", "correct": true },
-              { "text": "It is useless, because it leaves out the traffic.", "why": "Every simulation leaves something out. It can still be useful if its limits are kept in mind." },
+              { "text": "It may not be used for the decision, because it leaves out traffic.", "why": "Every simulation leaves something out. It can still be useful if its limits are kept in mind." },
               { "text": "It shows exactly how long each passenger will wait.", "why": "Arrivals are random and trips are simplified, so it can only show what is likely." },
-              { "text": "Its waiting times may be too short, because no trip is ever slow.", "why": "Leaving out slow trips is a choice that can bias the result.", "correct": true }
+              { "text": "Its waiting times are likely to be too short, because no trip is slow.", "why": "Leaving out slow trips is a choice that can bias the result.", "correct": true }
             ]
           },
           "explanation": "The simulation is simpler than the real bus line. That makes it quick to use, but its fixed trip time hides delays that real passengers would notice."
@@ -707,7 +707,7 @@
             "options": [
               { "text": "It always finds the shortest route, only faster.", "why": "Always going to the nearest address can lead to a long drive at the end. The best route isn't guaranteed." },
               { "text": "It compares all the routes, but on a faster computer.", "why": "The rule looks only at the nearest address each time. It never compares whole routes." },
-              { "text": "It is wrong to use it, because the route may not be the shortest.", "why": "A route that is good enough and ready in time is more use than a perfect one that takes years to find." },
+              { "text": "It may take longer than comparing all the routes.", "why": "It only looks for the nearest address 60 times. Comparing all the routes would take far too long on any computer." },
               { "text": "It finds a route quickly, but there may be a shorter one.", "why": "That is what a heuristic is: practical, but not guaranteed to be the best.", "correct": true }
             ]
           },
@@ -848,7 +848,7 @@
             "options": [
               { "text": "An algorithm for it exists, but takes an unreasonable amount of time.", "why": "That describes a problem that is hard to solve in time. For an undecidable problem, no such algorithm exists, however long it runs." },
               { "text": "No algorithm can answer it correctly for every program and input.", "why": "Undecidable is about all inputs together: there is no algorithm that is always right.", "correct": true },
-              { "text": "Nobody can tell for any program whether it stops.", "why": "For some programs it is easy. A program that only displays a number stops." },
+              { "text": "There is not a single program for which anyone can tell whether it stops.", "why": "For some programs it is easy. A program that only displays a number and ends will stop." },
               { "text": "Nobody has found an algorithm for it yet, but faster computers will help.", "why": "It has been proved that no algorithm can exist. Speed doesn't change that." }
             ]
           },

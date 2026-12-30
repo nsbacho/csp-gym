@@ -58,6 +58,7 @@ From then on, every push to `main` updates the app. If pushes stop reaching the 
 | `src/merge.ts` | How progress from several devices is combined |
 | `src/App.tsx` | The screens |
 | `src/Icon.tsx` | The icons on the question pages, and how their names are shown |
+| `tools/blind.mjs` | Prints the questions that code can't prove, without their answers, for a second check |
 | `tools/icon.mjs` | Draws the app icons in `public/` |
 | `server/` | Sync and AI feedback |
 
