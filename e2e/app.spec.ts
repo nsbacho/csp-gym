@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 
-const snippets = ["algorithms", "algorithms-2", "creative"].flatMap((name) => JSON.parse(readFileSync(`content/pseudocode/${name}.json`, "utf8")).snippets);
+const snippets = ["algorithms", "algorithms-2", "creative", "data"].flatMap((name) => JSON.parse(readFileSync(`content/pseudocode/${name}.json`, "utf8")).snippets);
 const find = (snippet: string, id: string) => snippets.find((s: any) => s.id === snippet).questions.find((q: any) => q.id === id);
 
 /** Fills in the question on the screen from the answer key, or leaves it blank. */
@@ -102,9 +102,11 @@ test("a mode with nothing left for today can't be started", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Start Sprint" })).toBeEnabled();
 });
 
-test("every question, Go deeper question and follow-up works", async ({ page }) => {
-  test.setTimeout(400_000);
-  for (const snippet of snippets) {
+// In parts, so that they can run at the same time.
+const PART = 16;
+for (let from = 0; from < snippets.length; from += PART) test(`every question, Go deeper question and follow-up works, from ${from + 1}`, async ({ page }) => {
+  test.setTimeout(180_000);
+  for (const snippet of snippets.slice(from, from + PART)) {
     await page.goto(mainPath(snippet));
     if (snippet.code.length > 0 || snippet.grid || snippet.table) await expect(page.locator(".code, .robot-grid, .data").first()).toBeVisible();
     await noSidewaysScroll(page);

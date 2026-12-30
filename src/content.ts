@@ -2,6 +2,7 @@
 import algorithms from "../content/pseudocode/algorithms.json";
 import algorithms2 from "../content/pseudocode/algorithms-2.json";
 import creative from "../content/pseudocode/creative.json";
+import data from "../content/pseudocode/data.json";
 
 export interface Slip { says: string; why: string }
 export interface WrongValue { text?: string; error?: boolean; why: string }
@@ -32,6 +33,7 @@ interface SnippetQuestion extends Question {
 /** The parts of the exam. More are added here as their exercises are written. */
 export const SECTIONS = {
   creative: "Creative Development",
+  data: "Data",
   algorithms: "Algorithms and Programming",
 } as const;
 export type SectionId = keyof typeof SECTIONS;
@@ -116,7 +118,7 @@ function itemsOf(snippet: Snippet): Item[] {
 }
 
 // Listed by hand, because the server also uses this file and can't search folders.
-const packs = [creative, algorithms, algorithms2] as unknown as { section: SectionId; snippets: Omit<Snippet, "section">[] }[];
+const packs = [creative, data, algorithms, algorithms2] as unknown as { section: SectionId; snippets: Omit<Snippet, "section">[] }[];
 // Never remove a snippet or change an id, because saved progress refers to it.
 export const SNIPPETS: Snippet[] = packs.flatMap(({ section, snippets }) => snippets.map((s) => ({ ...s, section })));
 

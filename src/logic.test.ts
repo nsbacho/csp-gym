@@ -180,7 +180,7 @@ describe("sessions", () => {
   });
   test("without a section, a session mixes them, and results are kept for each", () => {
     const session = buildSession(emptyProgress(), "sprint", on(4), "s");
-    expect(new Set(sessionPlaces(emptyProgress(), session).map((p) => p.item.section)).size).toBe(2);
+    expect(new Set(sessionPlaces(emptyProgress(), session).map((p) => p.item.section)).size).toBeGreaterThan(1);
     const creative = main.find((i) => i.section === "creative")!;
     const progress = withAttempts(attempt(creative, 4, true), attempt(easier[0]!, 4, false));
     expect(results(progress).sections).toEqual([{ section: "creative", right: 1, total: 1 }, { section: "algorithms", right: 0, total: 1 }]);

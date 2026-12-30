@@ -1,0 +1,911 @@
+{
+  "format": "csp-1",
+  "packId": "pseudocode.data",
+  "title": "Data",
+  "language": "pseudocode",
+  "section": "data",
+  "snippets": [
+    {
+      "id": "binary-to-decimal",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Reading a binary number",
+      "topics": ["2.1"],
+      "trap": "Starting the place values at 2 instead of 1, or reading them from the wrong end.",
+      "code": [],
+      "takeaway": "From the right, the place values are 1, 2, 4, 8, 16 and so on. Add those that have a 1.",
+      "questions": [
+        {
+          "id": "value",
+          "type": "key-ideas",
+          "prompt": "Which decimal number is equal to the binary number `1101`?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "11", "why": "This reads the number from the wrong end, as `1011`. The rightmost digit is worth 1." },
+              { "text": "13", "why": "`8 + 4 + 0 + 1` is 13.", "correct": true },
+              { "text": "26", "why": "This starts with 2 at the right. The rightmost digit is worth 1." },
+              { "text": "3", "why": "This counts the ones. Each 1 is worth the value of its position." }
+            ]
+          },
+          "explanation": "The digits of `1101` are worth 8, 4, 2 and 1. There is a 1 at 8, 4 and 1, which adds up to 13."
+        }
+      ],
+      "followUp": {
+        "code": [],
+        "question": {
+          "id": "longer",
+          "type": "key-ideas",
+          "prompt": "Which decimal number is equal to the binary number `10110`?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "11", "why": "This leaves out the 0 at the end. It moves every other digit to a higher place." },
+              { "text": "13", "why": "This reads the number from the wrong end, as `01101`." },
+              { "text": "44", "why": "This starts with 2 at the right. The rightmost digit is worth 1." },
+              { "text": "22", "why": "`16 + 4 + 2` is 22.", "correct": true }
+            ]
+          },
+          "explanation": "The digits are worth 16, 8, 4, 2 and 1. There is a 1 at 16, 4 and 2, which adds up to 22."
+        }
+      }
+    },
+    {
+      "id": "which-files",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Choosing a kind of compression",
+      "topics": ["2.2"],
+      "trap": "Choosing the smallest file, although the data has to come back exactly.",
+      "intro": "Lossless compression lets you restore the original exactly. Lossy compression restores only something close to it, but usually makes files smaller.",
+      "code": [],
+      "takeaway": "Use lossless compression when every bit matters. Use lossy compression when small size or speed matters more than perfect quality.",
+      "questions": [
+        {
+          "id": "lossless",
+          "type": "key-ideas",
+          "prompt": "Which of these needs lossless compression?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Holiday photos that are sent in a chat", "why": "People hardly notice small changes in a photo, and a smaller file arrives faster." },
+              { "text": "The video of a live soccer match", "why": "Speed matters most here. A slightly less sharp picture is acceptable." },
+              { "text": "The code of a program that others will download", "why": "If even one character changes, the program may not work.", "correct": true },
+              { "text": "Background music for a website", "why": "Small losses in the sound are hard to hear, and a smaller file loads faster." }
+            ]
+          },
+          "explanation": "Pictures, video and sound are still useful with small changes. A program has to be restored exactly."
+        }
+      ],
+      "followUp": {
+        "intro": "A hospital sends X-ray pictures to a specialist. The specialist looks for very small details. The connection is slow, but there are several hours of time.",
+        "code": [],
+        "question": {
+          "id": "x-ray",
+          "type": "key-ideas",
+          "prompt": "Which is the best choice for sending the pictures?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Lossless compression, because the details must stay exact", "why": "The details matter most, and there is enough time for larger files.", "correct": true },
+              { "text": "Lossy compression, because pictures don't need to be exact", "why": "That is true for many photos, but here a lost detail could hide an illness." },
+              { "text": "Lossy compression, because the connection is slow", "why": "There are several hours of time, so speed isn't the most important thing." },
+              { "text": "No compression, because it always changes the picture", "why": "Lossless compression doesn't change the picture. It can be restored exactly." }
+            ]
+          },
+          "explanation": "Lossless compression makes the files smaller without losing anything. Lossy compression could remove what the specialist is looking for."
+        }
+      }
+    },
+    {
+      "id": "cafes-and-thefts",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Cafés and bicycle thefts",
+      "topics": ["2.3"],
+      "trap": "Taking a correlation as proof that one thing causes the other.",
+      "intro": "Data from 80 cities shows a clear pattern: the more cafés a city has, the more bicycles are stolen there.",
+      "code": [],
+      "takeaway": "A correlation shows that two things change together. It doesn't show that one causes the other.",
+      "questions": [
+        {
+          "id": "conclude",
+          "type": "key-ideas",
+          "prompt": "Which conclusion does the data support?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Opening a café leads to more bicycle thefts.", "why": "The data shows that both numbers rise together, not that one causes the other." },
+              { "text": "Cities could prevent thefts by closing cafés.", "why": "That would only work if cafés caused the thefts, and the data doesn't show that." },
+              { "text": "The data must be wrong, because cafés have nothing to do with thefts.", "why": "Two things can be correlated without a direct connection. The data can still be correct." },
+              { "text": "Both numbers may depend on something else, such as the size of the city.", "why": "Larger cities have more cafés and also more bicycles that can be stolen.", "correct": true }
+            ]
+          },
+          "explanation": "The two numbers are correlated. To find the reason, someone has to do more research, for example by comparing cities of the same size."
+        }
+      ],
+      "followUp": {
+        "intro": "A fitness app finds that people who drink more water also walk more steps each day.",
+        "code": [],
+        "question": {
+          "id": "next-step",
+          "type": "key-ideas",
+          "prompt": "The company wants to know whether drinking water makes people walk more. What should it do?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Nothing more, because the pattern in the data already proves it", "why": "The pattern would look the same if walking made people thirsty." },
+              { "text": "Collect the same data from many more users", "why": "More of the same data would show the same pattern, but not the reason for it." },
+              { "text": "Do a study in which some people are asked to drink more, and compare them", "why": "Changing one thing and comparing the groups can show whether it has an effect.", "correct": true },
+              { "text": "Show the same data in a different kind of chart", "why": "Another chart can make the pattern clearer, but it doesn't explain it." }
+            ]
+          },
+          "explanation": "A correlation leaves open which of the two causes the other, or whether something else causes both. That takes additional research."
+        }
+      }
+    },
+    {
+      "id": "enough-bits",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Numbers for every student",
+      "topics": ["2.1"],
+      "trap": "Thinking that the number of bits grows in step with the number of values.",
+      "intro": "A school gives each of its 100 students a different binary number. All of the numbers have the same number of bits.",
+      "code": [],
+      "takeaway": "With `n` bits, there are `2` to the power of `n` different values. Each extra bit doubles that number.",
+      "questions": [
+        {
+          "id": "fewest",
+          "type": "key-ideas",
+          "prompt": "What is the smallest number of bits that is enough?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "6", "why": "Six bits give only 64 different numbers." },
+              { "text": "7", "why": "Seven bits give 128 different numbers, and six give only 64.", "correct": true },
+              { "text": "8", "why": "Eight bits are enough, but seven are, too." },
+              { "text": "50", "why": "Every bit doubles the number of values, so far fewer bits are enough." }
+            ]
+          },
+          "explanation": "2, 4, 8, 16, 32, 64, 128: after seven doublings, there are at least 100 different numbers."
+        }
+      ],
+      "followUp": {
+        "intro": "A camera uses 8 bits for the brightness of each point in a picture. A new model uses 10 bits.",
+        "code": [],
+        "question": {
+          "id": "two-more",
+          "type": "key-ideas",
+          "prompt": "How many different levels of brightness can the new model store, compared with the old one?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "2 more", "why": "There are two more bits, but each of them doubles the number of levels." },
+              { "text": "2 times as many", "why": "One more bit would double the number. There are two more." },
+              { "text": "25% more", "why": "The number of bits grows by 25%, but the number of levels grows much faster." },
+              { "text": "4 times as many", "why": "Two more bits double the number twice.", "correct": true }
+            ]
+          },
+          "explanation": "Eight bits give 256 levels, and ten bits give 1,024. That is 4 times as many."
+        }
+      }
+    },
+    {
+      "id": "photo-metadata",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "What a photo file contains",
+      "topics": ["2.3"],
+      "trap": "Mixing up the data itself with the data about it.",
+      "intro": "A phone saves a photo of a dog on a beach. The file also contains other information that the phone adds.",
+      "code": [],
+      "takeaway": "Metadata is data about data. It helps to find and organize things, and changing it doesn't change the data itself.",
+      "questions": [
+        {
+          "id": "which-two",
+          "type": "key-ideas",
+          "prompt": "Which two are metadata of the photo?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "text": "The time when it was taken", "why": "This is information about the photo. It isn't part of the picture.", "correct": true },
+              { "text": "The colors of the dog's fur", "why": "The colors are part of the picture itself." },
+              { "text": "The shape of the waves", "why": "The shape can be seen in the picture, so it belongs to the data itself." },
+              { "text": "The place where it was taken", "why": "The phone stores the place next to the picture.", "correct": true }
+            ]
+          },
+          "explanation": "Time and place describe the photo from the outside. Fur and waves are what the photo shows."
+        }
+      ],
+      "followUp": {
+        "intro": "Someone deletes the date and the place from the metadata of a photo before posting it.",
+        "code": [],
+        "question": {
+          "id": "deleted",
+          "type": "key-ideas",
+          "prompt": "What happens to the picture itself?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "It becomes less sharp.", "why": "The points of the picture are stored separately from the metadata." },
+              { "text": "It can't be opened any more.", "why": "The picture doesn't need its date or place to be shown." },
+              { "text": "It stays exactly the same.", "why": "Changing or deleting metadata doesn't change the data it describes.", "correct": true },
+              { "text": "Its colors change slightly.", "why": "The colors are part of the picture itself, and nobody changed those." }
+            ]
+          },
+          "explanation": "The picture isn't changed. But without the date and place, it's harder to sort or to find later."
+        }
+      }
+    },
+    {
+      "id": "clean-first",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Four ways to write a state",
+      "topics": ["2.3"],
+      "trap": "Thinking that cleaning data means removing or guessing values, instead of making equal things look the same.",
+      "intro": "In an online form, 5,000 people typed the state they live in. The answers include \"CA\", \"Calif.\", \"california\" and \"California\". A program counts how often each answer appears.",
+      "code": [],
+      "takeaway": "Cleaning data makes it uniform without changing what it means.",
+      "questions": [
+        {
+          "id": "before",
+          "type": "key-ideas",
+          "prompt": "What should be done before counting, so that the number for California is right?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Delete every answer that isn't written as \"California\"", "why": "That removes people who do live in California, so the number would be too small." },
+              { "text": "Replace the four spellings with a single one", "why": "Then the program counts them together, and the meaning of each answer stays the same.", "correct": true },
+              { "text": "Ask 5,000 more people to fill in the form", "why": "They would write it in different ways, too." },
+              { "text": "Use only the spelling that appears most often", "why": "The other three spellings also stand for people in California." }
+            ]
+          },
+          "explanation": "To a program, the four spellings are four different answers. Cleaning the data gives them all the same spelling."
+        }
+      ],
+      "followUp": {
+        "intro": "A list holds the heights of 300 students. Most are in centimeters, some are in inches with the unit written next to them, and 12 are missing.",
+        "code": [],
+        "question": {
+          "id": "not-cleaning",
+          "type": "key-ideas",
+          "prompt": "Which of these steps changes what the data means, and should be avoided?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Converting the heights in inches to centimeters", "why": "The heights stay the same. Only the unit becomes uniform." },
+              { "text": "Writing \"cm\" in the same way everywhere", "why": "This changes only how the unit is written." },
+              { "text": "Marking the 12 missing heights as unknown", "why": "This is true, and a program can then leave them out." },
+              { "text": "Writing 0 for the 12 missing heights", "why": "This claims that 12 students are 0 cm tall. An average would come out too low.", "correct": true }
+            ]
+          },
+          "explanation": "Cleaning makes data uniform and keeps its meaning. An invented 0 is a wrong value, not a clean one."
+        }
+      }
+    },
+    {
+      "id": "add-a-zero",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "One more digit on the right",
+      "topics": ["2.1"],
+      "trap": "Thinking of decimal numbers, where a 0 at the end multiplies by 10.",
+      "intro": "`B` is a binary number greater than 0. A second number is made by writing one more 0 at the right end of `B`. For example, `101` becomes `1010`.",
+      "code": [],
+      "takeaway": "In binary, each step to the left doubles the value of a digit. A 0 added at the right end doubles the whole number.",
+      "questions": [
+        {
+          "id": "compare",
+          "type": "key-ideas",
+          "prompt": "How does the value of the second number compare with the value of `B`?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "It is the same.", "why": "The new digit is 0, but it moves all the others to places that are worth more." },
+              { "text": "It is greater by 1.", "why": "Adding 1 would change the last digits. A new digit moves every other digit one place to the left." },
+              { "text": "It is 2 times as large.", "why": "Every digit moves one place to the left, where it is worth twice as much.", "correct": true },
+              { "text": "It is 10 times as large.", "why": "That is what happens in decimal. In binary, neighboring places differ by a factor of 2." }
+            ]
+          },
+          "explanation": "`101` is 5 and `1010` is 10. Each digit moves to a place with twice the value, so the whole number doubles.",
+          "deeper": {
+            "prompt": "How can you tell from the last digit of a binary number whether it is even or odd? Answer in one sentence, with the reason.",
+            "answer": {
+              "kind": "explain",
+              "model": "If the last digit is 1, the number is odd, because the last place is worth 1 and all the other places are worth even amounts.",
+              "lookFor": ["Did you say that 0 at the end means even and 1 means odd?", "Did you say that all places except the last are worth an even amount?"],
+              "slips": [{ "says": "It is even if it has an even number of ones.", "why": "`101` has two ones, but it is 5, which is odd. Only the last digit decides." }]
+            }
+          }
+        }
+      ],
+      "followUp": {
+        "intro": "A binary number greater than 0 ends in `00`. A second number is made by removing these two digits. For example, `10100` becomes `101`.",
+        "code": [],
+        "question": {
+          "id": "remove-two",
+          "type": "key-ideas",
+          "prompt": "How does the value of the second number compare with the first?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "It is one fourth as large.", "why": "Each digit moves two places to the right, and each step halves its value.", "correct": true },
+              { "text": "It is half as large.", "why": "Removing one 0 would halve it. Two are removed." },
+              { "text": "It is one hundredth as large.", "why": "That is what happens in decimal. In binary, each step is a factor of 2." },
+              { "text": "It is the same.", "why": "The zeros themselves are worth nothing, but without them the other digits are worth less." }
+            ]
+          },
+          "explanation": "`10100` is 20 and `101` is 5. Two steps to the right halve the value twice."
+        }
+      }
+    },
+    {
+      "id": "decimal-to-binary",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Writing a number in binary",
+      "topics": ["2.1"],
+      "trap": "Finding the right place values but leaving out the zeros between them.",
+      "code": [],
+      "takeaway": "To write a number in binary, take out the largest place values first, and write a 0 for each place you don't use.",
+      "questions": [
+        {
+          "id": "which",
+          "type": "key-ideas",
+          "prompt": "Which binary number is equal to the decimal number 25?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "`111`", "why": "25 is made of three place values, 16, 8 and 1, but the unused places need a 0." },
+              { "text": "`10011`", "why": "This is `16 + 2 + 1`, which is 19. The ones are in the wrong places." },
+              { "text": "`11010`", "why": "This is `16 + 8 + 2`, which is 26." },
+              { "text": "`11001`", "why": "`16 + 8 + 1` is 25, with a 0 for 4 and for 2.", "correct": true }
+            ]
+          },
+          "explanation": "The largest place value in 25 is 16, which leaves 9. That is 8 and 1. The places for 4 and 2 get a 0."
+        }
+      ],
+      "followUp": {
+        "code": [],
+        "question": {
+          "id": "forty",
+          "type": "key-ideas",
+          "prompt": "Which binary number is equal to the decimal number 40?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "`11`", "why": "This leaves out the zeros. `11` is only 3." },
+              { "text": "`101000`", "why": "`32 + 8` is 40, with zeros in all the other places.", "correct": true },
+              { "text": "`100100`", "why": "This is `32 + 4`, which is 36." },
+              { "text": "`10100`", "why": "This is `16 + 4`, which is 20, half of 40." }
+            ]
+          },
+          "explanation": "40 is `32 + 8`. The places are 32, 16, 8, 4, 2 and 1, so the digits are 1, 0, 1, 0, 0 and 0."
+        }
+      }
+    },
+    {
+      "id": "who-answers",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "A survey about the internet",
+      "topics": ["2.3"],
+      "trap": "Thinking that a larger amount of data removes bias.",
+      "intro": "A town wants to know how many households have no internet at home. It puts a survey on its website and gets 400 answers. According to them, 99% of the households have internet.",
+      "code": [],
+      "takeaway": "Bias comes from how the data is collected. More data from the same source has the same bias.",
+      "questions": [
+        {
+          "id": "improve",
+          "type": "key-ideas",
+          "prompt": "What would improve the result most?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Leaving the survey on the website until there are 4,000 answers", "why": "People without internet still can't easily answer, so the same bias remains." },
+              { "text": "Offering a prize for each answer on the website", "why": "This brings more answers, but only from people who can reach the website." },
+              { "text": "Sending the survey by mail to households chosen at random", "why": "Now households without internet have the same chance to answer.", "correct": true },
+              { "text": "Asking each visitor of the website to answer twice", "why": "The same people would give the same answers." }
+            ]
+          },
+          "explanation": "The survey reaches mostly people who have internet, so its result is biased. Only another way of collecting the answers can change that."
+        }
+      ],
+      "followUp": {
+        "intro": "A phone app asks its users how often they exercise. The app is made for runners. It has data from 2 million people.",
+        "code": [],
+        "question": {
+          "id": "millions",
+          "type": "key-ideas",
+          "prompt": "Can the company use this data to say how often adults in general exercise?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Yes, because 2 million people is more than enough", "why": "The number is large, but all of them chose an app for runners." },
+              { "text": "No, because people who use this app probably exercise more than others", "why": "The data comes from a group that isn't like adults in general.", "correct": true },
+              { "text": "No, because a phone can't store the data of so many people", "why": "The data doesn't have to be on one phone, and storage isn't the problem here." },
+              { "text": "Yes, if the company first removes spelling mistakes from the data", "why": "Cleaning makes the data uniform. It doesn't change who is in it." }
+            ]
+          },
+          "explanation": "The app attracts people who run. However many of them there are, they don't represent all adults."
+        }
+      }
+    },
+    {
+      "id": "same-bits",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Eight bits, two meanings",
+      "topics": ["2.1"],
+      "trap": "Thinking that bits carry their meaning in themselves.",
+      "intro": "The bits `01000001` are in a computer's memory. One program displays them as the number 65. Another displays them as the letter A.",
+      "code": [],
+      "takeaway": "Bits have no meaning of their own. The program that reads them decides whether they are a number, a letter or a color.",
+      "questions": [
+        {
+          "id": "how",
+          "type": "key-ideas",
+          "prompt": "How is this possible?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Each program interprets the same bits in its own way.", "why": "Bits are only zeros and ones. What they stand for depends on the context.", "correct": true },
+              { "text": "One of the two programs has an error.", "why": "Both can be right. Numbers and letters are both stored as bits." },
+              { "text": "The bits change when the second program reads them.", "why": "Reading doesn't change the bits. Both programs find the same ones." },
+              { "text": "The computer stores the letter A next to the number.", "why": "Only the eight bits are stored. The letter comes from how they are read." }
+            ]
+          },
+          "explanation": "The same sequence of bits can represent different kinds of data. The context decides which."
+        }
+      ],
+      "followUp": {
+        "intro": "Someone opens a picture file with a program for editing text. The screen fills with strange letters and symbols. The file wasn't changed.",
+        "code": [],
+        "question": {
+          "id": "strange-letters",
+          "type": "key-ideas",
+          "prompt": "What is the best explanation?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The picture contains text that is normally invisible.", "why": "The bits describe colors. They only look like text to a program that reads them as text." },
+              { "text": "The file was damaged when it was opened.", "why": "The file wasn't changed. A picture program would still show the picture." },
+              { "text": "Pictures aren't stored as bits, so the program has to guess.", "why": "Everything in a computer is stored as bits, also pictures." },
+              { "text": "The program treats the bits of the picture as characters.", "why": "It reads groups of bits as letters, although they were meant as colors.", "correct": true }
+            ]
+          },
+          "explanation": "The bits are the same in both programs. The text editor interprets them as characters instead of colors."
+        }
+      }
+    },
+    {
+      "id": "run-lengths",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "Counting repeated letters",
+      "topics": ["2.2"],
+      "trap": "Thinking that a compression algorithm makes every input shorter.",
+      "intro": "An algorithm compresses text by replacing each run of the same letter with its length and the letter. `AAAABBC` becomes `4A2B1C`. Assume that every letter and every digit takes the same amount of space.",
+      "code": [],
+      "takeaway": "Compression works by using repetition. How much it saves depends on the data and on the algorithm, and it can even save nothing.",
+      "questions": [
+        {
+          "id": "longer",
+          "type": "key-ideas",
+          "prompt": "Which of these texts becomes longer than it was?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "`AAAAAA`", "why": "This becomes `6A`, which is 2 characters instead of 6." },
+              { "text": "`AAABBB`", "why": "This becomes `3A3B`, which is 4 characters instead of 6." },
+              { "text": "`AABB`", "why": "This becomes `2A2B`, which has the same length." },
+              { "text": "`ABCABC`", "why": "This becomes `1A1B1C1A1B1C`, which is 12 characters instead of 6.", "correct": true }
+            ]
+          },
+          "explanation": "The algorithm needs two characters for each run. It saves space only when the runs are longer than two letters on average."
+        }
+      ],
+      "followUp": {
+        "intro": "Two pictures have the same number of points and the same size before compression. One shows a black circle on a white background. The other shows thousands of points in random colors. Both are compressed with the same lossless algorithm.",
+        "code": [],
+        "question": {
+          "id": "circle",
+          "type": "key-ideas",
+          "prompt": "Which result is most likely?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Both files get the same size, because the algorithm is the same.", "why": "The amount saved also depends on how much repetition there is in the data." },
+              { "text": "The file with the circle gets smaller than the other one.", "why": "Large areas of one color repeat the same values, and that can be written briefly.", "correct": true },
+              { "text": "The file with the random colors gets smaller, because it has no large areas.", "why": "Without repetition, there is little that the algorithm can shorten." },
+              { "text": "Neither file gets smaller, because lossless algorithms keep everything.", "why": "They keep all the information, but they can write repeated values in fewer bits." }
+            ]
+          },
+          "explanation": "The circle picture has long stretches of white and black. Random colors have almost no repetition, so there is little to save."
+        }
+      }
+    },
+    {
+      "id": "sound-samples",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Recording a voice",
+      "topics": ["2.1"],
+      "trap": "Thinking that a digital recording holds every moment of an analog signal.",
+      "intro": "To record a voice, a computer measures the sound at regular intervals and stores each measurement with a fixed number of bits.",
+      "code": [],
+      "takeaway": "Digital data approximates an analog signal by samples. More samples and more bits for each come closer to it, but need more space.",
+      "questions": [
+        {
+          "id": "closer",
+          "type": "key-ideas",
+          "prompt": "Which two changes bring the recording closer to the real sound?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "text": "Waiting longer between the measurements", "why": "Then more of the changes between two measurements are missed." },
+              { "text": "Measuring the sound more often", "why": "More samples follow the changes in the sound more closely.", "correct": true },
+              { "text": "Using more bits for each measurement", "why": "With more bits, each measurement can be stored more exactly.", "correct": true },
+              { "text": "Storing the file on a faster disk", "why": "The speed of the disk changes how fast the file is read, not what is in it." }
+            ]
+          },
+          "explanation": "The recording is made of samples. It gets closer to the sound with more of them, and with more exact ones."
+        }
+      ],
+      "followUp": {
+        "intro": "A weather station stores the temperature once an hour. At 2:00 it stores 18 degrees, and at 3:00 it stores 20 degrees.",
+        "code": [],
+        "question": {
+          "id": "between",
+          "type": "key-ideas",
+          "prompt": "What does the stored data say about the temperature at 2:30?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Nothing certain, because it wasn't measured then", "why": "It was probably near 19, but a sample tells only about its own moment.", "correct": true },
+              { "text": "It was exactly 19 degrees.", "why": "That is a reasonable guess, but the temperature doesn't have to rise evenly." },
+              { "text": "It was still 18 degrees.", "why": "The stored value stays at 18 until the next measurement, but the real temperature changes smoothly." },
+              { "text": "It can't have been above 20 degrees.", "why": "It could have gone above 20 and back down between the two measurements." }
+            ]
+          },
+          "explanation": "The temperature is analog: it changes smoothly all the time. The station keeps only samples of it, so what happens in between is lost."
+        }
+      }
+    },
+    {
+      "id": "compare-bases",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "Three numbers in order",
+      "topics": ["2.1"],
+      "trap": "Comparing binary and decimal numbers by their digits.",
+      "code": [],
+      "intro": "Two of these numbers are in binary: binary `1011`, decimal 13 and binary `1001`.",
+      "takeaway": "Before you compare numbers in different bases, write them in the same base.",
+      "questions": [
+        {
+          "id": "order",
+          "type": "key-ideas",
+          "prompt": "Which list shows them from smallest to largest?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Decimal 13, binary `1001`, binary `1011`", "why": "This compares the digits as if all three were decimal. Binary `1001` is only 9." },
+              { "text": "Binary `1011`, binary `1001`, decimal 13", "why": "Binary `1011` is 11 and `1001` is 9, so these two are the wrong way around." },
+              { "text": "Binary `1001`, binary `1011`, decimal 13", "why": "In decimal, these are 9, 11 and 13.", "correct": true },
+              { "text": "Binary `1001`, decimal 13, binary `1011`", "why": "Binary `1011` is 11, which is less than 13." }
+            ]
+          },
+          "explanation": "Binary `1001` is `8 + 1`, which is 9. Binary `1011` is `8 + 2 + 1`, which is 11. Both are less than 13."
+        }
+      ],
+      "followUp": {
+        "code": [],
+        "question": {
+          "id": "greater",
+          "type": "key-ideas",
+          "prompt": "Which binary number is greater than the decimal number 20?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "`1111`", "why": "This is `8 + 4 + 2 + 1`, which is 15. Four ones are still less than `10000`, which is 16." },
+              { "text": "`10011`", "why": "This is `16 + 2 + 1`, which is 19." },
+              { "text": "`10100`", "why": "This is `16 + 4`, which is exactly 20, so it isn't greater." },
+              { "text": "`10110`", "why": "This is `16 + 4 + 2`, which is 22.", "correct": true }
+            ]
+          },
+          "explanation": "In decimal, the four numbers are 15, 19, 20 and 22. Only 22 is greater than 20."
+        }
+      }
+    },
+    {
+      "id": "two-tables",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "A library's two tables",
+      "topics": ["2.3", "2.4"],
+      "trap": "Thinking that a question can be answered because each table holds a part of it, without checking what connects them.",
+      "intro": "A library has two tables. The first has a row for each loan, with the book's title, the date and the member number. The second has a row for each member, with the member number and the age.",
+      "code": [],
+      "takeaway": "Data from two sources can answer more questions than either alone, if a value such as an ID connects them.",
+      "questions": [
+        {
+          "id": "both",
+          "type": "key-ideas",
+          "prompt": "Which question can be answered only by combining the two tables?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Which book was borrowed most often last year?", "why": "The first table is enough. It has the titles and the dates." },
+              { "text": "How many members are younger than 18?", "why": "The second table is enough. It has every member's age." },
+              { "text": "Which books do members under 18 borrow most often?", "why": "The titles are in the first table and the ages in the second. The member number connects them.", "correct": true },
+              { "text": "Which books do members recommend to their friends?", "why": "Neither table says anything about recommendations, so combining them doesn't help." }
+            ]
+          },
+          "explanation": "For each loan, a program can look up the member number in the second table to find the age. Neither table has both the title and the age."
+        }
+      ],
+      "followUp": {
+        "intro": "A city has two tables. The first lists each bus trip, with the route number and the number of passengers. The second lists rainfall for each day.",
+        "code": [],
+        "question": {
+          "id": "missing-link",
+          "type": "key-ideas",
+          "prompt": "The city wants to know whether more people take the bus on rainy days. What is missing?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "The names of the passengers", "why": "The question is about how many people take the bus, not who they are." },
+              { "text": "The date of each bus trip", "why": "Without it, a program can't tell which trips were on rainy days.", "correct": true },
+              { "text": "The amount of rain on each route", "why": "The rainfall for each day is enough to know which days were rainy." },
+              { "text": "Nothing, because there is data on both passengers and rain", "why": "There is data on both, but nothing connects a trip with a day." }
+            ]
+          },
+          "explanation": "The tables need something in common. With a date for each trip, a program could match the passengers with the rain on that day."
+        }
+      }
+    },
+    {
+      "id": "zipped-file",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "A smaller file",
+      "topics": ["2.2"],
+      "trap": "Thinking that fewer bits always mean less information.",
+      "intro": "A text file of 10 megabytes is compressed with a lossless algorithm. The new file has 4 megabytes.",
+      "code": [],
+      "takeaway": "Lossless compression writes the same information in fewer bits. After lossy compression, what was removed can't be brought back.",
+      "questions": [
+        {
+          "id": "true-of-it",
+          "type": "key-ideas",
+          "prompt": "Which two statements are true?",
+          "answer": {
+            "kind": "choice",
+            "pick": 2,
+            "options": [
+              { "text": "Some of the text is missing from the new file.", "why": "Lossless means that nothing is lost. The same text is written in fewer bits." },
+              { "text": "The original file can be restored exactly.", "why": "That is what lossless compression guarantees.", "correct": true },
+              { "text": "Every file of 10 megabytes would shrink to 4 megabytes.", "why": "The result depends on how much repetition a file has, so other files would shrink more or less." },
+              { "text": "The new file takes less time to send.", "why": "It has fewer bits, so it is sent faster over the same connection.", "correct": true }
+            ]
+          },
+          "explanation": "The file has fewer bits but the same information. The exact text comes back when it is restored."
+        }
+      ],
+      "followUp": {
+        "intro": "A photo is saved with strong lossy compression, and the original is deleted. Later, the owner wants to print the photo in the original quality.",
+        "code": [],
+        "question": {
+          "id": "bring-back",
+          "type": "key-ideas",
+          "prompt": "What can the owner do?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Save the photo again with lossless compression", "why": "This keeps what is still there. It can't bring back what was already removed." },
+              { "text": "Undo the compression, because compression can always be reversed", "why": "Only lossless compression can be reversed exactly." },
+              { "text": "Print it with the quality it has now, because the lost details are gone", "why": "Lossy compression removes information, and the original no longer exists.", "correct": true },
+              { "text": "Store the photo with more bits, so that the details come back", "why": "More bits make the file larger, but nobody can know what the removed details were." }
+            ]
+          },
+          "explanation": "Lossy compression keeps only an approximation of the photo. Without the original, the exact picture can't be restored."
+        }
+      }
+    },
+    {
+      "id": "keep-change-combine",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "What a program does with a list",
+      "topics": ["2.4"],
+      "trap": "Mixing up filtering, which leaves elements out, with transforming, which changes each one.",
+      "intro": "A program gets a list of the prices of 200 products. It makes a new list in which each price is 5% higher.",
+      "code": [],
+      "takeaway": "Transforming changes every element, filtering keeps only some of them, and combining makes one result out of many.",
+      "questions": [
+        {
+          "id": "which",
+          "type": "key-ideas",
+          "prompt": "Which word describes what the program does with the data?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Filtering", "why": "Then some prices would be left out. The new list still has 200." },
+              { "text": "Transforming", "why": "Every element is changed in the same way.", "correct": true },
+              { "text": "Combining", "why": "Then many prices would be turned into one result, such as their sum." },
+              { "text": "Cleaning", "why": "Cleaning makes data uniform without changing its meaning. Here the prices really change." }
+            ]
+          },
+          "explanation": "The program applies the same change to each element, and the number of elements stays the same."
+        }
+      ],
+      "followUp": {
+        "intro": "A spreadsheet has a row for each of the 900 students in a school.",
+        "code": [],
+        "question": {
+          "id": "filter",
+          "type": "key-ideas",
+          "prompt": "Which of these tasks is an example of filtering?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Finding the average age of all students", "why": "This combines all the ages into one number." },
+              { "text": "Adding a parent's email address to each row", "why": "This transforms every row. None is left out." },
+              { "text": "Showing the number of students in each grade in a bar chart", "why": "This combines the rows of each grade and visualizes the results." },
+              { "text": "Making a list of only the students who take the bus", "why": "Some rows are kept and the others are left out.", "correct": true }
+            ]
+          },
+          "explanation": "Filtering chooses the rows that fit a condition. Here the condition is that the student takes the bus."
+        }
+      }
+    },
+    {
+      "id": "filter-then-sort",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "Looking for a song",
+      "topics": ["2.4"],
+      "trap": "Thinking that the order of processing steps makes no difference.",
+      "intro": "A program works on this table. First it keeps only the songs from after 2015. Then it sorts them from most to fewest plays. Then it displays the title in the first row.",
+      "table": [["Title", "Year", "Plays"], ["Harbor", "2012", "900"], ["Lantern", "2019", "640"], ["Orbit", "2021", "710"], ["Tides", "2016", "480"]],
+      "code": [],
+      "takeaway": "Each step works on the result of the step before it, so the order of filtering, sorting and choosing matters.",
+      "questions": [
+        {
+          "id": "title",
+          "type": "key-ideas",
+          "prompt": "Which title does the program display?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Harbor", "why": "This song has the most plays, but it is from 2012, so the first step leaves it out." },
+              { "text": "Lantern", "why": "This is the first row after filtering, but the program sorts before it displays a title." },
+              { "text": "Orbit", "why": "Three songs are left after filtering, and this one has the most plays.", "correct": true },
+              { "text": "Tides", "why": "This one has the fewest plays. The program sorts from most to fewest." }
+            ]
+          },
+          "explanation": "Filtering leaves Lantern, Orbit and Tides. Sorted by plays, Orbit comes first with 710."
+        }
+      ],
+      "followUp": {
+        "intro": "Program A keeps the two songs with the most plays, and then leaves out those from 2015 or earlier. Program B first leaves out the songs from 2015 or earlier, and then keeps the two with the most plays.",
+        "table": [["Title", "Year", "Plays"], ["Harbor", "2012", "900"], ["Lantern", "2019", "640"], ["Orbit", "2021", "710"], ["Tides", "2016", "480"]],
+        "code": [],
+        "question": {
+          "id": "two-orders",
+          "type": "comparing-solutions",
+          "prompt": "Which songs are left at the end?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "A: Orbit. B: Orbit and Lantern.", "why": "In A, Harbor takes one of the two places before it is left out. In B, both places go to newer songs.", "correct": true },
+              { "text": "A: Orbit and Lantern. B: Orbit and Lantern.", "why": "The order matters. A chooses its two songs before it looks at the year." },
+              { "text": "A: Orbit and Lantern. B: Orbit.", "why": "This is the other way around. A has already used one place for Harbor." },
+              { "text": "A: Harbor and Orbit. B: Orbit and Lantern.", "why": "Harbor is from 2012, so the second step of A leaves it out." }
+            ]
+          },
+          "explanation": "A keeps Harbor and Orbit, and then removes Harbor. B removes Harbor first, and then keeps Orbit and Lantern."
+        }
+      }
+    },
+    {
+      "id": "small-difference",
+      "status": "draft",
+      "difficulty": "medium",
+      "title": "A sum that is slightly off",
+      "topics": ["2.1"],
+      "trap": "Thinking that computers store every decimal number exactly.",
+      "intro": "In a certain programming language, a program adds 0.1 and 0.2. It displays 0.30000000000000004.",
+      "code": [],
+      "takeaway": "With a fixed number of bits, many decimal numbers can only be stored approximately. Small round-off errors are the result.",
+      "questions": [
+        {
+          "id": "reason",
+          "type": "key-ideas",
+          "prompt": "What is the reason?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "An overflow error, because the result is too large", "why": "0.3 is far from the largest number that can be stored." },
+              { "text": "A logic error, because the program uses the wrong algorithm", "why": "Adding the two numbers is right. The difference comes from how they are stored." },
+              { "text": "A round-off error, because the numbers are stored approximately", "why": "Some numbers, such as 0.1, have no exact form in a fixed number of bits.", "correct": true },
+              { "text": "A sampling error, because the numbers are measured too rarely", "why": "Nothing is measured here. The two numbers are written in the program." }
+            ]
+          },
+          "explanation": "The computer stores a number that is very close to 0.1, and another that is very close to 0.2. The tiny differences show up in the sum."
+        }
+      ],
+      "followUp": {
+        "intro": "In the same language, a program adds 0.1 to a total again and again. It should stop when the total is equal to 1, but it never stops.",
+        "code": [],
+        "question": {
+          "id": "never-equal",
+          "type": "key-ideas",
+          "prompt": "Which change is most likely to make it stop at the right point?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Using a faster computer", "why": "The total takes the same values on a faster computer." },
+              { "text": "Starting the total at 0.1 instead of 0", "why": "The total still grows in steps that aren't exactly 0.1." },
+              { "text": "Displaying the total with more decimals", "why": "This shows the small difference, but the total is still not equal to 1." },
+              { "text": "Stopping when the total is very close to 1 or above it", "why": "Then a tiny round-off error doesn't matter.", "correct": true }
+            ]
+          },
+          "explanation": "Because of round-off errors, the total passes 1 without being exactly equal to it. Checking for a range instead of an exact value avoids the problem."
+        }
+      }
+    },
+    {
+      "id": "too-much-data",
+      "status": "draft",
+      "difficulty": "easy",
+      "title": "Data that doesn't fit",
+      "topics": ["2.3"],
+      "trap": "Thinking that a system that works for a small data set works in the same way for any size.",
+      "intro": "A program on one laptop looks for patterns in the sales of a single store. It takes a few minutes. The company now wants to use it for all 6,000 stores at once, and the laptop can't store or process so much data.",
+      "code": [],
+      "takeaway": "A system is scalable if it can grow with the amount of data. Very large data sets may need many computers working in parallel.",
+      "questions": [
+        {
+          "id": "solve",
+          "type": "key-ideas",
+          "prompt": "Which change is most likely to solve the problem?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "Dividing the work among many computers that run at the same time", "why": "Each one processes a part of the data, so together they can handle it.", "correct": true },
+              { "text": "Displaying the results in a chart instead of a table", "why": "This changes how the results look, not how much data has to be processed." },
+              { "text": "Letting the program run overnight on the same laptop", "why": "More time doesn't help, because the laptop can't even store all of the data." },
+              { "text": "Cleaning the data of the first store again", "why": "Clean data is useful, but the problem is the amount of data from all the stores." }
+            ]
+          },
+          "explanation": "The data is too large for a single computer. A parallel system can grow by adding more computers."
+        }
+      ],
+      "followUp": {
+        "intro": "A city measures the traffic at one crossing for one hour. A second project measures it at 200 crossings for a year.",
+        "code": [],
+        "question": {
+          "id": "larger-set",
+          "type": "key-ideas",
+          "prompt": "Which is an advantage of the larger data set?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              { "text": "It is less likely to contain wrong values.", "why": "More measurements bring more chances for missing or wrong values, not fewer." },
+              { "text": "It can show how traffic changes over the year.", "why": "The size of a data set affects how much can be learned from it.", "correct": true },
+              { "text": "It is easier to process on a single computer.", "why": "It is harder, because there is far more to store and to process." },
+              { "text": "It takes less work to clean.", "why": "There is more data to check and make uniform, so it takes more work." }
+            ]
+          },
+          "explanation": "One hour at one crossing can't show how traffic changes with the season or the place. The larger data set can, but it takes more work to process."
+        }
+      }
+    }
+  ]
+}
