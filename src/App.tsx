@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { AnswerForm, isOneLine } from "./AnswerForm";
 import { chatText, describeAnswer, flagsText } from "./chat";
 import { HomeTitle } from "./HomeTitle";
@@ -12,8 +12,8 @@ import {
 import { type AiState, AskBox, Badge, Feedback, Thinking } from "./FeedbackView";
 import { type Answer, emptyAnswer, isIncomplete, type Verdict } from "./marking";
 import {
-  answeredSoFar, type Attempt, buildSession, draftKey, isFollowUp, isOpen, isRated, itemOf, latest, mistakes, type Mode, MODES, openSession, overall, type Progress, results,
-  REVIEW_AFTER_DAYS, reviewIds, type Review as DueReview, reviews, sessionPlaces, type SessionPlace, sessionResult, submit, unfinished, wouldBeReview,
+  answeredSoFar, type Attempt, breakdown, buildSession, draftKey, EXAM_SECONDS, isFollowUp, isOpen, isRated, itemOf, latest, mistakes, type Mode, MODES, openSession, overall, type Progress, results,
+  REVIEW_AFTER_DAYS, reviewIds, type Review as DueReview, reviews, type Session, sessionPlaces, type SessionPlace, sessionResult, submit, unfinished, wouldBeReview,
 } from "./progress";
 import { feedbackPad, forgetFeedbackNotes, hasInk, moveNotes, questionPad, readNotes } from "./scratch";
 import { type Choice, isBackReworded, opinionOf, setOpinion } from "./opinions";
@@ -135,7 +135,7 @@ function Page({ title, eyebrow, up, children }: { title: string; eyebrow?: strin
 }
 
 /** A question or its feedback. It is wider than the other pages, with icons in place of most words. */
-function QuestionPage({ title, eyebrow, place, up, flags, children }: { title: string; eyebrow: string; place?: string; up: Up; flags?: { update: Update; item: Item }; children: ReactNode }) {
+function QuestionPage({ title, eyebrow, place, up, flags, children }: { title: string; eyebrow: string; place?: ReactNode; up: Up; flags?: { update: Update; item: Item }; children: ReactNode }) {
   useEffect(() => { document.title = `${title} · CSP Gym`; }, [title]);
   const [flagging, setFlagging] = useState<"no" | "open" | "saved">("no");
   return (
@@ -190,7 +190,7 @@ function Home({ progress }: ScreenProps) {
               </a>
               <a href="#/practice" className="main-choice">
                 <strong>Practice</strong>
-                <span>{unfinished(progress) ? "1 answer to rate" : open ? placeOf(progress, open.next.item) : "Sprint or Strength"}</span>
+                <span>{unfinished(progress) ? "1 answer to rate" : open ? placeOf(progress, open.next.item) : "Three ways to train"}</span>
               </a>
               <a href="#/stats">
                 <strong>Stats</strong>
@@ -219,6 +219,11 @@ function PracticeStart({ progress, update }: ScreenProps) {
     update((p) => ({ ...p, session }));
     go(pathTo(sessionPlaces(progress, session)[0]!));
   };
+  const end = ({ id, mode }: Session) => {
+    const answered = progress.attempts.some((a) => a.session?.id === id);
+    update(({ session: _ended, ...p }) => p);
+    if (mode === "endurance" && answered) go(`/session/${id}`);
+  };
   return (
     <Page title="Practice">
       {unrated && (
@@ -231,12 +236,12 @@ function PracticeStart({ progress, update }: ScreenProps) {
       {open && (
         <section className="card">
           <h2>{placeOf(progress, open.next.item)}</h2>
-          <SessionList places={open.places} next={open.next} />
+          <SessionList places={open.places} next={open.next} hidden={open.session.mode === "endurance"} long={open.session.mode === "endurance"} />
           <div className="actions">
             <button type="button" className="primary" onClick={() => go(pathTo(open.next))}>{open.places.some((p) => p.attempt) ? "Next question" : "Start"}</button>
-            <button type="button" className="quiet" onClick={() => update(({ session: _ended, ...p }) => p)}>End this {MODES[open.session.mode].name.toLowerCase()} session</button>
+            <button type="button" className="quiet" onClick={() => end(open.session)}>End this {MODES[open.session.mode].name.toLowerCase()} session</button>
           </div>
-          <p className="state">If you end it, the answers you have given are kept.</p>
+          <p className="state">{open.session.mode === "endurance" ? "If you end it, you get the feedback on what you have answered so far." : "If you end it, the answers you have given are kept."}</p>
         </section>
       )}
       {!open && (
@@ -249,15 +254,15 @@ function PracticeStart({ progress, update }: ScreenProps) {
           <p className="state">{done} of {total} questions answered</p>
           <ul className="list">
             {(Object.keys(MODES) as Mode[]).map((mode) => {
-              const empty = buildSession(progress, mode, now, "", section).items.length === 0;
+              const size = buildSession(progress, mode, now, "", section).items.length;
+              const empty = size === 0;
               return (
                 <li key={mode}>
-                  <div><strong>{MODES[mode].name}</strong><span>{empty ? "Nothing left for today. What you missed comes back tomorrow." : MODES[mode].about}</span></div>
+                  <div><strong>{MODES[mode].name}</strong><span>{empty ? "Nothing left for today. What you missed comes back tomorrow." : mode === "endurance" ? `${size} easy to medium questions at exam pace, about ${Math.ceil(size * EXAM_SECONDS / 60)} minutes. Feedback at the end.` : MODES[mode].about}</span></div>
                   <button type="button" className="primary" disabled={empty} onClick={() => start(mode)}>Start<span className="unseen"> {MODES[mode].name}</span></button>
                 </li>
               );
             })}
-            <li><div><strong>Endurance</strong><span>Many questions in a row, at exam speed</span></div><span className="state">Coming later</span></li>
           </ul>
         </section>
       )}
@@ -265,12 +270,13 @@ function PracticeStart({ progress, update }: ScreenProps) {
   );
 }
 
-/** The questions of a session and how they went. With `id`, each answer is a link that leads back to the session's results. */
-const SessionList = ({ places, next, id }: { places: SessionPlace[]; next?: SessionPlace; id?: string }) => (
+/** The questions of a session and how they went. With `id`, each answer is a link that leads back to the session's results.
+ * `hidden` keeps back how they went. `long` lists have the titles, because the kinds of questions repeat. */
+const SessionList = ({ places, next, id, hidden, long }: { places: SessionPlace[]; next?: SessionPlace; id?: string; hidden?: boolean; long?: boolean }) => (
   <ol className="round">{places.map(({ item, attempt }) => (
     <li key={draftKey(item)} className={item === next?.item ? "next" : undefined}>
-      {attempt && id ? <a href={`#/review/${attempt.id}/session-${id}`}>{TYPES[item.type]}</a> : <span>{TYPES[item.type]}</span>}
-      {attempt ? isRated(attempt, item) ? <Badge verdict={overall(attempt)} /> : <span className="state">Needs rating</span>
+      {attempt && id ? <a href={`#/review/${attempt.id}/session-${id}`}>{long ? item.title : TYPES[item.type]}</a> : <span>{long ? item.title : TYPES[item.type]}</span>}
+      {attempt ? hidden ? <span className="state">Answered</span> : isRated(attempt, item) ? <Badge verdict={overall(attempt)} /> : <span className="state">Needs rating</span>
         : item === next?.item ? <span className="state">Next</span> : id ? <span className="state">Not answered</span> : null}
     </li>
   ))}</ol>
@@ -289,6 +295,34 @@ const Prompt = ({ question, id }: { question: Question; id?: string }) => (
   </>
 );
 
+/** Counts the seconds that the screen has been open and visible. A device that sleeps doesn't count. */
+function useTimeOnScreen() {
+  const seconds = useRef(0);
+  useEffect(() => {
+    let last = Date.now();
+    const tick = () => {
+      const now = Date.now();
+      if (!document.hidden) seconds.current += Math.min((now - last) / 1000, 2);
+      last = now;
+    };
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return seconds;
+}
+
+/** How much of the time that the exam would give for the session is left. In whole minutes, so that it doesn't distract. */
+function TimeLeft({ progress, session, seconds }: { progress: Progress; session: Session; seconds: RefObject<number> }) {
+  const before = (sessionResult(progress, session.id)?.seconds ?? 0);
+  const left = () => Math.ceil((session.items.length * EXAM_SECONDS - before - seconds.current) / 60);
+  const [minutes, setMinutes] = useState(left);
+  useEffect(() => {
+    const timer = setInterval(() => setMinutes(left()), 1000);
+    return () => clearInterval(timer);
+  });
+  return <span className="time-left">, {minutes > 0 ? `${minutes} min left` : `${1 - minutes} min over`}</span>;
+}
+
 function Practice({ progress, update, item, asReview }: ScreenProps & { item: Item; asReview: boolean }) {
   const key = draftKey(item);
   const draft = progress.drafts[key] ?? {};
@@ -303,6 +337,8 @@ function Practice({ progress, update, item, asReview }: ScreenProps & { item: It
   // In a strength session, saying how you got the answer is part of the exercise.
   const [session] = useState(() => (progress.session && sessionPlaces(progress, progress.session).some((p) => p.item === item && !p.attempt) ? progress.session : undefined));
   const mustThink = session?.mode === "strength";
+  const timed = session?.mode === "endurance";
+  const seconds = useTimeOnScreen();
   // Another device may answer this question while it is open here.
   const [known] = useState(() => latest(progress, item)?.id);
   const [sent, setSent] = useState(false);
@@ -310,14 +346,16 @@ function Practice({ progress, update, item, asReview }: ScreenProps & { item: It
   const elsewhere = !sent && newest && newest.id !== known ? newest : undefined;
   const send = () => {
     setSent(true);
-    const attempt = submit(item, answers, new Date(), crypto.randomUUID(), thoughts, review, session);
+    const attempt = { ...submit(item, answers, new Date(), crypto.randomUUID(), thoughts, review, session), ...(timed && { seconds: Math.round(seconds.current) }) };
     update((p) => {
       const { [key]: _sent, ...drafts } = p.drafts;
       const { [key]: _alsoSent, ...otherThoughts } = p.thoughts ?? {};
       return { ...p, drafts, thoughts: otherThoughts, attempts: [...p.attempts, attempt] };
     });
     moveNotes(questionPad(key), feedbackPad(attempt.id));
-    swapTo(`/review/${attempt.id}`);
+    if (!timed) return swapTo(`/review/${attempt.id}`);
+    const next = openSession({ ...progress, attempts: [...progress.attempts, attempt] })?.next;
+    swapTo(next ? pathTo(next) : `/session/${session!.id}`);
   };
   const thinkLabel = mustThink ? "How did you get your answer?" : "Explain your thinking (optional)";
   const change = (id: string, answer: Answer) => {
@@ -326,14 +364,14 @@ function Practice({ progress, update, item, asReview }: ScreenProps & { item: It
   };
   const think = (id: string, text: string) => update((p) => ({ ...p, thoughts: { ...p.thoughts, [key]: { ...p.thoughts?.[key], [id]: text } } }));
   return (
-    <QuestionPage title={titleOf(item, review)} eyebrow={eyebrow(item, review)} place={session && placeOf(progress, item)} up={!session && (review || isFollowUp(item)) ? FOLLOW_UPS : PRACTICE} flags={{ update, item }}>
+    <QuestionPage title={titleOf(item, review)} eyebrow={eyebrow(item, review)} place={session && <>{timed ? placeOf(progress, item)?.replace(/^.*?, /, "") : placeOf(progress, item)}{timed && <TimeLeft progress={progress} session={session} seconds={seconds} />}</>} up={!session && (review || isFollowUp(item)) ? FOLLOW_UPS : PRACTICE} flags={{ update, item }}>
       <Split item={item} pad={questionPad(key)} answering note={reworded ? "You rated this question unclear, so it has been reworded." : seenBefore ? "You've seen similar code before. Something is different this time." : undefined}>
         {elsewhere && <p className="tip" role="status">You've already answered this question on another device. <a href={`#/review/${elsewhere.id}`}>See that answer</a> or <a href="#/practice">go to the next question</a>.</p>}
         <form onSubmit={(e) => { e.preventDefault(); if (blank && !asking) setAsking(true); else send(); }}>
           <ol className="questions">{item.questions.map((q, i) => {
             const oneLine = isOneLine(q.answer);
             const thought = thoughts[q.id] ?? "";
-            const canThink = q.answer.kind !== "explain" && (mustThink || aiIsOn());
+            const canThink = !timed && q.answer.kind !== "explain" && (mustThink || aiIsOn());
             const explainShown = canThink && (mustThink || thought !== "" || explaining.includes(q.id));
             const thinkButton = canThink && !mustThink && (
               <IconButton icon="think" label="Explain your thinking" aria-expanded={explainShown} disabled={thought !== ""}
@@ -348,7 +386,7 @@ function Practice({ progress, update, item, asReview }: ScreenProps & { item: It
                   {(last || (!oneLine && thinkButton)) && (
                     <p className="row end">
                       {!oneLine && thinkButton}
-                      {last && <IconButton type="submit" icon="check" label={asking ? "Check it anyway" : "Check my answer"} className="primary" />}
+                      {last && <IconButton type="submit" icon="check" label={timed ? asking ? "Submit it anyway" : "Submit my answer" : asking ? "Check it anyway" : "Check my answer"} className="primary" />}
                     </p>
                   )}
                 </div>
@@ -359,7 +397,7 @@ function Practice({ progress, update, item, asReview }: ScreenProps & { item: It
               </li>
             );
           })}</ol>
-          {asking && <p className="tip" role="alert">You haven't finished answering, and you can't change your answer after you check it. Press the check button again to check it anyway.</p>}
+          {asking && <p className="tip" role="alert">You haven't finished answering, and you can't change your answer later. Press the check button again to {timed ? "go on" : "check it"} anyway.</p>}
         </form>
       </Split>
     </QuestionPage>
@@ -614,12 +652,23 @@ function SessionSummary({ progress, id }: ScreenProps & { id: string }) {
   const result = sessionResult(progress, id);
   if (!result) return <Page title="Results not found" up={PRACTICE}><p>Go back to Practice to start a new session.</p></Page>;
   const { mode, places, right, seconds } = result;
+  const answered = places.filter((p) => p.attempt).length;
+  const { halves: [first, second], sections } = breakdown(places);
   const missed = places.some((p) => p.attempt && isRated(p.attempt, p.item) && overall(p.attempt) !== "correct");
   return (
     <Page title={`${right} of ${places.length} correct`} eyebrow={MODES[mode].name} up={PRACTICE}>
-      <SessionList places={places} id={id} />
+      {mode === "endurance" && answered > 0 && (
+        <>
+          <p>You took {inWords(seconds)}. At the exam's pace, {answered === 1 ? "1 question takes" : `${answered} questions take`} {inWords(Math.round(answered * EXAM_SECONDS))}.</p>
+          {second.total > 0 && <section><h2>Did your focus last?</h2><Bars rows={[{ name: "First half", ...first }, { name: "Second half", ...second }]} /></section>}
+          {sections.length > 1 && <section><h2>By section</h2><Bars rows={sections.map((s) => ({ ...s, name: SECTIONS[s.section] }))} /></section>}
+          <h2>Your answers</h2>
+          <p>Open a question to see its feedback.</p>
+        </>
+      )}
+      <SessionList places={places} id={id} long={mode === "endurance"} />
       {mode === "sprint" && seconds > 0 && seconds < LONGEST_SPRINT && <p>It took {inWords(seconds)}, including the time you spent on the feedback.</p>}
-      <p>{missed ? "Different code with the same trap comes back tomorrow for each question you missed." : "What you answered comes back for review in a week."}</p>
+      <p>{missed ? "A different question about the same idea comes back tomorrow for each one you missed." : "What you answered comes back for review in a week."}</p>
       <button type="button" className="primary" onClick={() => go("/practice")}>Back to Practice</button>
     </Page>
   );
@@ -664,6 +713,15 @@ function FollowUps({ progress }: ScreenProps) {
   );
 }
 
+const Bars = ({ rows }: { rows: readonly { name: string; right: number; total: number }[] }) => (
+  <ul className="bars">{rows.map((t) => (
+    <li key={t.name}>
+      <span>{t.name}</span><span>{t.right} of {t.total}</span>
+      <div aria-hidden="true"><div style={{ width: `${(t.right / t.total) * 100}%` }} /></div>
+    </li>
+  ))}</ul>
+);
+
 function Stats({ progress }: ScreenProps) {
   const { right, total, sections, types, modes } = results(progress);
   const groups = [
@@ -679,12 +737,7 @@ function Stats({ progress }: ScreenProps) {
           {groups.map(([heading, rows]) => rows.length > 0 && (
             <section key={heading}>
               <h2>{heading}</h2>
-              <ul className="bars">{rows.map((t) => (
-                <li key={t.name}>
-                  <span>{t.name}</span><span>{t.right} of {t.total}</span>
-                  <div aria-hidden="true"><div style={{ width: `${(t.right / t.total) * 100}%` }} /></div>
-                </li>
-              ))}</ul>
+              <Bars rows={rows} />
             </section>
           ))}
           <p className="state">Each practice question counts once. Follow-ups, reviews and “Go deeper” questions aren't counted.</p>

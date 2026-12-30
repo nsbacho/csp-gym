@@ -9,13 +9,29 @@ export interface Rating { verdict: Verdict; by: RatedBy; at: string }
 
 /**
  * The ways to practice. A sprint is quick and stays easy. A strength session has a few hard questions, and asks for the
- * thinking behind each answer.
+ * thinking behind each answer. An endurance session is long, keeps to the exam's pace, and gives all of its feedback at the end.
  */
 export const MODES = {
   sprint: { name: "Sprint", size: 5, difficulties: ["easy", "medium"], about: "5 easy to medium questions, about 5 minutes" },
   strength: { name: "Strength", size: 3, difficulties: ["hard"], about: "Up to 3 hard questions, no hurry" },
+  endurance: { name: "Endurance", size: 20, difficulties: ["easy", "medium"], about: "Easy to medium questions at exam pace, with feedback at the end" },
 } as const satisfies Record<string, { name: string; size: number; difficulties: Difficulty[]; about: string }>;
 export type Mode = keyof typeof MODES;
+
+/** The exam gives 120 minutes for 70 questions. */
+export const EXAM_SECONDS = 120 * 60 / 70;
+const LONGEST_ENDURANCE = 35;
+
+/** Each endurance session of full length that was completed makes the next one 5 questions longer. */
+function sizeOf(progress: Progress, mode: Mode): number {
+  const { size } = MODES[mode];
+  if (mode !== "endurance") return size;
+  const answered = new Map<string, number>();
+  for (const { session } of progress.attempts) if (session?.mode === mode) answered.set(session.id, (answered.get(session.id) ?? 0) + 1);
+  let next: number = size;
+  for (const count of answered.values()) if (count >= next) next += 5;
+  return Math.min(next, LONGEST_ENDURANCE);
+}
 
 /** A set of questions chosen when the learner started it. It stays on the device where it was started. */
 export interface Session { id: string; mode: Mode; startedAt: string; items: { key: string; review?: true }[] }
@@ -31,6 +47,8 @@ export interface Attempt {
   review?: true;
   /** The session it was answered in. */
   session?: Pick<Session, "id" | "mode" | "startedAt">;
+  /** How long the question was on the screen. Only kept in endurance sessions. */
+  seconds?: number;
   answers: Record<string, Answer>;
   ratings: Record<string, Rating>;
   /** How the learner got an answer that the app marks, if they said. */
@@ -240,7 +258,8 @@ const MIXED = (Object.keys(SECTIONS) as SectionId[])
  * may be fewer questions than the mode has room for, or none.
  */
 export function buildSession(progress: Progress, mode: Mode, now: Date, id: string, section?: SectionId): Session {
-  const { size, difficulties } = MODES[mode];
+  const { difficulties } = MODES[mode];
+  const size = sizeOf(progress, mode);
   const missed = mistakes(progress);
   const candidates = [
     ...missed.filter((m) => m.dueOn <= now).map((m) => ({ item: m.followUp, review: false })),
@@ -252,6 +271,8 @@ export function buildSession(progress: Progress, mode: Mode, now: Date, id: stri
   for (const { item, review } of candidates) {
     if (chosen.size === size) break;
     if (section && item.section !== section) continue;
+    // Nothing in an endurance session can wait for the learner to rate it.
+    if (mode === "endurance" && item.questions[0].answer.kind === "explain") continue;
     if (chosen.has(item.snippet) || !(difficulties as readonly Difficulty[]).includes(item.difficulty)) continue;
     chosen.set(item.snippet, { key: draftKey(item), ...(review && { review: true as const }) });
   }
@@ -283,7 +304,7 @@ export function openSession(progress: Progress): { session: Session; places: Ses
   return next && { session, places, next };
 }
 
-export interface SessionResult { mode: Mode; places: SessionPlace[]; right: number; /** Until the last answer, in seconds. */ seconds: number }
+export interface SessionResult { mode: Mode; places: SessionPlace[]; right: number; /** Until the last answer. In an endurance session, only the time that questions were on the screen. */ seconds: number }
 
 /** The result of a session, also one from another device. */
 export function sessionResult(progress: Progress, id: string): SessionResult | undefined {
@@ -296,7 +317,18 @@ export function sessionResult(progress: Progress, id: string): SessionResult | u
   return {
     mode: session.mode, places,
     right: places.filter((p) => p.attempt && isRated(p.attempt, p.item) && overall(p.attempt) === "correct").length,
-    seconds: last.length === 0 ? 0 : Math.round((Math.max(...last) - Date.parse(session.startedAt)) / 1000),
+    seconds: session.mode === "endurance" ? places.reduce((sum, p) => sum + (p.attempt?.seconds ?? 0), 0) : last.length === 0 ? 0 : Math.round((Math.max(...last) - Date.parse(session.startedAt)) / 1000),
+  };
+}
+
+/** The answered questions of a session in two halves, which shows whether the focus lasted, and by section. */
+export function breakdown(places: SessionPlace[]) {
+  const answered = places.filter((p) => p.attempt && isRated(p.attempt, p.item));
+  const count = (list: SessionPlace[]) => ({ right: list.filter((p) => overall(p.attempt!) === "correct").length, total: list.length });
+  const middle = Math.ceil(answered.length / 2);
+  return {
+    halves: [count(answered.slice(0, middle)), count(answered.slice(middle))] as const,
+    sections: (Object.keys(SECTIONS) as SectionId[]).map((section) => ({ section, ...count(answered.filter((p) => p.item.section === section)) })).filter((s) => s.total > 0),
   };
 }
 

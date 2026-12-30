@@ -3,7 +3,7 @@ import { chatText } from "./chat";
 import { findItem, findSnippet, followUpOf, type Item, ITEMS, type Question, SNIPPETS } from "./content";
 import { type Answer, CAPITAL_NOTE, emptyAnswer, isIncomplete, mark, sameValue, valueIsRight } from "./marking";
 import {
-  answeredSoFar, type Attempt, buildSession, draftKey, emptyProgress, isRated, mistakes, MODES, openSession, type Progress, results, reviewIds, reviews, sessionPlaces, sessionResult, submit, unfinished,
+  answeredSoFar, type Attempt, breakdown, buildSession, draftKey, emptyProgress, isRated, mistakes, MODES, openSession, type Progress, results, reviewIds, reviews, sessionPlaces, sessionResult, submit, unfinished,
 } from "./progress";
 
 const perfect = (q: Question): Answer => {
@@ -185,6 +185,24 @@ describe("sessions", () => {
     const progress = withAttempts(attempt(creative, 4, true), attempt(easier[0]!, 4, false));
     expect(results(progress).sections).toEqual([{ section: "creative", right: 1, total: 1 }, { section: "algorithms", right: 0, total: 1 }]);
     expect(answeredSoFar(progress, section)).toEqual({ done: 1, total: inSection.length });
+  });
+  test("an endurance session starts at 20 questions and grows by 5 up to 35, but only when completed", () => {
+    const size = (...done: number[]) => {
+      const attempts = done.flatMap((count, n) => main.slice(0, count).map((item) => attempt(item, 1, true, { id: `${n}-${item.id}`, session: { id: `e${n}`, mode: "endurance", startedAt: on(1).toISOString() } })));
+      return buildSession(withAttempts(...attempts), "endurance", on(20), "s").items.length;
+    };
+    expect([size(), size(20), size(20, 24), size(20, 25), size(20, 25, 30), size(20, 25, 30, 35, 35)]).toEqual([20, 25, 25, 30, 35, 35]);
+  });
+  test("an endurance session has no hard questions and none to rate, and counts only the time on the questions", () => {
+    const session = buildSession(emptyProgress(), "endurance", on(4), "e");
+    const items = sessionPlaces(emptyProgress(), session).map((p) => p.item);
+    expect(items.every((i) => i.difficulty !== "hard" && i.questions[0].answer.kind !== "explain")).toBe(true);
+    expect(new Set(items.map((i) => i.section)).size).toBe(5);
+    const tag = { session: { id: "e", mode: "endurance" as const, startedAt: session.startedAt } };
+    const progress = { ...withAttempts(attempt(items[0]!, 5, true, { ...tag, seconds: 60 }), attempt(items[1]!, 5, true, { ...tag, seconds: 30 }), attempt(items[2]!, 6, false, { ...tag, seconds: 45 })), session };
+    const result = sessionResult(progress, "e")!;
+    expect(result.seconds).toBe(135);
+    expect(breakdown(result.places).halves).toEqual([{ right: 2, total: 2 }, { right: 0, total: 1 }]);
   });
   test("every mode has enough questions to start with", () => {
     for (const { size, difficulties } of Object.values(MODES)) expect(main.filter((i) => (difficulties as readonly string[]).includes(i.difficulty)).length).toBeGreaterThanOrEqual(size);

@@ -2,10 +2,11 @@
 
 A web app for practicing for the AP Computer Science Principles exam. It started as a copy of [Code Reading Gym](https://github.com/nsbacho/code-reading-gym). You read some code in the exam's pseudocode, answer one question about it, and get feedback aimed at likely misreadings. Anything you miss comes back on a later day with different code, and what you got right comes back for review after a week.
 
-It has 100 exercises, each with a follow-up, on the five big ideas of the course. You can practice one section or a mix, in two ways:
+It has 100 exercises, each with a follow-up, on the five big ideas of the course. You can practice one section or a mix, in three ways:
 
 - **Sprint**: five easy to medium questions.
 - **Strength**: up to three hard questions. It also asks how you got each answer.
+- **Endurance**: 20 easy to medium questions at the pace of the exam, with the feedback at the end. Each one you complete makes the next 5 questions longer, up to 35.
 
 Progress is kept on your device. With a passcode, it also syncs between your devices through a private server, and AI feedback sends what you write to an AI company. Without a passcode, nothing you type is sent anywhere. Scratch pad notes are never sent, and are deleted when you leave the feedback.
 

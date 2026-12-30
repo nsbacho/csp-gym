@@ -90,6 +90,51 @@ test("a strength session asks for the thinking, also without AI, and can be cont
   await expect(page.locator(".list li")).toHaveCount(2);
 });
 
+test("an endurance session goes on without feedback, and ends with all of it", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/#/practice");
+  await expect(page.getByText("20 easy to medium questions at exam pace, about 35 minutes.")).toBeVisible();
+  await page.getByRole("button", { name: "Start Endurance" }).click();
+  for (let i = 1; i <= 20; i++) {
+    await expect(page.getByText(`${i} of 20, 3`)).toBeVisible();
+    const snippet = snippets.find((s: any) => page.url().includes(`/do/${s.id}.`));
+    const { answer: key } = snippet.questions[0];
+    if (i === 2) { // One question is left blank.
+      await page.getByRole("button", { name: "Submit my answer" }).click();
+      await page.getByRole("button", { name: "Submit it anyway" }).click();
+      continue;
+    }
+    await expect(page.getByRole("button", { name: "Explain your thinking" })).toHaveCount(0);
+    if (key.kind === "choice") for (const [n, option] of key.options.entries()) { if (option.correct) await page.getByRole(key.pick === 2 ? "checkbox" : "radio").nth(n).check(); }
+    else await page.locator(".entry").getByRole("textbox").fill(key.expected);
+    if (i === 5) {
+      // Coming back later, the list doesn't show how it went.
+      await page.goto("/#/practice");
+      await expect(page.locator(".round .badge")).toHaveCount(0);
+      await expect(page.getByText("Answered", { exact: true })).toHaveCount(4);
+      await page.getByRole("button", { name: "Next question" }).click();
+    }
+    await page.getByRole("button", { name: "Submit my answer" }).click();
+  }
+  await expect(page.getByRole("heading", { level: 1, name: "19 of 20 correct" })).toBeVisible();
+  await expect(page.getByText(/^You took .+ At the exam's pace, 20 questions take 34 min 17 s\.$/)).toBeVisible();
+  await expect(page.locator(".bars li").first()).toHaveText(/^First half9 of 10/);
+  await noSidewaysScroll(page);
+  await page.locator(".round a").nth(1).click();
+  await expect(page.getByRole("heading", { name: "Takeaway" })).toBeVisible();
+  await page.getByRole("link", { name: "Back to results" }).click();
+  await page.getByRole("button", { name: "Back to Practice" }).click();
+  await expect(page.getByText("25 easy to medium questions at exam pace")).toBeVisible();
+  // Ending the next one early still gives the feedback on what was answered.
+  await page.getByRole("button", { name: "Start Endurance" }).click();
+  await page.getByRole("button", { name: "Submit my answer" }).click();
+  await page.getByRole("button", { name: "Submit it anyway" }).click();
+  await expect(page.getByText("2 of 25, ")).toBeVisible();
+  await page.goto("/#/practice");
+  await page.getByRole("button", { name: "End this endurance session" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "0 of 1 correct" })).toBeVisible();
+});
+
 test("a mode with nothing left for today can't be started", async ({ page }) => {
   for (const snippet of hard) {
     await page.goto(mainPath(snippet));
