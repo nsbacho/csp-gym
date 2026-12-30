@@ -6,7 +6,7 @@
   --line: light-dark(#e2e5ea, #2a303a);
   --field: light-dark(#8d96a3, #6b7686);
   --accent: light-dark(#0a5cff, #6ea0ff);
-  --on-accent: light-dark(#ffffff, #0b1530);
+  --on-accent: #0b1530;
   --correct: light-dark(#137a43, #7fd6a2);
   --partly: light-dark(#855400, #f0c070);
   --missed: light-dark(#c0322b, #ff9f96);
@@ -26,8 +26,8 @@
   --sheen: linear-gradient(97deg, var(--metal-1), var(--metal-2) 22%, var(--metal-3) 41%, var(--metal-4) 60%, var(--metal-1) 80%, var(--metal-2));
   --button-face: linear-gradient(102deg, light-dark(#e2e6eb, #323a46), light-dark(#fbfcfd, #465160) 34%, light-dark(#dde1e7, #2f3743) 62%, light-dark(#f1f3f6, #3d4654));
   --button-edge: linear-gradient(light-dark(#c3c9d2, #8995a6), light-dark(#8b95a3, #14181f));
-  --blue-face: linear-gradient(102deg, light-dark(#0a50e0, #5f93f7), light-dark(#1a68ff, #86b0ff) 34%, light-dark(#0848cf, #5b8ff5) 62%, light-dark(#0d5af2, #74a4ff));
-  --blue-edge: linear-gradient(light-dark(#6f9fff, #d5e3ff), light-dark(#05338f, #23437f));
+  --blue-face: linear-gradient(102deg, #5f93f7, #86b0ff 34%, #5b8ff5 62%, #74a4ff);
+  --blue-edge: linear-gradient(#d5e3ff, #23437f);
   --lit: light-dark(#0846c8, #9cc0ff);
   --groove: light-dark(#c9cfd7, #05070a);
   --sunk: inset 0 2px 4px light-dark(rgb(17 24 39 / .1), rgb(0 0 0 / .55));
@@ -167,7 +167,8 @@ select { width: 100%; min-height: 2.75rem; margin-block: .4rem .6rem; padding: .
 .bars li { display: grid; grid-template-columns: 1fr auto; gap: .3rem 1rem; }
 .bars span + span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .bars li > div { grid-column: 1 / -1; height: .7rem; overflow: hidden; background: light-dark(#b3bac5, #0b0e13); box-shadow: inset 0 1px 3px light-dark(rgb(17 24 39 / .35), #000); }
-.bars div div { height: 100%; background: var(--blue-face); }
+/* Darker than the buttons in light mode, to stand out from the grey track. */
+.bars div div { height: 100%; background: linear-gradient(102deg, light-dark(#0a50e0, #5f93f7), light-dark(#1a68ff, #86b0ff) 34%, light-dark(#0848cf, #5b8ff5) 62%, light-dark(#0d5af2, #74a4ff)); }
 .page nav { margin-top: 1.5rem; }
 nav a { display: flex; justify-content: space-between; padding-block: .8rem; color: inherit; text-decoration: none; }
 nav span { color: var(--muted); font-variant-numeric: tabular-nums; }
