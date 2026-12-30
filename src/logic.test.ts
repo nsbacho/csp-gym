@@ -233,6 +233,12 @@ describe("sessions", () => {
       for (const mode of ["sprint", "strength", "endurance"] as const) expect(sessionPlaces(emptyProgress(), buildSession(emptyProgress(), mode, on(4), "s")).some((p) => p.item.program)).toBe(false);
       expect(examSeconds(about(0).map((item) => ({ item })))).toBe(3600);
     });
+    test("the answers in an open endurance session wait for its end to be rated", () => {
+      const session = buildSession(emptyProgress(), "endurance", on(4), "s", "written");
+      const waiting = { ...attempt(about(5)[0]!, 4, true), ratings: {}, session };
+      expect(unfinished({ ...withAttempts(waiting), session })).toBeUndefined();
+      expect(unfinished(withAttempts(waiting))).toBe(waiting);
+    });
     test("a missed kind of prompt comes first from the next day, about something new, and never as a follow-up", () => {
       const [one, twoA] = about(0) as [Item, Item];
       const progress = withAttempts(attempt(one, 4, false));

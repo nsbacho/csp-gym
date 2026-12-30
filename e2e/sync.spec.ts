@@ -39,11 +39,14 @@ async function turnOn(page: Page, passcode = "open sesame") {
 /** Answers the next question by leaving it blank, and rates it if needed. */
 async function answerNext(page: Page) {
   await page.goto("/#/practice");
-  const onward = page.getByRole("button", { name: /^Start( Sprint)?$|Next question/ });
+  const onward = page.getByRole("button", { name: /^Start Sprint$/ });
+  const more = page.getByRole("button", { name: "Continue" });
   await expect(onward).toBeVisible();
-  const section = page.getByLabel("Section");
-  if (await section.count()) await section.selectOption("Algorithms and Programming");
-  await onward.click();
+  if (await more.count()) await more.click();
+  else {
+    await page.getByLabel("Section").selectOption("Algorithms and Programming");
+    await onward.click();
+  }
   await page.getByRole("button", { name: "Check my answer" }).click();
   await page.getByRole("button", { name: "Check it anyway" }).click();
   await expect(page.getByRole("heading", { name: "Takeaway" })).toBeVisible();
@@ -75,7 +78,7 @@ test("devices share their progress, and show that they have synced", async ({ br
   await expect(pad.getByRole("link", { name: /Past answers/ })).toContainText("3");
   await pad.goto("/#/practice");
   await expect(pad.locator(".round .badge")).toHaveCount(2);
-  await pad.getByRole("button", { name: "Next question" }).click();
+  await pad.getByRole("button", { name: "Continue" }).click();
   await expect(pad.getByRole("heading", { level: 1, name: snippets[2].title })).toBeVisible();
 
   // The Mac answers the question that is open on the iPad.

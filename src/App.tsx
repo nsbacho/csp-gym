@@ -214,7 +214,10 @@ function PracticeStart({ progress, update }: ScreenProps) {
   const open = openSession(progress);
   const { section } = progress;
   const { done, total } = answeredSoFar(progress, section);
+  const [replacing, setReplacing] = useState<Mode>();
   const start = (mode: Mode) => {
+    // An endurance session keeps its feedback for the end, so the learner gets the chance to see it first.
+    if (open?.session.mode === "endurance" && open.places.some((p) => p.attempt) && replacing !== mode) return setReplacing(mode);
     const session = buildSession(progress, mode, new Date(), crypto.randomUUID(), section);
     update((p) => ({ ...p, session }));
     go(pathTo(sessionPlaces(progress, session)[0]!));
@@ -233,39 +236,47 @@ function PracticeStart({ progress, update }: ScreenProps) {
           <button type="button" className="primary" onClick={() => go(`/review/${unrated.id}`)}>Continue</button>
         </section>
       )}
+      {/* Only one session can be open, so starting another one ends it. The choice of mode is always there all the same. */}
       {open && (
-        <section className="card">
+        <section className="card open-session">
           <h2>{placeOf(progress, open.next.item)}</h2>
-          <SessionList places={open.places} next={open.next} hidden={open.session.mode === "endurance"} long={hasTitles(open.places, open.session.mode)} />
           <div className="actions">
-            <button type="button" className="primary" onClick={() => go(pathTo(open.next))}>{open.places.some((p) => p.attempt) ? "Next question" : "Start"}</button>
+            <button type="button" className="primary" onClick={() => go(pathTo(open.next))}>Continue</button>
             <button type="button" className="quiet" onClick={() => end(open.session)}>End this {MODES[open.session.mode].name.toLowerCase()} session</button>
           </div>
-          <p className="state">{open.session.mode === "endurance" ? "If you end it, you get the feedback on what you have answered so far." : "If you end it, the answers you have given are kept."}</p>
+          <details>
+            <summary>Questions in this session</summary>
+            <SessionList places={open.places} next={open.next} hidden={open.session.mode === "endurance"} long={hasTitles(open.places, open.session.mode)} />
+          </details>
+          <p className="state">{open.session.mode === "endurance" ? "If you end it, you get the feedback on what you have answered so far." : "If you end it or start another one, the answers you have given are kept."}</p>
         </section>
       )}
-      {!open && (
-        <section className="card">
-          <h2><label htmlFor="section">Section</label></h2>
-          <select id="section" value={section ?? ""} onChange={(e) => update((p) => ({ ...p, section: (e.target.value || undefined) as SectionId | undefined }))}>
-            <option value="">All sections, mixed</option>
-            {Object.entries(SECTIONS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-          </select>
-          <p className="state">{done} of {total} questions answered</p>
-          <ul className="list">
-            {(Object.keys(MODES) as Mode[]).map((mode) => {
-              const size = buildSession(progress, mode, now, "", section).items.length;
-              const empty = size === 0;
-              return (
-                <li key={mode}>
-                  <div><strong>{MODES[mode].name}</strong><span>{aboutMode(section, mode) ?? (empty ? "Nothing left for today. What you missed comes back tomorrow." : mode === "endurance" ? `${size} easy to medium questions at exam pace, about ${Math.ceil(size * EXAM_SECONDS / 60)} minutes. Feedback at the end.` : MODES[mode].about)}</span></div>
-                  <button type="button" className="primary" disabled={empty} onClick={() => start(mode)}>Start<span className="unseen"> {MODES[mode].name}</span></button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+      <section className="card">
+        <h2><label htmlFor="section">Section</label></h2>
+        <select id="section" value={section ?? ""} onChange={(e) => update((p) => ({ ...p, section: (e.target.value || undefined) as SectionId | undefined }))}>
+          <option value="">All sections, mixed</option>
+          {Object.entries(SECTIONS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+        </select>
+        <p className="state">{done} of {total} questions answered</p>
+        <ul className="list">
+          {(Object.keys(MODES) as Mode[]).map((mode) => {
+            const size = buildSession(progress, mode, now, "", section).items.length;
+            const empty = size === 0;
+            return (
+              <li key={mode}>
+                <div><strong>{MODES[mode].name}</strong><span>{aboutMode(section, mode) ?? (empty ? "Nothing left for today. What you missed comes back tomorrow." : mode === "endurance" ? `${size} easy to medium questions at exam pace, about ${Math.ceil(size * EXAM_SECONDS / 60)} minutes. Feedback at the end.` : MODES[mode].about)}</span></div>
+                <button type="button" className="primary" disabled={empty} onClick={() => start(mode)}>Start<span className="unseen"> {MODES[mode].name}</span></button>
+                {open && replacing === mode && (
+                  <div className="note" role="status">
+                    <p>This ends your open endurance session. You can see its feedback first, or press Start again.</p>
+                    <button type="button" className="quiet" onClick={() => end(open.session)}>See the feedback</button>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </Page>
   );
 }

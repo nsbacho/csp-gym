@@ -237,12 +237,14 @@ export const reviewIds = (progress: Progress) => new Set(standings(progress).rev
 export const wouldBeReview = (progress: Progress, item: Item, asReview: boolean) =>
   countsAsReview(standings(progress).snippets.get(item.snippet), item, asReview);
 
-/** An attempt that was submitted but still has written answers to rate. */
-export const unfinished = (progress: Progress) =>
-  progress.attempts.findLast((a) => {
+/** An attempt that was submitted but still has written answers to rate. Those in an open endurance session wait for its end. */
+export function unfinished(progress: Progress): Attempt | undefined {
+  const open = openSession(progress)?.session;
+  return progress.attempts.findLast((a) => {
     const item = itemOf(a);
-    return item !== undefined && !isRated(a, item);
+    return item !== undefined && !isRated(a, item) && !(open?.mode === "endurance" && a.session?.id === open.id);
   });
+}
 
 export const latest = (progress: Progress, item: Item) =>
   progress.attempts.findLast((a) => a.exerciseId === item.id && a.part === item.part);

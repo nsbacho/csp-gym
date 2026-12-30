@@ -84,7 +84,18 @@ test("a strength session asks for the thinking, also without AI, and can be cont
   await page.reload();
   await expect(page.getByRole("link", { name: "Practice" })).toContainText("Strength, 2 of 3");
   await page.getByRole("link", { name: "Practice" }).click();
-  await page.getByRole("button", { name: "End this strength session" }).click();
+  await expect(page.getByRole("heading", { name: "Strength, 2 of 3" })).toBeVisible();
+  for (const mode of ["Sprint", "Strength", "Endurance"]) await expect(page.getByRole("button", { name: `Start ${mode}` })).toBeEnabled();
+  await noSidewaysScroll(page);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: hard[1].title })).toBeVisible();
+  // Starting another session ends this one, and keeps its answers.
+  await page.goto("/#/practice");
+  await page.getByRole("button", { name: "Start Sprint" }).click();
+  await expect(page.getByText("Sprint, 1 of 5")).toBeVisible();
+  await page.goto("/#/practice");
+  await page.getByRole("button", { name: "End this sprint session" }).click();
+  await expect(page.getByRole("button", { name: "Continue" })).toHaveCount(0);
   await expect(page.getByText(`1 of ${algorithms.length} questions answered`)).toBeVisible();
   await page.goto("/#/past");
   await expect(page.locator(".list li")).toHaveCount(2);
@@ -112,7 +123,10 @@ test("an endurance session goes on without feedback, and ends with all of it", a
       await page.goto("/#/practice");
       await expect(page.locator(".round .badge")).toHaveCount(0);
       await expect(page.getByText("Answered", { exact: true })).toHaveCount(4);
-      await page.getByRole("button", { name: "Next question" }).click();
+      await page.getByText("Questions in this session").click();
+      await expect(page.locator(".round")).toBeVisible();
+      await noSidewaysScroll(page);
+      await page.getByRole("button", { name: "Continue" }).click();
     }
     await page.getByRole("button", { name: "Submit my answer" }).click();
   }
@@ -131,7 +145,20 @@ test("an endurance session goes on without feedback, and ends with all of it", a
   await page.getByRole("button", { name: "Submit it anyway" }).click();
   await expect(page.getByText("2 of 25, ")).toBeVisible();
   await page.goto("/#/practice");
-  await page.getByRole("button", { name: "End this endurance session" }).click();
+  // Another session doesn't replace it before the learner has had the chance to see the feedback.
+  await page.getByRole("button", { name: "Start Sprint" }).click();
+  await expect(page.getByText("This ends your open endurance session.")).toBeVisible();
+  await noSidewaysScroll(page);
+  await page.getByRole("button", { name: "Start Sprint" }).click();
+  await expect(page.getByText("Sprint, 1 of 5")).toBeVisible();
+  await page.goto("/#/practice");
+  await page.getByRole("button", { name: "Start Endurance" }).click();
+  await page.getByRole("button", { name: "Submit my answer" }).click();
+  await page.getByRole("button", { name: "Submit it anyway" }).click();
+  await expect(page.getByText(/^2 of 2\d, /)).toBeVisible();
+  await page.goto("/#/practice");
+  await page.getByRole("button", { name: "Start Strength" }).click();
+  await page.getByRole("button", { name: "See the feedback" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "0 of 1 correct" })).toBeVisible();
 });
 

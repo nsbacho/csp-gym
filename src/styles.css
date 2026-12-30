@@ -459,6 +459,9 @@ label.option:has(:focus-visible) { outline: 3px solid var(--accent); outline-off
 .network circle { fill: light-dark(#ffffff, #0b0e13); stroke: var(--ink); stroke-width: .6; } .network text { fill: var(--ink); font-size: 5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
 .robot-grid .robot { fill: var(--blue); stroke: #111827; stroke-width: .4; stroke-linejoin: round; }
 .sheet { margin-top: .6rem; font-size: .9375rem; }
+.list li:has(> .note) { flex-wrap: wrap; } .list li:has(> .note) > div:first-child { flex: 1; } .list li > .note { flex: 1 0 100%; gap: .5rem; justify-items: start; }
+.page .open-session { margin-bottom: 1.25rem; padding-bottom: var(--pad); border-bottom: 1px solid var(--seam); margin-inline: calc(1.5px - var(--pad)); padding-inline: calc(var(--pad) - 1.5px); }
+.open-session summary { cursor: pointer; padding-block: .35rem; color: var(--muted); font-size: .9375rem; } .open-session details[open] summary { margin-bottom: .5rem; }
 .card .actions { align-items: center; } .card .list .primary { width: auto; }
 .passage > * + * { margin-top: .75rem; } .passage { padding-block: .9rem .25rem; } .open-passage { margin-block: .9rem .25rem; }
 .passage h3 { margin-top: 1.25rem; } .passage .part { margin-top: .9rem; color: var(--muted); font-size: .9375rem; } .passage .part + * { margin-top: .3rem; }
