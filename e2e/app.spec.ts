@@ -280,6 +280,39 @@ test("a missed question comes back the next day and clears", async ({ page }) =>
   await expect(page.getByText("That clears it from your follow-ups.")).toBeVisible();
 });
 
+test("follow-ups lead to the next one that is due, and then back to a page that says so, even while a session is open", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2027, 0, 4, 20));
+  const caughtUp = page.getByText("You're all caught up with your scheduled follow-ups.");
+  const [first, second, third] = snippets;
+  for (const snippet of [first, second]) {
+    await page.goto(`/#/do/${snippet.id}.${snippet.questions[0].id}/main`);
+    await answer(page, snippet.questions[0], false);
+  }
+  await page.goto("/#/practice");
+  await page.getByRole("button", { name: "Start Sprint" }).click();
+  await expect(page.getByRole("button", { name: "Check my answer" })).toBeVisible();
+  await page.goto("/#/follow-ups/done");
+  await expect(caughtUp).toBeVisible();
+  await page.clock.setFixedTime(new Date(2027, 0, 5, 7));
+  await page.goto("/#/follow-ups");
+  await page.reload();
+  await page.getByRole("button", { name: "Try follow-up" }).first().click();
+  await answer(page, first.followUp.question, true);
+  await page.getByRole("button", { name: "Next follow-up" }).click();
+  // Missed again, so it isn't due before tomorrow.
+  await answer(page, second.followUp.question, false);
+  await page.getByRole("button", { name: "Back to Follow-ups" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Follow-ups" })).toBeVisible();
+  await expect(caughtUp).toBeVisible();
+  await expect(page.getByText(/^Ready .*6/)).toBeVisible();
+  await noSidewaysScroll(page);
+  await page.goto("/#/follow-ups");
+  await expect(caughtUp).toHaveCount(0);
+  await page.goto(`/#/do/${third.id}.${third.questions[0].id}/main`);
+  await answer(page, third.questions[0], true);
+  await expect(page.getByRole("button", { name: "Next question" })).toBeVisible();
+});
+
 test("something answered correctly comes back for review a week later", async ({ page }) => {
   await page.clock.setFixedTime(new Date(2027, 0, 4, 20));
   const [first, second] = snippets;
@@ -711,7 +744,7 @@ test("scratch pad notes follow the question to its feedback, and are then cleare
   const review = page.url();
   await page.reload();
   expect(await inked(page)).toBe(true);
-  await page.getByRole("button", { name: "Back to Practice", exact: true }).click();
+  await page.getByRole("button", { name: "Back to Follow-ups", exact: true }).click();
   await expect(page.locator("canvas")).toHaveCount(0);
   await page.goto(review);
   await expect(page.getByRole("heading", { name: "Takeaway" })).toBeVisible();

@@ -83,7 +83,7 @@ export function App() {
   else if (screen === "review" && attempt && answered) content = <Review key={id} {...props} attempt={attempt} item={answered} from={extra} />;
   else if (screen === "session") content = <SessionSummary {...props} id={id} />;
   else if (screen === "practice") content = <PracticeStart {...props} />;
-  else if (screen === "follow-ups") content = <FollowUps {...props} />;
+  else if (screen === "follow-ups") content = <FollowUps {...props} finished={id === "done"} />;
   else if (screen === "stats") content = <Stats {...props} />;
   else if (screen === "past") content = <Past {...props} />;
   else if (screen === "flags") content = <Flags {...props} />;
@@ -469,11 +469,13 @@ function Review({ progress, update, attempt, item, from }: ScreenProps & { attem
   const next = openSession(progress)?.next;
   // A "Go deeper" question isn't part of a session, but it is usually opened from one.
   const session = attempt.session ?? (item.kind === "deeper" && !isReview ? latest(progress, findItem(item.id, "main")!)?.session : undefined);
-  const onward: [label: string, path: string] = toRate ? ["Next answer", `/review/${toRate.id}/session-${toRate.session!.id}`]
+  // Follow-ups and reviews lead to each other, even while a session is open.
+  const inFollowUps = !attempt.session && (isReview || isFollowUp(item));
+  const onward: [label: string, path: string] = inFollowUps
+    ? nextDue ? ["Next follow-up", doPath(nextDue.followUp)] : nextReview ? ["Next review", reviewPath(nextReview.item)] : ["Back to Follow-ups", "/follow-ups/done"]
+    : toRate ? ["Next answer", `/review/${toRate.id}/session-${toRate.session!.id}`]
     : next ? ["Next question", pathTo(next)]
     : session ? ["See your results", `/session/${session.id}`]
-    : (isReview || isFollowUp(item)) && nextDue ? ["Next follow-up", doPath(nextDue.followUp)]
-    : (isReview || isFollowUp(item)) && nextReview ? ["Next review", reviewPath(nextReview.item)]
     : ["Back to Practice", "/practice"];
   const [question] = item.questions;
   const askButton = (q: Question) => attempt.ratings[q.id] && aiIsOnFor(item) && (
@@ -484,7 +486,7 @@ function Review({ progress, update, attempt, item, from }: ScreenProps & { attem
     <AskBox asked={attempt.asked?.[q.id] ?? []} open={askingAbout === q.id} onAsk={(text) => askAbout(q, text)} onClose={() => setAskingAbout(undefined)} />
   );
   return (
-    <QuestionPage title={titleOf(item, isReview)} eyebrow={eyebrow(item, isReview)} place={attempt.session?.id === progress.session?.id && attempt.session ? placeOf(progress, item) : undefined} up={listOf(from) ?? (!attempt.session && (isReview || isFollowUp(item)) ? FOLLOW_UPS : PRACTICE)}>
+    <QuestionPage title={titleOf(item, isReview)} eyebrow={eyebrow(item, isReview)} place={attempt.session?.id === progress.session?.id && attempt.session ? placeOf(progress, item) : undefined} up={listOf(from) ?? (inFollowUps ? FOLLOW_UPS : PRACTICE)}>
       <Split item={item} read pad={hadNotes ? feedbackPad(attempt.id) : undefined}>
         <ol className="questions">{item.questions.map((q) => (
           <li key={q.id}>
@@ -693,12 +695,14 @@ function SessionSummary({ progress, id }: ScreenProps & { id: string }) {
 const FORMS = { question: "practice question", deeper: "go deeper", followUp: "different code" };
 const reviewLabel = ({ item }: DueReview) => `Review, ${item.difficulty}, ${FORMS[item.kind]}`;
 
-function FollowUps({ progress }: ScreenProps) {
+/** `finished` says that the learner has just come from the last follow-up or review. */
+function FollowUps({ progress, finished }: ScreenProps & { finished: boolean }) {
   const now = useNow();
   const list = mistakes(progress);
   const { ready, next, nextOn } = reviews(progress, now);
   return (
     <Page title="Follow-ups">
+      {finished && ready.length === 0 && !list.some((m) => m.dueOn <= now) && <p className="tip" role="status">You're all caught up with your scheduled follow-ups.</p>}
       {ready.length > 0 && (
         <><p>No follow-ups are due, so here is something from a while ago to review.</p>
         <ul className="list">{ready.map((review) => (
@@ -709,7 +713,7 @@ function FollowUps({ progress }: ScreenProps) {
         ))}</ul></>
       )}
       {list.length === 0 ? ready.length === 0 && (
-        <p>Nothing here today. When you miss a question, a follow-up on different code appears here the next day. When you get one right, it comes back for review after {REVIEW_AFTER_DAYS} days.</p>
+        <p>{!finished && "Nothing here today. "}When you miss a question, a follow-up on different code appears here the next day. When you get one right, it comes back for review after {REVIEW_AFTER_DAYS} days.</p>
       ) : (
         <><p>Different code, same trap as something you missed.</p>
         <ul className="list">{list.map(({ snippet, followUp, dueOn }) => (
