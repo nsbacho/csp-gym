@@ -15,7 +15,7 @@ export interface AskRequest extends FeedbackRequest { verdict: Verdict; thinking
 /** The fixed form that the AI fills in. An empty text means there is nothing to say. */
 export interface AiReply { verdict: Verdict; right: string; fix: string; counterexample: string }
 
-export const MAX_ANSWER = 1500;
+export const MAX_ANSWER = 3000;
 /** Only the latest questions are sent along, so a long talk doesn't cost more and more. */
 export const MAX_EARLIER = 5;
 

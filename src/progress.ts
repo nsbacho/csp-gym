@@ -1,4 +1,4 @@
-import { type Difficulty, type ExerciseType, findItem, followUpOf, type Item, ITEMS, type PartName, type SectionId, SECTIONS, TYPES } from "./content";
+import { type Difficulty, type ExerciseType, findItem, followUpOf, type Item, ITEMS, type PartName, PROGRAMS, type SectionId, SECTIONS, TYPES } from "./content";
 import type { AiReply, Exchange } from "./feedback";
 import { type Answer, mark, type Verdict } from "./marking";
 import { isAboutOldWording, isOut, type Opinion } from "./opinions";
@@ -21,6 +21,9 @@ export type Mode = keyof typeof MODES;
 /** The exam gives 120 minutes for 70 questions. */
 export const EXAM_SECONDS = 120 * 60 / 70;
 const LONGEST_ENDURANCE = 35;
+/** It gives 60 minutes for four written responses. */
+const PROMPT_SECONDS = 60 * 60 / 4;
+export const examSeconds = (places: { item: Item }[]) => places.reduce((sum, { item }) => sum + (item.program ? PROMPT_SECONDS : EXAM_SECONDS), 0);
 
 /** Each endurance session of full length that was completed makes the next one 5 questions longer. */
 function sizeOf(progress: Progress, mode: Mode): number {
@@ -148,7 +151,8 @@ function standings(progress: Progress) {
   const reviews: Attempt[] = [];
   for (const attempt of progress.attempts) {
     const item = itemOf(attempt);
-    if (!item) continue;
+    // Written responses have no follow-ups or reviews. Another prompt of the same kind comes up in their place.
+    if (!item || item.program) continue;
     const now: Standing = snippets.get(item.snippet) ?? { lastAt: "", known: false, answered: new Map() };
     const review = attempt.review ?? countsAsReview(now, item);
     if (review) reviews.push(attempt);
@@ -253,6 +257,31 @@ const MIXED = (Object.keys(SECTIONS) as SectionId[])
   .sort((a, b) => a.at - b.at).map(({ item }) => item);
 
 /**
+ * Written responses, in the order of the programs. A strength session is one prompt. A kind of prompt that was missed before
+ * today comes first. An endurance session is all four prompts about one program. It takes the last program that is still new,
+ * so that the two modes don't use up the same ones.
+ */
+function writtenItems(progress: Progress, mode: Mode, now: Date): Item[] {
+  if (mode === "sprint") return [];
+  const all = ITEMS.filter((item) => item.program && !isOut(progress, item));
+  const lastAt = (item: Item) => latest(progress, item)?.submittedAt ?? "";
+  const oldest = (list: Item[]) => [...list].sort((a, b) => lastAt(a).localeCompare(lastAt(b)));
+  if (mode === "endurance") {
+    const sets = PROGRAMS.map(({ id }) => all.filter((item) => item.program!.id === id)).filter((set) => set.length > 0);
+    const whole = sets.findLast((set) => set.every((item) => isOpen(progress, item)));
+    return whole ?? sets.sort((a, b) => lastAt(oldest(a).at(-1)!).localeCompare(lastAt(oldest(b).at(-1)!)))[0] ?? [];
+  }
+  const missed = (type: ExerciseType) => {
+    const last = progress.attempts.findLast((a) => itemOf(a)?.type === type);
+    const item = last && itemOf(last);
+    return item && isRated(last, item) && overall(last) !== "correct" && daysAfter(last.submittedAt, 1) <= now;
+  };
+  const open = all.filter((item) => isOpen(progress, item));
+  const next = open.find((item) => missed(item.type)) ?? open[0] ?? oldest(all)[0];
+  return next ? [next] : [];
+}
+
+/**
  * Chooses the questions of a new session, from one section or from all: follow-ups that are due, then reviews that are ready, then new questions, and then
  * whatever was seen longest ago. The questions about a passage stay together: a sprint on passages is one passage, and a mixed
  * endurance session ends with one, much as the exam does. No two are about the same code. Code that was missed today waits for its follow-up, so there
@@ -260,6 +289,7 @@ const MIXED = (Object.keys(SECTIONS) as SectionId[])
  */
 export function buildSession(progress: Progress, mode: Mode, now: Date, id: string, section?: SectionId): Session {
   const { difficulties } = MODES[mode];
+  if (section === "written") return { id, mode, startedAt: now.toISOString(), items: writtenItems(progress, mode, now).map((item) => ({ key: draftKey(item) })) };
   const size = sizeOf(progress, mode);
   const missed = mistakes(progress);
   const isNew = (item: Item) => isOpen(progress, item) && !missed.some((m) => m.snippet === item.snippet);
@@ -271,7 +301,7 @@ export function buildSession(progress: Progress, mode: Mode, now: Date, id: stri
   const candidates = [
     ...missed.filter((m) => m.dueOn <= now).map((m) => ({ item: m.followUp, review: false })),
     ...reviews(progress, now).ready.map((r) => ({ item: r.item, review: true })),
-    ...MIXED.filter((item) => isNew(item) && (section === "passages" || !item.passage)).map((item) => ({ item, review: false })),
+    ...MIXED.filter((item) => isNew(item) && !item.program && (section === "passages" || !item.passage)).map((item) => ({ item, review: false })),
     ...reviewQueue(progress, standings(progress).snippets).map((r) => ({ item: r.item, review: true })),
   ];
   const chosen = new Map<string, Session["items"][number]>();
@@ -341,7 +371,7 @@ export function breakdown(places: SessionPlace[]) {
 
 /** How many of the practice questions have been answered. Reworded questions count as not answered yet, because they are asked again. */
 export function answeredSoFar(progress: Progress, section?: SectionId) {
-  const items = MIXED.filter((item) => !section || item.section === section);
+  const items = MIXED.filter((item) => (section ? item.section === section : !item.program));
   return { done: items.filter((item) => !isOpen(progress, item)).length, total: items.length };
 }
 

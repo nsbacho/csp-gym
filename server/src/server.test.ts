@@ -5,7 +5,7 @@ import { MAX_ANSWER } from "../../src/feedback";
 import { recordStorage } from "../../tests/record-storage.mjs";
 import samples from "../samples.json";
 import server, { type Env, ProgressRecord } from "./index";
-import { ASK_FORM, ASK_INSTRUCTIONS, type ExplainQuestion, fillTemplate, INSTRUCTIONS, REASONING_INSTRUCTIONS, REPLY_FORM } from "./prompt";
+import { ASK_FORM, ASK_INSTRUCTIONS, type ExplainQuestion, fillTemplate, INSTRUCTIONS, REASONING_INSTRUCTIONS, REPLY_FORM, WRITTEN_INSTRUCTIONS } from "./prompt";
 
 const reply = { verdict: "partly", right: "You saw the average.", fix: "Only positive numbers count.", counterexample: "" };
 const gemini = (text: string, finishReason = "STOP") =>
@@ -91,6 +91,13 @@ test("every question can be sent with thinking or a question about it", async ()
     model.mockImplementation(async () => gemini(JSON.stringify(reply)));
     expect((await send({ ...about, thinking: "I traced it" }, undefined, {}, "reasoning")).status, `${item.id} ${q.id}`).toBe(q.answer.kind === "explain" ? 404 : 200);
   }
+});
+
+test("a written response is scored like on the exam, with the whole program", async () => {
+  expect((await send({ item: "luggage-2a.answer", part: "main", question: "answer", answer: "4 times" })).status).toBe(200);
+  const sent = JSON.parse(model.mock.calls[0]![1]!.body as string);
+  expect(sent.systemInstruction.parts[0].text).toBe(WRITTEN_INSTRUCTIONS);
+  for (const piece of ["PROCEDURE packed(list, limit)", "most ← INPUT()", "<criteria>\n- Says that the body runs 4 times", "<learner_answer>\n4 times"]) expect(sent.contents[0].parts[0].text).toContain(piece);
 });
 
 test("a multiple choice question and a grid are sent in words", async () => {

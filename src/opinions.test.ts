@@ -6,7 +6,7 @@ import { applyReply, type Item as SyncItem, SYNC_FORMAT, syncedUpTo, unsent } fr
 import { type Choice, isBackReworded, isOut, opinionOf, setOpinion } from "./opinions";
 import { answeredSoFar, type Attempt, buildSession, emptyProgress, isOpen, mistakes, type Progress, results, reviews } from "./progress";
 
-const items = ITEMS.filter((item) => item.kind === "question");
+const items = ITEMS.filter((item) => item.kind === "question" && !item.program);
 const first = findItem("count-until.numbers", "main")!;
 const second = findItem("for-each-copy.after", "main")!;
 const followUp = followUpOf(first.snippet);

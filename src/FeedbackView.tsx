@@ -119,11 +119,12 @@ export function Feedback({ question, answer, rating, ai, onRate }: Props) {
         <Titled icon="you" title="Your answer"><Mine text={answer.text} code={key.code} /></Titled>
         <AiFeedback {...ai} />
         <Titled icon="check" title="Model answer" tone="correct"><p><Prose>{key.model}</Prose></p></Titled>
+        {key.point && <p className="note">On the exam, this prompt is worth 1 point, and only a complete answer earns it.</p>}
         {!ai.reply && !ai.waiting && (
           <>
-            <h4>Check your wording</h4>
+            <h4>{key.point ? "What a complete answer has" : "Check your wording"}</h4>
             <ul className="look-for">{key.lookFor.map((q, i) => <li key={i}><label><input type="checkbox" /> <span><Prose>{q}</Prose></span></label></li>)}</ul>
-            <h4>Did you read it one of these ways?</h4>
+            <h4>{key.point ? "Answers like these don't earn the point" : "Did you read it one of these ways?"}</h4>
             <ul className="slips">{key.slips.map((s, i) => <li key={i}><q><Prose>{s.says}</Prose></q> <Prose>{s.why}</Prose></li>)}</ul>
           </>
         )}

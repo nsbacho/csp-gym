@@ -10,6 +10,8 @@ It has 100 exercises, each with a follow-up, on the five big ideas of the course
 
 The questions about a passage stay together. A sprint on reading passages is one passage, and a mixed endurance session ends with one.
 
+Written responses are practiced with six sample programs. Strength gives one prompt, and Endurance all four about one program, in 60 minutes. The AI scores them like the exam, where only a complete answer earns the point.
+
 Progress is kept on your device. With a passcode, it also syncs between your devices through a private server, and AI feedback sends what you write to an AI company. Without a passcode, nothing you type is sent anywhere. Scratch pad notes are never sent, and are deleted when you leave the feedback.
 
 **`content/` contains the answers.** Don't read it if you want to solve the exercises fresh.

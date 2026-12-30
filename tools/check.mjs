@@ -4,17 +4,18 @@ import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { DESCRIBED, parse, run, runAll, seen, Unclear } from "./pseudocode.mjs";
 
-export const TYPES = ["output-prediction", "code-tracing", "algorithm-recognition", "logical-error", "comparing-solutions", "completing-code", "summarizing", "key-ideas"];
+export const TYPES = ["output-prediction", "code-tracing", "algorithm-recognition", "logical-error", "comparing-solutions", "completing-code", "summarizing", "key-ideas", "written-1", "written-2a", "written-2b", "written-2c"];
 const DIFFICULTIES = ["easy", "medium", "hard"];
 
 // What each object may contain. A trailing "?" marks an optional field.
 const SHAPES = {
-  pack: { format: "string", packId: "string", title: "string", language: "string", section: "string", "passages?": "object", snippets: "list" },
+  pack: { format: "string", packId: "string", title: "string", language: "string", section: "string", "passages?": "object", "programs?": "object", snippets: "list" },
+  program: { title: "string", about: "strings", inputs: "strings", code: "lines", reference: "object" },
   passage: { title: "string", text: "strings", "charts?": "list" },
   chart: { title: "string", blocks: "object", arrows: "list" },
   snippet: {
-    id: "string", status: "string", difficulty: "string", title: "string", topics: "strings", trap: "string", "intro?": "string", "passage?": "string",
-    "grid?": "object", "table?": "table", "network?": "network", code: "lines", "blocks?": "boolean", takeaway: "string", questions: "list", followUp: "object",
+    id: "string", status: "string", difficulty: "string", title: "string", topics: "strings", trap: "string", "intro?": "string", "passage?": "string", "program?": "string",
+    "grid?": "object", "table?": "table", "network?": "network", code: "lines", "blocks?": "boolean", takeaway: "string", questions: "list", "followUp?": "object",
   },
   followUp: { "intro?": "string", "grid?": "object", "table?": "table", "network?": "network", code: "lines", "blocks?": "boolean", question: "object" },
   question: {
@@ -23,8 +24,8 @@ const SHAPES = {
   },
   deeper: { prompt: "string", "input?": "string", answer: "object", "explanation?": "string", "tests?": "list" },
   grid: { rows: "strings", start: "list", facing: "string" },
-  test: { "before?": "lines", "replace?": "list", "after?": "lines", "value?": "string", "expected?": "string" },
-  explain: { kind: "string", "code?": "boolean", model: "string", lookFor: "strings", slips: "list" },
+  test: { "before?": "lines", "replace?": "list", "after?": "lines", "value?": "string", "expected?": "string", "inputs?": "strings" },
+  explain: { kind: "string", "code?": "boolean", "point?": "boolean", model: "string", lookFor: "strings", slips: "list" },
   slip: { says: "string", why: "string" },
   value: { kind: "string", "expected?": "string", "throws?": "string", "canError?": "boolean", commonWrong: "list" },
   wrongValue: { "text?": "string", "error?": "boolean", why: "string" },
@@ -124,9 +125,9 @@ export function checkPack(pack) {
     }
   }
 
-  function codeLimits(lines, where, intro = "") {
+  function codeLimits(lines, where, intro = "", longest = LONGEST) {
     for (const name of DESCRIBED) if (lines.join("\n").includes(`${name}(`) && !intro.includes(`${name}(`)) say(where, `the intro has to describe ${name}`);
-    if (lines.length > LONGEST) say(where, `the code has ${lines.length} lines, more than ${LONGEST}`);
+    if (lines.length > longest) say(where, `the code has ${lines.length} lines, more than ${longest}`);
     for (const line of lines) if (line.length > WIDEST) say(where, `a line has ${line.length} characters, more than ${WIDEST}: ${line}`);
     const code = lines.join("\n");
     attempt(where, () => { if (readsListsTogether(code)) say(where, "goes through two lists with the same index, which is outside AP CSP"); });
@@ -229,6 +230,21 @@ export function checkPack(pack) {
     });
   }
 
+  /** Runs a sample program with the given inputs, and compares the result with what a model answer says. */
+  function prove(program, code, test, where) {
+    const changed = swap(code, test.replace, where);
+    if (changed === null) return;
+    const inputs = test.inputs ?? program.inputs;
+    let n = 0;
+    // A loop with five inputs gets them from a list, because the text has only one INPUT.
+    const filled = inputs.length > 1 ? `inputs ← [${inputs.join(", ")}]\nturn ← 0\n${changed.replace(/( *)(\w+) ← INPUT\(\)/, "$1turn ← turn + 1\n$1$2 ← inputs[turn]")}`
+      : changed.replace(/INPUT\(\)/g, () => inputs[n++] ?? "INPUT()");
+    const actual = attempt(where, () => seen(run([filled, ...(test.after ?? [])].join("\n"), { value: test.value })));
+    if (actual === undefined || test.expected === undefined) return;
+    ran++;
+    if (actual.trim() !== test.expected.trim()) say(where, `a model answer says ${quoted(test.expected)}, but the program gives ${quoted(actual)}`);
+  }
+
   function ask(q, name, code, grid, where) {
     if (!shape(q, name, where)) return;
     const key = q.answer;
@@ -271,6 +287,22 @@ export function checkPack(pack) {
     if (pack.snippets.filter((s) => s.passage === id).length !== 5) say(where, "needs five questions, like the exam");
     for (const chart of p.charts ?? []) if (shape(chart, "chart", where)) checkChart(chart, `${where} / ${chart.title}`);
   }
+  const programs = pack.programs ?? {};
+  for (const [id, p] of Object.entries(programs)) {
+    const where = `program ${id}`;
+    if (!shape(p, "program", where)) continue;
+    codeLimits(p.code, where, "", 40);
+    const kinds = pack.snippets.filter((s) => s.program === id).map((s) => s.questions[0]?.type).join();
+    if (kinds !== "written-1,written-2a,written-2b,written-2c") say(where, "needs the four written responses, in order");
+    for (const part of ["procedure", "call", "store", "use"]) {
+      const [from, to] = p.reference[part] ?? [];
+      if (!(from >= 1 && from <= to && to <= p.code.length)) say(where, `the reference has no valid lines for "${part}"`);
+    }
+    const [from, to] = p.reference.procedure ?? [];
+    const procedure = p.code.slice(from - 1, to).join("\n");
+    if (!/^PROCEDURE \w+\(\w/.test(procedure) || !/\bIF\(/.test(procedure) || !/\b(REPEAT|FOR EACH)\b/.test(procedure)) say(where, "the procedure needs a parameter, a selection and an iteration, like the exam asks for");
+    prove(p, p.code.join("\n"), {}, where);
+  }
   const ids = new Set();
   for (const s of pack.snippets) {
     const where = s?.id ?? "exercise with no id";
@@ -282,6 +314,8 @@ export function checkPack(pack) {
     for (const t of s.topics) if (!/^[1-5]\.\d{1,2}$/.test(t)) say(where, `topic ${quoted(t)} is not an AP CSP topic number`);
     if (s.passage !== undefined && !passages[s.passage]) say(where, `the passage ${quoted(s.passage)} doesn't exist`);
     blocksAreFine(s, s.questions, where);
+    if (s.program !== undefined && !programs[s.program]) say(where, `the program ${quoted(s.program)} doesn't exist`);
+    if (!s.program && !s.followUp) say(where, 'is missing "followUp"');
     const asked = new Set();
     if (gridIsFine(s.grid, where)) for (const q of s.questions) {
       const at = `${where} / ${q?.id}`;
@@ -292,9 +326,11 @@ export function checkPack(pack) {
       codeLimits(code.split("\n"), at, q.intro ?? s.intro);
       ask(q, "question", code, s.grid, at);
       if (!TYPES.includes(q.type)) say(at, `unknown type ${quoted(q.type)}`);
+      if (programs[s.program]) (q.tests ?? []).forEach((t, i) => prove(programs[s.program], programs[s.program].code.join("\n"), t, `${at} / test ${i + 1}`));
       if (q.deeper) ask(q.deeper, "deeper", code, s.grid, `${at} / deeper`);
     }
     if (s.questions.length === 0) say(where, "needs a question");
+    if (!s.followUp) continue;
     const at = `${where} / follow-up`;
     if (!shape(s.followUp, "followUp", at) || !gridIsFine(s.followUp.grid, at)) continue;
     blocksAreFine(s.followUp, [], at);

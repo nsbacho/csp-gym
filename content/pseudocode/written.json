@@ -1,0 +1,825 @@
+{
+  "format": "csp-1",
+  "packId": "pseudocode.written",
+  "title": "Written responses",
+  "language": "pseudocode",
+  "section": "written",
+  "programs": {
+    "study": {
+      "title": "Study days",
+      "about": ["A student enters how many minutes they studied today. The program adds the number to the minutes of the earlier days. It counts the days with at least 30 minutes and shows this number.", "Below the number, it shows \"On track\" if there are 5 such days or more, and \"Keep going\" if there are fewer."],
+      "inputs": ["50"],
+      "code": ["minutes ← [30, 45, 0, 60, 35]", "today ← INPUT()", "APPEND(minutes, today)", "", "PROCEDURE goodDays(list, goal)", "{", "  count ← 0", "  FOR EACH m IN list", "  {", "    IF(m ≥ goal)", "    {", "      count ← count + 1", "    }", "  }", "  RETURN(count)", "}", "", "days ← goodDays(minutes, 30)", "DISPLAY(days)", "IF(days ≥ 5)", "{", "  DISPLAY(\"On track\")", "}", "ELSE", "{", "  DISPLAY(\"Keep going\")", "}"],
+      "reference": { "procedure": [5, 16], "call": [18, 19], "store": [1, 3], "use": [8, 14] }
+    },
+    "luggage": {
+      "title": "Packing a bag",
+      "about": ["A traveler has several things to take along, each with a weight in kilograms. The traveler enters the most that the bag may weigh.", "The program goes through the things in order. It packs each one that still fits and leaves out the others. Then it shows the weight of the packed bag and how many kilograms are still free."],
+      "inputs": ["10"],
+      "code": ["weights ← [4, 2, 7, 1]", "most ← INPUT()", "", "PROCEDURE packed(list, limit)", "{", "  total ← 0", "  i ← 1", "  REPEAT UNTIL(i > LENGTH(list))", "  {", "    IF(total + list[i] ≤ limit)", "    {", "      total ← total + list[i]", "    }", "    i ← i + 1", "  }", "  RETURN(total)", "}", "", "bag ← packed(weights, most)", "DISPLAY(bag)", "DISPLAY(most - bag)"],
+      "reference": { "procedure": [4, 17], "call": [19, 20], "store": [1, 1], "use": [8, 15] }
+    },
+    "votes": {
+      "title": "Movie night",
+      "about": ["Five friends choose between three movies, which have the numbers 1, 2 and 3. One after the other, each friend types the number of a movie.", "After the fifth vote, the program shows three numbers: how many votes movie 1, movie 2 and movie 3 received."],
+      "inputs": ["2", "1", "2", "2", "3"],
+      "code": ["votes ← []", "REPEAT 5 TIMES", "{", "  vote ← INPUT()", "  APPEND(votes, vote)", "}", "", "PROCEDURE countFor(list, movie)", "{", "  count ← 0", "  FOR EACH v IN list", "  {", "    IF(v = movie)", "    {", "      count ← count + 1", "    }", "  }", "  RETURN(count)", "}", "", "DISPLAY(countFor(votes, 1))", "DISPLAY(countFor(votes, 2))", "DISPLAY(countFor(votes, 3))"],
+      "reference": { "procedure": [8, 19], "call": [21, 21], "store": [1, 6], "use": [21, 23] }
+    },
+    "greenhouse": {
+      "title": "Windows of a greenhouse",
+      "about": ["A gardener looks after a greenhouse. The program has the expected temperature for each of the next five hours, in degrees Celsius. This list is replaced every day. The gardener enters the expected temperature for the sixth hour.", "The program looks for the first hour that is warmer than 25 degrees. It tells the gardener in which hour to open the windows, or that they can stay closed."],
+      "inputs": ["22"],
+      "code": ["temps ← [18, 21, 26, 29, 24]", "sixth ← INPUT()", "APPEND(temps, sixth)", "", "PROCEDURE firstAbove(list, limit)", "{", "  i ← 1", "  REPEAT LENGTH(list) TIMES", "  {", "    IF(list[i] > limit)", "    {", "      RETURN(i)", "    }", "    i ← i + 1", "  }", "  RETURN(0)", "}", "", "hour ← firstAbove(temps, 25)", "IF(hour = 0)", "{", "  DISPLAY(\"Keep closed\")", "}", "ELSE", "{", "  DISPLAY(\"Open in hour\")", "  DISPLAY(hour)", "}"],
+      "reference": { "procedure": [5, 17], "call": [19, 19], "store": [1, 3], "use": [8, 15] }
+    },
+    "songs": {
+      "title": "Songs for a run",
+      "about": ["A runner has a list of songs and wants only the short ones for a run. The list holds the length of each song in seconds. The runner enters the longest length that is allowed.", "The program chooses the songs that are not longer than this. It shows how many songs were chosen, and then the length of each chosen song."],
+      "inputs": ["200"],
+      "code": ["lengths ← [210, 185, 240, 150, 200]", "longest ← INPUT()", "", "PROCEDURE shortSongs(list, most)", "{", "  chosen ← []", "  FOR EACH s IN list", "  {", "    IF(s ≤ most)", "    {", "      APPEND(chosen, s)", "    }", "  }", "  RETURN(chosen)", "}", "", "songs ← shortSongs(lengths, longest)", "DISPLAY(LENGTH(songs))", "FOR EACH s IN songs", "{", "  DISPLAY(s)", "}"],
+      "reference": { "procedure": [4, 15], "call": [17, 18], "store": [1, 1], "use": [7, 13] }
+    },
+    "fund": {
+      "title": "Money for a class trip",
+      "about": ["A class has 40 dollars and a list of planned changes. A positive number is money that comes in, and a negative number is money that is spent. The changes happen in the order of the list. The class enters one more change that it is thinking about, and it is added to the end.", "The program finds the lowest amount that the class would have at any time. It shows \"The plan works\" if this amount is never below 0. If not, it shows \"Not enough money\"."],
+      "inputs": ["-25"],
+      "code": ["changes ← [20, -35, 15, -10]", "idea ← INPUT()", "APPEND(changes, idea)", "", "PROCEDURE lowest(list, start)", "{", "  balance ← start", "  low ← start", "  FOR EACH n IN list", "  {", "    balance ← balance + n", "    IF(balance < low)", "    {", "      low ← balance", "    }", "  }", "  RETURN(low)", "}", "", "IF(lowest(changes, 40) < 0)", "{", "  DISPLAY(\"Not enough money\")", "}", "ELSE", "{", "  DISPLAY(\"The plan works\")", "}"],
+      "reference": { "procedure": [5, 18], "call": [20, 27], "store": [1, 3], "use": [9, 16] }
+    }
+  },
+  "snippets": [
+    {
+      "id": "study-1",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "1 Who is it for?",
+      "topics": ["1.2", "1.3"],
+      "trap": "Naming a user without saying what in the program helps this user.",
+      "program": "study",
+      "code": [],
+      "takeaway": "Connect three things: a user, a need of this user, and a feature that is really in the program.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-1",
+          "prompt": "Name an expected user of this program and something that this user needs. Then describe one way in which the design of the program meets that need.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "An expected user is a student who wants to study regularly and needs to know whether they do it often enough. The program shows \"On track\" or \"Keep going\" below the number of good days, so the student sees the answer at once and doesn't have to count or compare anything.",
+            "lookFor": ["Names a person or group who would use the program, such as a student who wants to study regularly", "Says what this user needs or wants from it", "Describes something that the program really does, and connects it with the need"],
+            "slips": [
+              { "says": "The user is a student, and the program is easy to use.", "why": "This names a user, but \"easy to use\" could be said about any program. Name a feature of this one." },
+              { "says": "It reminds the student to study every day.", "why": "The program sends no reminders. A feature that isn't there earns nothing." }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "study-2a",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(a) When is it true?",
+      "topics": ["3.5", "3.6"],
+      "trap": "Naming the whole IF statement or giving values without saying why they make the expression true.",
+      "program": "study",
+      "code": [],
+      "takeaway": "A Boolean expression is only the part that is true or false. Give exact values, and say how the operator compares them.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2a",
+          "prompt": "Look at the first selection statement in the procedure. Write down its Boolean expression. Give a specific value for each variable in it so that the expression is true, and explain why these values make it true.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "The Boolean expression is `m ≥ goal`. With `m` as 45 and `goal` as 30, it is true, because `≥` checks whether the left value is greater than or equal to the right value, and 45 is greater than 30.",
+            "lookFor": ["Names the expression `m ≥ goal`", "Gives a specific value for `m` and for `goal` that make it true", "Explains why, by comparing the two values the way `≥` does"],
+            "slips": [
+              { "says": "It is true when the student studied enough.", "why": "This describes the idea, but gives no specific values and no expression." },
+              { "says": "`days ≥ 5` is true when days is 6.", "why": "This expression isn't in the procedure. The question asks about the first selection statement there." }
+            ]
+          },
+          "tests": [{ "value": "goodDays([45], 30)", "expected": "1" }, { "value": "goodDays([29], 30)", "expected": "0" }]
+        }
+      ]
+    },
+    {
+      "id": "study-2b",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(b) A change that breaks it",
+      "topics": ["1.4", "3.12"],
+      "trap": "Describing a change without its effect, or one that only stops the program from running.",
+      "program": "study",
+      "code": [],
+      "takeaway": "For a logic error, give the exact change and then the wrong result that it leads to.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2b",
+          "prompt": "Describe a change that another programmer could make to the procedure `goodDays` and that would cause a logic error. Explain how the behavior of the procedure would change.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "The programmer could move the line `count ← 0` into the loop, above the IF statement. Then `count` would be set back to 0 for every element. The procedure would return 1 if the last day reached the goal and 0 if it didn't, instead of the number of all good days.",
+            "lookFor": ["Describes a specific change to the code of `goodDays`", "The procedure still runs, but gives a wrong result", "Describes what the procedure would do or return after the change"],
+            "slips": [
+              { "says": "Someone could delete a brace, so that the program doesn't run.", "why": "That is a syntax error. The question asks for a logic error, which makes a running program behave wrongly." },
+              { "says": "Someone could change `≥`, and then the result is wrong.", "why": "This doesn't say what `≥` is changed to or how the result changes, so the behavior stays unclear." }
+            ]
+          },
+          "tests": [
+            {
+              "replace": [["  count ← 0\n  FOR EACH m IN list\n  {\n", "  FOR EACH m IN list\n  {\n    count ← 0\n"]],
+              "value": "goodDays(minutes, 30)",
+              "expected": "1"
+            },
+            { "value": "goodDays(minutes, 30)", "expected": "5" },
+            { "inputs": ["50"], "expected": "5 On track" },
+            { "inputs": ["10"], "expected": "4 Keep going" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "study-2c",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(c) A longer list",
+      "topics": ["3.2", "3.10"],
+      "trap": "Claiming that no change is needed without naming what in the code adapts to the length.",
+      "program": "study",
+      "code": [],
+      "takeaway": "A loop over all elements adapts to the length of the list. Point to the line that does this.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2c",
+          "prompt": "Another programmer adds the minutes of ten more days to the end of the list `minutes`. Does the code that uses the list have to change so that these days are counted too? Explain why or why not.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "The code doesn't have to change. The call gives the whole list `minutes` to `goodDays`, and the loop `FOR EACH m IN list` goes through every element, however many there are. The number of elements isn't written anywhere in the code.",
+            "lookFor": ["Says that the code can stay as it is", "Explains that the loop goes through all elements, whatever the length of the list", "Refers to this program, for example to `FOR EACH m IN list`"],
+            "slips": [
+              { "says": "No, because lists can hold many elements.", "why": "This is true for every list. The answer has to say why this code reaches the new elements." },
+              { "says": "Yes, the 30 has to be changed.", "why": "The 30 is the goal in minutes. It has nothing to do with the number of days." }
+            ]
+          },
+          "tests": [
+            {
+              "replace": [["[30, 45, 0, 60, 35]", "[30, 45, 0, 60, 35, 30, 30, 30, 30, 30, 5, 5, 5, 5, 5]"]],
+              "value": "goodDays(minutes, 30)",
+              "expected": "10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "luggage-1",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "1 What the output shows",
+      "topics": ["1.2"],
+      "trap": "Naming an output without connecting it with what the program does.",
+      "program": "luggage",
+      "code": [],
+      "takeaway": "Pick a real input, work out the output, and say which part of the program's job it shows.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-1",
+          "prompt": "Give one example of an output of this program, together with the input that leads to it. Explain what this output shows about what the program does.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "If the traveler enters 10, the program displays 7 and then 3. The 7 shows that the program adds up the weights of the things that still fit: 4, 2 and 1, but not 7. The 3 shows that it works out how much weight is still free.",
+            "lookFor": ["Gives an input and an output that fit together, such as 10 and `7 3`", "Explains what the number means in the program, such as the weight of the packed things", "Connects it with something the program does, such as leaving out what doesn't fit"],
+            "slips": [
+              { "says": "The output is the weight.", "why": "This gives no example, and it doesn't say what the output shows about the program." },
+              { "says": "If the traveler enters 10, the output is 10.", "why": "The thing that weighs 7 doesn't fit after 4 and 2, so only 4, 2 and 1 are packed." }
+            ]
+          },
+          "tests": [{ "inputs": ["10"], "expected": "7 3 " }]
+        }
+      ]
+    },
+    {
+      "id": "luggage-2a",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(a) Counting the passes",
+      "topics": ["3.8", "3.10"],
+      "trap": "Counting the packed things instead of the passes, or describing an endless loop without its cause.",
+      "program": "luggage",
+      "code": [],
+      "takeaway": "`REPEAT UNTIL` ends only when its condition becomes true. Look for the line that brings it closer to that.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2a",
+          "prompt": "The program runs with the list as it is stored in the code. How many times does the body of the iteration statement in the procedure run? Then describe a change to the procedure that would make this loop run forever, and explain why it would.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "The body runs 4 times, once for each of the 4 elements in the list. If the line `i ← i + 1` were deleted, the loop would run forever. `i` would stay 1, so the condition `i > LENGTH(list)` would never become true.",
+            "lookFor": ["Says that the body runs 4 times", "Describes a change that really causes an infinite loop, such as deleting `i ← i + 1`", "Explains that the condition `i > LENGTH(list)` then never becomes true"],
+            "slips": [
+              { "says": "It runs 3 times, because 3 things are packed.", "why": "The loop looks at every element. Only the code inside the IF statement is skipped for the thing that doesn't fit." },
+              { "says": "It runs forever if the list is very long.", "why": "A long list needs more passes, but `i` still passes the end at some point." }
+            ]
+          },
+          "tests": [
+            { "replace": [["    i ← i + 1\n", ""]], "expected": "never ends" },
+            {
+              "replace": [["  i ← 1\n", "  i ← 1\n  passes ← 0\n"], ["    i ← i + 1\n", "    i ← i + 1\n    passes ← passes + 1\n"], ["RETURN(total)", "RETURN(passes)"]],
+              "value": "packed(weights, 10)",
+              "expected": "4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "luggage-2b",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(b) An error while it runs",
+      "topics": ["1.4", "3.10"],
+      "trap": "Mixing up a run-time error with a syntax error or a wrong result.",
+      "program": "luggage",
+      "code": [],
+      "takeaway": "A run-time error stops a program that has already started. An index outside the list is the most common example.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2b",
+          "prompt": "Describe a change to the procedure `packed` that would cause a run-time error. Explain why the error happens while the program is running.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "The condition of the loop could be changed to `i > LENGTH(list) + 1`. After the last element, `i` is 5 and the condition is not true yet, so the body runs once more. `list[5]` doesn't exist in a list with 4 elements, so the program stops with an error.",
+            "lookFor": ["Describes a specific change to the code of `packed`", "The change leads to an error while the program runs, such as an index past the end of the list", "Explains why the error happens, for example that `list[5]` doesn't exist"],
+            "slips": [
+              { "says": "Someone could write REPAET instead of REPEAT.", "why": "That is a syntax error. The program can't start, so there is no error while it runs." },
+              { "says": "Change `≤` to `<`, and the result is wrong.", "why": "This is a logic error. The program doesn't stop, it only packs too little in some cases." }
+            ]
+          },
+          "tests": [{ "replace": [["i > LENGTH(list)", "i > LENGTH(list) + 1"]], "expected": "error" }]
+        }
+      ]
+    },
+    {
+      "id": "luggage-2c",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(c) Why a procedure?",
+      "topics": ["3.12", "3.13"],
+      "trap": "Describing what the whole program does, or how it helps the user, instead of how the procedure helps programmers.",
+      "program": "luggage",
+      "code": [],
+      "takeaway": "Say what goes in and what comes out. Then say what a programmer has to change only once.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2c",
+          "prompt": "Explain what the procedure `packed` does. Then explain how writing it as a procedure makes the program easier to maintain than writing the same code directly in the main program.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "`packed` goes through a list of weights in order and returns the total weight of the things that fit under a limit. If the program later has to work out several bags, it can call `packed` again with another list or another limit. If the way of packing has to change, it is changed in one place only, and not in every copy of the code.",
+            "lookFor": ["Describes what `packed` does with its list and its limit, including what it returns", "Explains an advantage for programmers, such as changing the code in one place or calling it again with other arguments"],
+            "slips": [
+              { "says": "It makes packing easier for the traveler.", "why": "This is an advantage for the user. Maintaining a program is the work of programmers." },
+              { "says": "Procedures make code shorter and better.", "why": "This doesn't describe `packed`, and it doesn't say why changes become easier." }
+            ]
+          },
+          "tests": [{ "value": "packed([4, 2, 7, 1], 10)", "expected": "7" }]
+        }
+      ]
+    },
+    {
+      "id": "votes-1",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "1 An unexpected vote",
+      "topics": ["1.2", "1.4"],
+      "trap": "Calling a change to the code an invalid input, or saying only that the program doesn't work.",
+      "program": "votes",
+      "code": [],
+      "takeaway": "Follow the unexpected value through the code, line by line, and describe what can be seen at the end.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-1",
+          "prompt": "Give one invalid or unexpected input that a friend could type. Describe exactly what this program does when it gets this input.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "A friend could type 7, although there are only three movies. The program doesn't check the input, so it adds 7 to the list `votes`. The 7 isn't equal to 1, 2 or 3, so no movie gets this vote. The three numbers that are displayed add up to 4 instead of 5, and there is no error message.",
+            "lookFor": ["Gives an input that is invalid or unexpected for this program, such as 7", "Describes what the program does with it: it is stored in the list", "Describes the effect: it is counted for none of the three movies, so the three numbers add up to only 4"],
+            "slips": [
+              { "says": "If someone types 7, the program shows an error message.", "why": "Nothing in the code checks the vote, so no message can appear." },
+              { "says": "It just doesn't work.", "why": "This gives no behavior. The program does finish, and it shows three numbers." }
+            ]
+          },
+          "tests": [{ "inputs": ["2", "7", "2", "2", "3"], "expected": "0 3 1 " }]
+        }
+      ]
+    },
+    {
+      "id": "votes-2a",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(a) What the loop is for",
+      "topics": ["3.8", "3.10"],
+      "trap": "Reading the lines of the loop aloud instead of saying what it accomplishes.",
+      "program": "votes",
+      "code": [],
+      "takeaway": "Say what the body does with one element, and what the repetition adds up to.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2a",
+          "prompt": "Look at the first iteration statement in the procedure. Explain what the code in its body accomplishes in this program.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "The body looks at one vote. If the vote is for the movie that the procedure was asked about, it adds 1 to `count`. Because this is repeated for every vote, `count` holds the number of votes for this movie at the end.",
+            "lookFor": ["Says that the body compares one vote with the number of the movie", "Says that `count` goes up by 1 only when they are equal", "Says what this is for in the program: counting the votes for one movie"],
+            "slips": [
+              { "says": "It repeats for each v in the list.", "why": "This describes the loop itself. The question asks what the code inside it accomplishes." },
+              { "says": "It counts how many votes there are.", "why": "It counts only the votes that are equal to `movie`, not all of them." }
+            ]
+          },
+          "tests": [{ "value": "countFor([2, 1, 2, 2, 3], 2)", "expected": "3" }]
+        }
+      ]
+    },
+    {
+      "id": "votes-2b",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(b) Two different paths",
+      "topics": ["1.4", "3.12"],
+      "trap": "Giving two calls that run the same code, or leaving out the expected results.",
+      "program": "votes",
+      "code": [],
+      "takeaway": "Good tests take different paths through the code. For each one, write down the exact result that you expect.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2b",
+          "prompt": "Five friends typed 2, 1, 2, 2 and 3. Write two calls of the procedure `countFor` with this list, so that one of them runs the code inside the IF statement and the other one never does. Give the expected result of each call.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "`countFor(votes, 2)` runs the code inside the IF statement, because three votes are equal to 2. It returns 3. `countFor(votes, 5)` never runs it, because no vote is equal to 5. It returns 0.",
+            "lookFor": ["Gives a call with a number that is in the list, such as `countFor(votes, 2)`, and its result", "Gives a call with a number that is not in the list, such as `countFor(votes, 5)`, and the result 0", "Both results fit the votes 2, 1, 2, 2 and 3"],
+            "slips": [
+              { "says": "`countFor(votes, 1)` returns 1 and `countFor(votes, 3)` returns 1.", "why": "Both numbers are in the list, so both calls run the code inside the IF statement." },
+              { "says": "The first call is true and the second one is false.", "why": "The procedure returns a number. A test needs the exact result that is expected." }
+            ]
+          },
+          "tests": [
+            { "value": "countFor(votes, 2)", "expected": "3" },
+            { "value": "countFor(votes, 5)", "expected": "0" },
+            { "value": "countFor(votes, 1)", "expected": "1" },
+            { "value": "countFor(votes, 3)", "expected": "1" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "votes-2c",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(c) Only valid votes",
+      "topics": ["3.10", "3.12", "3.14"],
+      "trap": "Leaving out a step that another programmer would need, or rewriting the given procedure.",
+      "program": "votes",
+      "code": [],
+      "takeaway": "For an algorithm over a list, say how it starts, what happens to each element, and where the result is at the end.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2c",
+          "prompt": "You are given a procedure `isMovie(number)`. It returns `true` if `number` belongs to one of the movies, and `false` otherwise. Explain, in detailed steps, an algorithm that uses `isMovie` to make a new list with only the valid votes from the list `votes`. The new list starts empty. Another programmer must be able to write the code from your steps.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "1. Create an empty list called `valid`. 2. Go through every element `v` of the list `votes`. 3. For each one, call `isMovie(v)`. 4. If it returns `true`, append `v` to `valid`. If it returns `false`, do nothing. 5. After the last element, `valid` holds all valid votes.",
+            "lookFor": ["Starts with an empty new list", "Goes through every element of `votes`", "Calls `isMovie` with each element", "Adds the element to the new list only if the result is `true`"],
+            "slips": [
+              { "says": "Use `isMovie` on the list and keep what is valid.", "why": "`isMovie` takes one number, not a list. The steps have to say how each element gets to it." },
+              { "says": "Check whether each vote is 1, 2 or 3 and keep it.", "why": "This does the work of `isMovie` again. The question asks for an algorithm that uses it." }
+            ]
+          },
+          "tests": [
+            {
+              "after": ["PROCEDURE isMovie(number)", "{", "  RETURN((number ≥ 1) AND (number ≤ 3))", "}", "some ← [2, 7, 1]", "valid ← []", "FOR EACH v IN some", "{", "  IF(isMovie(v))", "  {", "    APPEND(valid, v)", "  }", "}"],
+              "value": "LENGTH(valid)",
+              "expected": "2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "greenhouse-1",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "1 The purpose of the program",
+      "topics": ["1.2"],
+      "trap": "Describing how the program works when asked for its purpose.",
+      "program": "greenhouse",
+      "code": [],
+      "takeaway": "The purpose is why a program is made. A function is what it does. Say how the second serves the first.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-1",
+          "prompt": "Describe the purpose of this program. Then describe one function of the program, meaning something it does, and explain how this function helps to fulfill the purpose.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "The purpose is to keep the greenhouse from getting too hot, so that the plants aren't harmed. One function is finding the first hour that is warmer than 25 degrees and displaying it. It helps because the gardener knows when the windows have to be open and doesn't have to check all the temperatures.",
+            "lookFor": ["Gives the purpose as the problem that is solved, such as protecting the plants from heat or helping the gardener in time", "Names something the program does, such as finding and showing the first hour above 25 degrees", "Explains how this helps with the purpose"],
+            "slips": [
+              { "says": "The purpose is to go through a list and return a position.", "why": "This is how one part of the code works. The purpose is why somebody wants the program." },
+              { "says": "The program opens the windows when it gets too hot.", "why": "It only displays a message. The gardener opens the windows." }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "greenhouse-2a",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(a) Following one call",
+      "topics": ["3.6", "3.8", "3.12"],
+      "trap": "Continuing after RETURN, or giving the element instead of its position.",
+      "program": "greenhouse",
+      "code": [],
+      "takeaway": "Follow the variables from pass to pass. `RETURN` ends the whole procedure, not only the loop.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2a",
+          "prompt": "The gardener enters 22. What value does the call `firstAbove(temps, 25)` return? Explain, step by step, how the procedure gets to this value.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "The call returns 3. `i` starts at 1. The first element, 18, is not greater than 25, so `i` becomes 2. The second element, 21, is not greater than 25 either, so `i` becomes 3. The third element, 26, is greater than 25, so `RETURN(i)` returns 3. This ends the procedure at once, and the later elements are never checked.",
+            "lookFor": ["Says that the call returns 3", "Explains that the first two elements, 18 and 21, are not greater than 25", "Explains that the procedure ends at the third element, 26, because of `RETURN(i)`"],
+            "slips": [
+              { "says": "It returns 26, because that is the first temperature above 25.", "why": "The procedure returns `i`, which is the position, not the temperature." },
+              { "says": "It returns 4, because 29 is also above 25.", "why": "`RETURN` ends the procedure at the third element, so 29 is never checked." }
+            ]
+          },
+          "tests": [{ "inputs": ["22"], "value": "firstAbove(temps, 25)", "expected": "3" }]
+        }
+      ]
+    },
+    {
+      "id": "greenhouse-2b",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(b) RETURN in the wrong place",
+      "topics": ["1.4", "3.12"],
+      "trap": "Saying that the result is wrong without giving the list, the call or the results.",
+      "program": "greenhouse",
+      "code": [],
+      "takeaway": "To show a logic error, give one input with the result you get and the result you should get.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2b",
+          "prompt": "Another programmer moves the line `RETURN(0)` into the loop, directly after the IF statement and above `i ← i + 1`. What kind of error is this? Give an example of a list and a limit for which the procedure now returns a wrong value, with the wrong value and the correct one.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "This is a logic error, because the program still runs but gives wrong results. For the list `[18, 26]` and the limit 25, the procedure should return 2. Now it checks 18, doesn't run the code inside the IF statement, and then reaches `RETURN(0)` in the first pass. So it returns 0.",
+            "lookFor": ["Says that it is a logic error", "Gives a list whose first element is not above the limit, while a later one is, and the limit", "Gives both results: 0 after the change, and the correct position"],
+            "slips": [
+              { "says": "It is a syntax error, because RETURN can't be inside a loop.", "why": "`RETURN` may be anywhere in a procedure. The other one is inside the loop as well." },
+              { "says": "With `[30, 20]` and 25, it returns 0 instead of 1.", "why": "The first element is above 25, so `RETURN(i)` still returns 1 before `RETURN(0)` is reached." }
+            ]
+          },
+          "tests": [
+            { "replace": [["    i ← i + 1\n  }\n  RETURN(0)\n", "    RETURN(0)\n    i ← i + 1\n  }\n"]], "value": "firstAbove([18, 26], 25)", "expected": "0" },
+            { "value": "firstAbove([18, 26], 25)", "expected": "2" },
+            { "replace": [["    i ← i + 1\n  }\n  RETURN(0)\n", "    RETURN(0)\n    i ← i + 1\n  }\n"]], "value": "firstAbove([30, 20], 25)", "expected": "1" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "greenhouse-2c",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(c) Without the list",
+      "topics": ["3.2", "3.10"],
+      "trap": "Saying that lists are useful in general instead of describing what this program would look like without one.",
+      "program": "greenhouse",
+      "code": [],
+      "takeaway": "To show how a list manages complexity, compare the program with a version that uses single variables.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2c",
+          "prompt": "Explain how the list `temps` manages complexity in this program. In your answer, describe how the program would have to be written if it had no list.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "The list keeps all six temperatures under one name, so one loop can check them all. Without it, the program would need a variable for each hour, such as `temp1` to `temp6`, and a separate IF statement for each of them. For a seventh hour, someone would have to add another variable and another IF statement. With the list, one more element is enough.",
+            "lookFor": ["Says that the list holds all the temperatures under one name", "Describes the program without it: one variable for each hour, and a separate check for each one", "Says why the list is simpler, for example when hours are added"],
+            "slips": [
+              { "says": "A list makes the code more organized.", "why": "This could be said about any list. Describe what would be different in this program." },
+              { "says": "Without the list, the program couldn't work.", "why": "It could, with six variables and six IF statements. It would only be longer and harder to change." }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "songs-1",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "1 What happens to the input",
+      "topics": ["1.2"],
+      "trap": "Naming an input without saying what the program does with it.",
+      "program": "songs",
+      "code": [],
+      "takeaway": "Follow the input: where it is stored, what it is compared with, and which output depends on it.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-1",
+          "prompt": "Give one valid input to this program. Describe what the program does with this input, from the moment it is entered to the output.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "A valid input is 200. The program stores it in the variable `longest` and gives it to the procedure `shortSongs` as the longest length that is allowed. The procedure chooses all songs with 200 seconds or less. The program then displays 3, because three songs were chosen, and their lengths 185, 150 and 200.",
+            "lookFor": ["Gives a valid input, which is a length in seconds such as 200", "Says that the program compares the length of each song with it", "Describes an output that fits the input, such as 3 songs for 200"],
+            "slips": [
+              { "says": "The input is a song.", "why": "The songs are already in the list. The runner enters only the longest length." },
+              { "says": "The input is 200, and the program saves it.", "why": "This stops too early. Say what the value is used for and what is displayed because of it." }
+            ]
+          },
+          "tests": [{ "inputs": ["200"], "expected": "3 185 150 200 " }]
+        }
+      ]
+    },
+    {
+      "id": "songs-2a",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(a) The same or not?",
+      "topics": ["3.5", "3.9"],
+      "trap": "Judging two conditions by one example instead of by all cases, including equal values.",
+      "program": "songs",
+      "code": [],
+      "takeaway": "To compare two conditions, check three cases: smaller, equal and greater.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2a",
+          "prompt": "Another programmer replaces the condition `s ≤ most` in the procedure with `NOT (s > most)`. Does the procedure still return the same list for every list of numbers and every value of `most`? Explain your answer.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "Yes, it always returns the same list. `s > most` is true only for songs that are longer than `most`. `NOT` turns this around, so the new condition is true for songs that are shorter than `most` or exactly as long. These are the same songs for which `s ≤ most` is true.",
+            "lookFor": ["Says that the result is always the same", "Explains what `NOT` does to `s > most`", "Covers the case in which `s` and `most` are equal"],
+            "slips": [
+              { "says": "No, because equal lengths are left out now.", "why": "If `s` equals `most`, then `s > most` is false, and `NOT` makes it true. The song is chosen." },
+              { "says": "Yes, because I tried 200 and it was the same.", "why": "One example can't show that it is the same for every value." }
+            ]
+          },
+          "tests": [
+            { "replace": [["s ≤ most", "NOT (s > most)"], ["DISPLAY(LENGTH(songs))\n", ""]], "inputs": ["150"], "expected": "150 " },
+            { "replace": [["s ≤ most", "NOT (s > most)"], ["DISPLAY(LENGTH(songs))\n", ""]], "inputs": ["185"], "expected": "185 150 " },
+            { "replace": [["s ≤ most", "NOT (s > most)"], ["DISPLAY(LENGTH(songs))\n", ""]], "inputs": ["200"], "expected": "185 150 200 " },
+            { "replace": [["s ≤ most", "NOT (s > most)"], ["DISPLAY(LENGTH(songs))\n", ""]], "inputs": ["239"], "expected": "210 185 150 200 " },
+            { "replace": [["s ≤ most", "NOT (s > most)"], ["DISPLAY(LENGTH(songs))\n", ""]], "inputs": ["240"], "expected": "210 185 240 150 200 " },
+            { "replace": [["s ≤ most", "NOT (s > most)"], ["DISPLAY(LENGTH(songs))\n", ""]], "inputs": ["300"], "expected": "210 185 240 150 200 " }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "songs-2b",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(b) A test for the boundary",
+      "topics": ["1.4", "3.12"],
+      "trap": "Choosing a test that gives the same result with and without the error.",
+      "program": "songs",
+      "code": [],
+      "takeaway": "`<` and `≤` differ only when both values are equal, so test exactly that case.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2b",
+          "prompt": "Suppose the programmer wrote `s < most` instead of `s ≤ most` in the procedure by mistake. Write a call of `shortSongs`, with a list and a value for `most`, that would show this mistake. Give the result with the mistake and the correct result.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "The call `shortSongs([150, 200], 200)` would show it. The correct result is a list with 150 and 200. With the mistake, the result has only 150, because 200 is not less than 200.",
+            "lookFor": ["Gives a call in which at least one song is exactly as long as `most`", "Gives the correct result, which contains this song", "Gives the result with the mistake, in which this song is missing"],
+            "slips": [
+              { "says": "`shortSongs([150, 250], 200)` shows it.", "why": "Both versions return only 150 here. No song is exactly 200 seconds long, so the mistake stays hidden." },
+              { "says": "Any list shows it, because `<` is wrong.", "why": "For most lists, both versions return the same. Only an equal value shows the difference." }
+            ]
+          },
+          "tests": [
+            { "value": "LENGTH(shortSongs([150, 200], 200))", "expected": "2" },
+            { "replace": [["s ≤ most", "s < most"]], "value": "LENGTH(shortSongs([150, 200], 200))", "expected": "1" },
+            { "replace": [["s ≤ most", "s < most"]], "value": "LENGTH(shortSongs([150, 250], 200))", "expected": "1" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "songs-2c",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(c) Using it twice",
+      "topics": ["3.10", "3.12", "3.13"],
+      "trap": "Writing a new loop instead of using what the procedure already does.",
+      "program": "songs",
+      "code": [],
+      "takeaway": "A procedure with a parameter can be used several times with other arguments, and its results can be combined.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2c",
+          "prompt": "Explain, in detailed steps, an algorithm that uses the procedure `shortSongs` to find how many songs in `lengths` are longer than 180 seconds but not longer than 220 seconds. Use no other loop. Another programmer must be able to write the code from your steps.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "1. Call `shortSongs(lengths, 220)` and store the result in `upTo220`. 2. Call `shortSongs(lengths, 180)` and store the result in `upTo180`. 3. Subtract `LENGTH(upTo180)` from `LENGTH(upTo220)`. The songs up to 180 seconds are in both lists, so the difference is the number of songs between the two lengths. 4. Display this number.",
+            "lookFor": ["Calls `shortSongs` with the list and 220", "Uses the procedure a second time to find or remove the songs up to 180", "Uses the lengths of the resulting lists to get the number", "The steps are clear enough to write the code from them"],
+            "slips": [
+              { "says": "Call `shortSongs(lengths, 220)` and count the songs.", "why": "This also counts the songs with 180 seconds or less." },
+              { "says": "Go through the list and check whether each song is between 180 and 220.", "why": "This needs a new loop and doesn't use `shortSongs`." }
+            ]
+          },
+          "tests": [
+            {
+              "after": ["upTo220 ← shortSongs(lengths, 220)", "upTo180 ← shortSongs(lengths, 180)"],
+              "value": "LENGTH(upTo220) - LENGTH(upTo180)",
+              "expected": "3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fund-1",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "1 A note for programmers",
+      "topics": ["1.3", "3.12"],
+      "trap": "Describing the lines of the code instead of what a programmer needs in order to use the procedure.",
+      "program": "fund",
+      "code": [],
+      "takeaway": "Documentation tells another programmer how to use a procedure: what it does, what it needs, and what it returns.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-1",
+          "prompt": "Another programmer wants to use the procedure `lowest` in a different program, without reading its code. Write the documentation for it: what it does, what each parameter stands for, and what it returns.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "`lowest` finds the lowest amount of money that is reached while a list of changes happens in order. `list` holds the changes: positive numbers are money that comes in, and negative numbers are money that is spent. `start` is the amount before the first change. The procedure returns the lowest amount at any time, including the amount at the start.",
+            "lookFor": ["Says what the procedure does: it finds the lowest amount that is reached", "Explains `list` as the changes in order, and `start` as the amount before them", "Says that the lowest amount is returned"],
+            "slips": [
+              { "says": "It sets balance to start, then loops and adds n.", "why": "This describes the lines. The other programmer needs to know what goes in and what comes out." },
+              { "says": "It returns the smallest number in the list.", "why": "It returns the lowest balance. The list holds changes, not balances." }
+            ]
+          },
+          "tests": [{ "value": "lowest([20, -35, 15, -10, -25], 40)", "expected": "5" }]
+        }
+      ]
+    },
+    {
+      "id": "fund-2a",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(a) Counting instead",
+      "topics": ["3.9", "3.10"],
+      "trap": "Changing one line and leaving others that no longer fit.",
+      "program": "fund",
+      "code": [],
+      "takeaway": "Go through the old algorithm line by line and decide what stays, what changes and what is returned.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2a",
+          "prompt": "The class would rather know after how many of the changes the balance is below 0. Describe in detail how the procedure `lowest` has to be changed so that it returns this number instead.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "Replace `low ← start` with `count ← 0`. Keep the loop and the line that adds `n` to `balance`. Change the condition of the IF statement to `balance < 0`, and inside it, replace `low ← balance` with `count ← count + 1`. At the end, return `count` instead of `low`.",
+            "lookFor": ["Starts a counter at 0 before the loop", "Keeps adding each change to the balance", "Adds 1 to the counter when the balance is less than 0", "Returns the counter"],
+            "slips": [
+              { "says": "Return `low < 0` instead of `low`.", "why": "This only says whether the balance was ever below 0, not how many times." },
+              { "says": "Count the negative numbers in the list.", "why": "A negative number is money that is spent. The balance can still be above 0 after it." }
+            ]
+          },
+          "tests": [
+            {
+              "replace": [
+                ["  low ← start\n", "  count ← 0\n"],
+                ["balance < low", "balance < 0"],
+                ["low ← balance\n", "count ← count + 1\n"],
+                ["RETURN(low)", "RETURN(count)"]
+              ],
+              "value": "lowest([-50, 5, 20, -30], 40)",
+              "expected": "3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fund-2b",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(b) A wrong start",
+      "topics": ["1.4", "3.10"],
+      "trap": "Giving an example in which the error doesn't show.",
+      "program": "fund",
+      "code": [],
+      "takeaway": "A wrong starting value shows only for some inputs. Look for inputs where nothing ever replaces it.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2b",
+          "prompt": "Suppose the line `low ← start` were `low ← 0` instead. Give an example of a list and a value for `start` for which the procedure would return a wrong value. State the wrong value and the correct one, and explain the difference.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "With the list `[5, -10]` and 40 for `start`, the balance is 40, then 45, then 35. The correct result is 35. With the mistake, `low` starts at 0, and no balance is less than 0, so the procedure returns 0. The class never had 0 dollars.",
+            "lookFor": ["Gives a list and a start for which the balance always stays above 0", "Gives the wrong value, 0, and the correct lowest balance", "Explains that `low` keeps its value 0, because no balance is less than 0"],
+            "slips": [
+              { "says": "With `[-50]` and 40, it returns the wrong value.", "why": "The balance becomes -10, which is less than 0, so both versions return -10." },
+              { "says": "It is always wrong, because low has to be start.", "why": "The result is right whenever the balance falls to 0 or below. An example has to be chosen carefully." }
+            ]
+          },
+          "tests": [
+            { "value": "lowest([5, -10], 40)", "expected": "35" },
+            { "replace": [["  low ← start\n", "  low ← 0\n"]], "value": "lowest([5, -10], 40)", "expected": "0" },
+            { "replace": [["  low ← start\n", "  low ← 0\n"]], "value": "lowest([-50], 40)", "expected": "-10" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fund-2c",
+      "status": "draft",
+      "difficulty": "hard",
+      "title": "2(c) One procedure for both",
+      "topics": ["3.12", "3.13"],
+      "trap": "Suggesting a second copy of the procedure.",
+      "program": "fund",
+      "code": [],
+      "takeaway": "When two tasks differ in one value, make this value a parameter instead of copying the code.",
+      "questions": [
+        {
+          "id": "answer",
+          "type": "written-2c",
+          "prompt": "Another class has a bank that takes a fee for every change, for example 1 dollar each time. Explain how one more parameter would let the procedure `lowest` work for both classes. Then explain why this is better than a second procedure for the class with the fee.",
+          "answer": {
+            "kind": "explain",
+            "point": true,
+            "model": "The procedure gets a third parameter, `fee`. Inside the loop, the balance is changed with `balance ← balance + n - fee`. The first class calls it with 0 for the fee, and the other class calls it with 1. This is better than a second procedure, because both would share almost all of their code. If an error is found, it has to be corrected in one place only.",
+            "lookFor": ["Adds a parameter for the fee and says how it is used inside the loop", "Shows how both classes can call it, for example with 0 and with 1", "Explains why one procedure is better, such as changing the code in one place only"],
+            "slips": [
+              { "says": "Write the 1 into the code: `balance ← balance + n - 1`.", "why": "This works for the other class only. The first class would pay a fee that it doesn't have." },
+              { "says": "Add a parameter, because parameters are better.", "why": "This doesn't say what the parameter does or what becomes easier." }
+            ]
+          },
+          "tests": [
+            {
+              "replace": [
+                ["PROCEDURE lowest(list, start)", "PROCEDURE lowest(list, start, fee)"],
+                ["balance + n", "balance + n - fee"],
+                ["lowest(changes, 40)", "lowest(changes, 40, 0)"]
+              ],
+              "value": "lowest([20, -35], 40, 1)",
+              "expected": "23"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@ import {
 import { type AiState, AskBox, Badge, Feedback, Thinking } from "./FeedbackView";
 import { type Answer, emptyAnswer, isIncomplete, type Verdict } from "./marking";
 import {
-  answeredSoFar, type Attempt, breakdown, buildSession, draftKey, EXAM_SECONDS, isFollowUp, isOpen, isRated, itemOf, latest, mistakes, type Mode, MODES, openSession, overall, type Progress, results,
+  answeredSoFar, type Attempt, breakdown, buildSession, draftKey, EXAM_SECONDS, examSeconds, isFollowUp, isOpen, isRated, itemOf, latest, mistakes, type Mode, MODES, openSession, overall, type Progress, results,
   REVIEW_AFTER_DAYS, reviewIds, type Review as DueReview, reviews, type Session, sessionPlaces, type SessionPlace, sessionResult, submit, unfinished, wouldBeReview,
 } from "./progress";
 import { feedbackPad, forgetFeedbackNotes, hasInk, moveNotes, questionPad, readNotes } from "./scratch";
@@ -258,7 +258,7 @@ function PracticeStart({ progress, update }: ScreenProps) {
               const empty = size === 0;
               return (
                 <li key={mode}>
-                  <div><strong>{MODES[mode].name}</strong><span>{section === "passages" && mode === "strength" ? "Not for passages, because their questions come as a set." : empty ? "Nothing left for today. What you missed comes back tomorrow." : section === "passages" && mode === "sprint" ? "One passage with its questions, about 9 minutes" : mode === "endurance" ? `${size} easy to medium questions at exam pace, about ${Math.ceil(size * EXAM_SECONDS / 60)} minutes. Feedback at the end.` : MODES[mode].about}</span></div>
+                  <div><strong>{MODES[mode].name}</strong><span>{aboutMode(section, mode) ?? (empty ? "Nothing left for today. What you missed comes back tomorrow." : mode === "endurance" ? `${size} easy to medium questions at exam pace, about ${Math.ceil(size * EXAM_SECONDS / 60)} minutes. Feedback at the end.` : MODES[mode].about)}</span></div>
                   <button type="button" className="primary" disabled={empty} onClick={() => start(mode)}>Start<span className="unseen"> {MODES[mode].name}</span></button>
                 </li>
               );
@@ -270,9 +270,18 @@ function PracticeStart({ progress, update }: ScreenProps) {
   );
 }
 
+/** What a mode offers in the sections that work differently. */
+const aboutMode = (section: SectionId | undefined, mode: Mode): string | undefined => ({
+  passages: { sprint: "One passage with its questions, about 9 minutes", strength: "Not for passages, because their questions come as a set.", endurance: undefined },
+  written: {
+    sprint: "Not for written responses, because they need more time.", strength: "One prompt about a sample program, no hurry",
+    endurance: "All four prompts about one sample program, 60 minutes like on the exam. Feedback at the end.",
+  },
+} as Partial<Record<SectionId, Record<Mode, string | undefined>>>)[section!]?.[mode];
+
 /** The questions of a session and how they went. With `id`, each answer is a link that leads back to the session's results.
  * `hidden` keeps back how they went. `long` lists have the titles, because the kinds of questions repeat. */
-const hasTitles = (places: SessionPlace[], mode: Mode) => mode === "endurance" || places.some((p) => p.item.passage);
+const hasTitles = (places: SessionPlace[], mode: Mode) => mode === "endurance" || places.some((p) => p.item.passage ?? p.item.program);
 const SessionList = ({ places, next, id, hidden, long }: { places: SessionPlace[]; next?: SessionPlace; id?: string; hidden?: boolean; long?: boolean }) => (
   <ol className="round">{places.map(({ item, attempt }) => (
     <li key={draftKey(item)} className={item === next?.item ? "next" : undefined}>
@@ -315,7 +324,7 @@ function useTimeOnScreen() {
 /** How much of the time that the exam would give for the session is left. In whole minutes, so that it doesn't distract. */
 function TimeLeft({ progress, session, seconds }: { progress: Progress; session: Session; seconds: RefObject<number> }) {
   const before = (sessionResult(progress, session.id)?.seconds ?? 0);
-  const left = () => Math.ceil((session.items.length * EXAM_SECONDS - before - seconds.current) / 60);
+  const left = () => Math.ceil((examSeconds(sessionPlaces(progress, session)) - before - seconds.current) / 60);
   const [minutes, setMinutes] = useState(left);
   useEffect(() => {
     const timer = setInterval(() => setMinutes(left()), 1000);
@@ -337,7 +346,7 @@ function Practice({ progress, update, item, asReview }: ScreenProps & { item: It
   const reworded = isBackReworded(progress, item);
   // In a strength session, saying how you got the answer is part of the exercise.
   const [session] = useState(() => (progress.session && sessionPlaces(progress, progress.session).some((p) => p.item === item && !p.attempt) ? progress.session : undefined));
-  const [read] = useState(() => progress.attempts.some((a) => (session ? a.session?.id === session.id : true) && item.passage && itemOf(a)?.passage === item.passage));
+  const [read] = useState(() => progress.attempts.some((a) => (session ? a.session?.id === session.id : true) && (item.passage ? itemOf(a)?.passage === item.passage : item.program && itemOf(a)?.program === item.program)));
   const mustThink = session?.mode === "strength";
   const timed = session?.mode === "endurance";
   const seconds = useTimeOnScreen();
@@ -413,7 +422,7 @@ const Split = ({ item, note, pad, answering, read, children }: { item: Item; not
       <div className="snippet">
         {note && <p className="tip">{note}</p>}
         {item.intro && <p className="intro"><Prose>{item.intro}</Prose></p>}
-        {(item.code.length > 0 || item.grid || item.table || item.network || item.passage) && <CodePanel item={item} read={read} />}
+        {(item.code.length > 0 || item.grid || item.table || item.network || item.passage || item.program) && <CodePanel item={item} read={read} />}
       </div>
       {pad && <ScratchPad key={pad} pad={pad} />}
     </div>
@@ -426,6 +435,8 @@ function Review({ progress, update, attempt, item, from }: ScreenProps & { attem
   const [hadNotes] = useState(() => hasInk(readNotes(feedbackPad(attempt.id))));
   const [askingAbout, setAskingAbout] = useState<string>();
   const rated = isRated(attempt, item);
+  // The feedback on a set of written responses comes at the end, one after the other.
+  const toRate = attempt.session && item.program ? progress.attempts.find((a) => a.id !== attempt.id && a.session?.id === attempt.session!.id && !isRated(a, itemOf(a)!)) : undefined;
   const newest = progress.attempts.at(-1)?.id === attempt.id;
   const rate = (questionId: string, verdict: Verdict) => update((p) => ({
     ...p,
@@ -458,7 +469,8 @@ function Review({ progress, update, attempt, item, from }: ScreenProps & { attem
   const next = openSession(progress)?.next;
   // A "Go deeper" question isn't part of a session, but it is usually opened from one.
   const session = attempt.session ?? (item.kind === "deeper" && !isReview ? latest(progress, findItem(item.id, "main")!)?.session : undefined);
-  const onward: [label: string, path: string] = next ? ["Next question", pathTo(next)]
+  const onward: [label: string, path: string] = toRate ? ["Next answer", `/review/${toRate.id}/session-${toRate.session!.id}`]
+    : next ? ["Next question", pathTo(next)]
     : session ? ["See your results", `/session/${session.id}`]
     : (isReview || isFollowUp(item)) && nextDue ? ["Next follow-up", doPath(nextDue.followUp)]
     : (isReview || isFollowUp(item)) && nextReview ? ["Next review", reviewPath(nextReview.item)]
@@ -647,7 +659,7 @@ function FlagForm({ update, item, onDone }: { update: Update; item: Item; onDone
 }
 
 /** A length of time in words, such as "4 min 10 s". Longer ones say more about a break than about the questions. */
-const inWords = (seconds: number) => (seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`);
+const inWords = (seconds: number) => (seconds < 60 ? `${seconds} s` : seconds % 60 === 0 ? `${seconds / 60} min` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`);
 const LONGEST_SPRINT = 30 * 60;
 
 function SessionSummary({ progress, id }: ScreenProps & { id: string }) {
@@ -655,22 +667,24 @@ function SessionSummary({ progress, id }: ScreenProps & { id: string }) {
   if (!result) return <Page title="Results not found" up={PRACTICE}><p>Go back to Practice to start a new session.</p></Page>;
   const { mode, places, right, seconds } = result;
   const answered = places.filter((p) => p.attempt).length;
+  const unrated = places.filter((p) => p.attempt && !isRated(p.attempt, p.item)).length;
+  const written = places.some((p) => p.item.program);
   const { halves: [first, second], sections } = breakdown(places);
   const missed = places.some((p) => p.attempt && isRated(p.attempt, p.item) && overall(p.attempt) !== "correct");
   return (
-    <Page title={`${right} of ${places.length} correct`} eyebrow={MODES[mode].name} up={PRACTICE}>
+    <Page title={unrated > 0 ? `${unrated === 1 ? "1 answer" : `${unrated} answers`} to rate` : `${right} of ${places.length} correct`} eyebrow={MODES[mode].name} up={PRACTICE}>
       {mode === "endurance" && answered > 0 && (
         <>
-          <p>You took {inWords(seconds)}. At the exam's pace, {answered === 1 ? "1 question takes" : `${answered} questions take`} {inWords(Math.round(answered * EXAM_SECONDS))}.</p>
-          {second.total > 0 && <section><h2>Did your focus last?</h2><Bars rows={[{ name: "First half", ...first }, { name: "Second half", ...second }]} /></section>}
+          <p>You took {inWords(seconds)}. At the exam's pace, {written ? answered === 1 ? "1 prompt takes" : `${answered} prompts take` : answered === 1 ? "1 question takes" : `${answered} questions take`} {inWords(Math.round(examSeconds(places.filter((p) => p.attempt))))}.</p>
+          {second.total > 0 && !written && <section><h2>Did your focus last?</h2><Bars rows={[{ name: "First half", ...first }, { name: "Second half", ...second }]} /></section>}
           {sections.length > 1 && <section><h2>By section</h2><Bars rows={sections.map((s) => ({ ...s, name: SECTIONS[s.section] }))} /></section>}
           <h2>Your answers</h2>
-          <p>Open a question to see its feedback.</p>
+          <p>{unrated > 0 ? "Open each answer to get its feedback and rate it." : "Open a question to see its feedback."}</p>
         </>
       )}
       <SessionList places={places} id={id} long={hasTitles(places, mode)} />
       {mode === "sprint" && seconds > 0 && seconds < LONGEST_SPRINT && <p>It took {inWords(seconds)}, including the time you spent on the feedback.</p>}
-      <p>{missed ? "A different question about the same idea comes back tomorrow for each one you missed." : "What you answered comes back for review in a week."}</p>
+      <p>{written ? missed ? "From tomorrow, Strength starts with the kind of prompt you missed." : "" : missed ? "A different question about the same idea comes back tomorrow for each one you missed." : "What you answered comes back for review in a week."}</p>
       <button type="button" className="primary" onClick={() => go("/practice")}>Back to Practice</button>
     </Page>
   );

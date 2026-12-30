@@ -9,7 +9,7 @@ import type { Flag } from "../../src/progress";
 import { AiProblem, askModel, type Settings } from "./gemini";
 import { findPerson, type PeopleSettings, samePasscode } from "./people";
 import {
-  ASK_FORM, ASK_INSTRUCTIONS, type ExplainQuestion, fillAskTemplate, fillReasoningTemplate, fillTemplate, INSTRUCTIONS, REASONING_INSTRUCTIONS, REPLY_FORM,
+  ASK_FORM, ASK_INSTRUCTIONS, type ExplainQuestion, fillAskTemplate, fillReasoningTemplate, fillTemplate, INSTRUCTIONS, REASONING_INSTRUCTIONS, REPLY_FORM, WRITTEN_INSTRUCTIONS,
 } from "./prompt";
 
 export { ProgressRecord } from "./record";
@@ -44,7 +44,7 @@ type Task = { instructions: string; input: string; form: object } | "invalid" | 
 const TASKS: Record<string, (item: Item, question: Question, asked: FeedbackRequest & Fields) => Task> = {
   "/feedback": (item, question, { answer }) => {
     if (question.answer.kind !== "explain") return "unknown";
-    return { instructions: INSTRUCTIONS, input: fillTemplate(item, question as ExplainQuestion, answer.trim()), form: REPLY_FORM };
+    return { instructions: item.program ? WRITTEN_INSTRUCTIONS : INSTRUCTIONS, input: fillTemplate(item, question as ExplainQuestion, answer.trim()), form: REPLY_FORM };
   },
   "/reasoning": (item, question, asked) => {
     const { verdict, thinking } = asked;

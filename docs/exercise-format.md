@@ -29,6 +29,14 @@ All questions are original. Never copy questions from College Board or from prep
 
 A flowchart has a `title`, `blocks` and `arrows`. A block is `[kind, text, column, row]`, with the column 1 or 2 and one of the exam's kinds: `oval` for the start, `io`, `decision` or `result`. An arrow is `[from, to]`, and the two out of a decision also have `"Yes"` and `"No"`.
 
+## Written responses
+
+`written.json` has `programs`, by id, and four snippets for each, one for every prompt on the exam: `written-1`, `written-2a`, `written-2b` and `written-2c`. They have no follow-ups. Strength asks one, and Endurance asks all four about one program.
+
+A program has a `title`, a description in `about`, its whole `code`, the `inputs` for a run, and `reference`: the first and last line of the `procedure`, the `call`, where the list is `store`d and where it is `use`d. The learner sees the description and these four parts, like a Personalized Project Reference. The AI also sees the rest.
+
+The answers are of the kind `explain` with `"point": true`. `lookFor` lists what the one point needs, and `slips` are weak answers. What a model answer says about the program is proved with `tests`, which can also have `inputs`. Another Claude should check the rest, because no program can.
+
 ## Question
 
 `id`, `type`, `prompt`, `answer` and `explanation`. Optional: `intro`, `input`, `picture`, `tests`, and `deeper`, a harder extra question about the same code. The types are listed in `src/content.ts`.

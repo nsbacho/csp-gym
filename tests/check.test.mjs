@@ -66,6 +66,16 @@ test("wrong chances, undescribed procedures, uneven tables and predictions with 
   finds("binary-steps", (s) => { s.questions[0].answer.options[0].predicts = ["9"]; }, /no code to run/);
 });
 
+test("the programs for written responses are checked, and so is what the model answers say", async () => {
+  const written = JSON.parse(await readFile(new URL("../content/pseudocode/written.json", import.meta.url), "utf8"));
+  const after = (change) => { const copy = structuredClone(written); change(copy); return checkPack(copy).problems.join("\n"); };
+  assert.equal(after(() => {}), "");
+  assert.match(after((p) => { p.snippets.find((s) => s.id === "votes-1").questions[0].tests[0].expected = "1 3 1"; }), /votes-1 .*says "1 3 1", but the program gives "0 3 1"/);
+  assert.match(after((p) => { p.snippets.splice(2, 1); }), /needs the four written responses/);
+  assert.match(after((p) => { p.programs.study.reference.call = [3, 99]; }), /no valid lines for "call"/);
+  assert.match(after((p) => { delete p.snippets[0].program; }), /missing "followUp"/);
+});
+
 test("passages need five questions each, and flowcharts that can be followed", async () => {
   const passages = JSON.parse(await readFile(new URL("../content/pseudocode/passages.json", import.meta.url), "utf8"));
   const after = (change) => { const copy = structuredClone(passages); change(copy); return checkPack(copy).problems.join("\n"); };

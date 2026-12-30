@@ -171,6 +171,41 @@ test("some code is shown in the exam's block form, and fits on the screen", asyn
   }
 });
 
+test("written responses come one at a time in Strength, and as a set of four with the feedback at the end in Endurance", async ({ page }) => {
+  await page.goto("/#/practice");
+  await page.getByLabel("Section").selectOption("Written responses");
+  await expect(page.getByRole("button", { name: "Start Sprint" })).toBeDisabled();
+  await page.getByRole("button", { name: "Start Strength" }).click();
+  await expect(page.getByRole("heading", { name: "Study days" })).toBeVisible();
+  await expect(page.getByLabel("The procedure", { exact: true }).first()).toContainText("PROCEDURE goodDays(list, goal)");
+  await noSidewaysScroll(page);
+  await codeFits(page);
+  await page.getByRole("textbox").first().fill("A student.");
+  await page.getByRole("button", { name: "Check my answer" }).click();
+  await expect(page.getByText("only a complete answer earns it")).toBeVisible();
+  await page.locator(".rate").getByRole("button", { name: "Partly", exact: true }).click();
+  await page.getByRole("button", { name: "See your results" }).click();
+  await expect(page.getByText("From tomorrow, Strength starts with the kind of prompt you missed.")).toBeVisible();
+  await page.getByRole("button", { name: "Back to Practice" }).click();
+  await page.getByRole("button", { name: "Start Endurance" }).click();
+  for (let i = 1; i <= 4; i++) {
+    await expect(page.getByText(`${i} of 4, 60 min left`)).toBeVisible();
+    await codeFits(page);
+    await noSidewaysScroll(page);
+    await page.getByRole("textbox").first().fill(`Answer ${i}`);
+    await page.getByRole("button", { name: "Submit my answer" }).click();
+  }
+  await expect(page.getByRole("heading", { level: 1, name: "4 answers to rate" })).toBeVisible();
+  await expect(page.getByText("4 prompts take 60 min.")).toBeVisible();
+  await page.locator(".round a").first().click();
+  for (let i = 1; i <= 4; i++) {
+    await expect(page.getByText(`Answer ${i}`, { exact: true })).toBeVisible();
+    await page.locator(".rate").getByRole("button", { name: "Correct", exact: true }).click();
+    await page.getByRole("button", { name: i === 4 ? "See your results" : "Next answer" }).click();
+  }
+  await expect(page.getByRole("heading", { level: 1, name: "4 of 4 correct" })).toBeVisible();
+});
+
 test("a mode with nothing left for today can't be started", async ({ page }) => {
   for (const snippet of hard) {
     await page.goto(mainPath(snippet));

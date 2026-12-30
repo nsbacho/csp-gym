@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Lines, Prose } from "./Code";
 import { CodeBox } from "./CodeBox";
 import { type AnswerKey, LETTERS, type Option } from "./content";
+import { MAX_ANSWER } from "./feedback";
 import { IconButton } from "./Icon";
 import type { Answer } from "./marking";
 import { plain } from "./plain";
@@ -80,7 +81,7 @@ export function AnswerForm({ answerKey: key, answer, labelledBy, extra, onChange
   }
   const code = answer.kind === "output";
   const box = (
-    <textarea autoCapitalize="none" {...(code ? plain : {})} className={code ? "mono" : undefined} rows={code ? 1 : 3} aria-labelledby={labelledBy}
+    <textarea autoCapitalize="none" {...(code ? plain : {})} className={code ? "mono" : undefined} rows={code ? 1 : key.kind === "explain" && key.point ? 9 : 3} maxLength={code ? undefined : MAX_ANSWER} aria-labelledby={labelledBy}
       value={answer.text} onChange={(e) => onChange({ kind: answer.kind, text: e.target.value })} />
   );
   return code ? <span className="field">{box}{extra}</span> : box;

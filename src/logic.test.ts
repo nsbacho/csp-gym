@@ -2,11 +2,11 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { chatText } from "./chat";
-import { findItem, findSnippet, followUpOf, type Item, ITEMS, PASSAGES, type Question, SNIPPETS } from "./content";
+import { findItem, findSnippet, followUpOf, type Item, ITEMS, PASSAGES, PROGRAMS, type Question, SNIPPETS } from "./content";
 import { FITS, MOST_LINES, wrapped } from "./FlowchartDrawing";
 import { Blocks } from "./Blocks";
 import { type Answer, CAPITAL_NOTE, emptyAnswer, isIncomplete, mark, sameValue, valueIsRight } from "./marking";
-import {
+import { examSeconds,
   answeredSoFar, type Attempt, breakdown, buildSession, draftKey, emptyProgress, isRated, mistakes, MODES, openSession, type Progress, results, reviewIds, reviews, sessionPlaces, sessionResult, submit, unfinished,
 } from "./progress";
 
@@ -29,7 +29,7 @@ function attempt(item: Item, day: number, good: boolean, more: Partial<Attempt> 
   return { ...result, ...more };
 }
 const withAttempts = (...attempts: Attempt[]): Progress => ({ ...emptyProgress(), attempts });
-const main = ITEMS.filter((item) => item.kind === "question");
+const main = ITEMS.filter((item) => item.kind === "question" && !item.program);
 const first = main[0]!;
 const followUp = followUpOf(first.snippet);
 
@@ -219,6 +219,33 @@ describe("sessions", () => {
     const result = sessionResult(progress, "e")!;
     expect(result.seconds).toBe(135);
     expect(breakdown(result.places).halves).toEqual([{ right: 2, total: 2 }, { right: 0, total: 1 }]);
+  });
+  describe("written responses", () => {
+    const pick = (progress: Progress, mode: "sprint" | "strength" | "endurance", day = 4) => sessionPlaces(progress, buildSession(progress, mode, on(day), "s", "written")).map((p) => p.item);
+    const all = ITEMS.filter((item) => item.program);
+    const about = (n: number) => all.filter((item) => item.program === PROGRAMS[n]);
+    test("strength is one prompt, endurance is all four about one program, and other sections leave them out", () => {
+      expect(pick(emptyProgress(), "sprint")).toEqual([]);
+      expect(pick(emptyProgress(), "strength")).toEqual([all[0]]);
+      expect(pick(emptyProgress(), "endurance").map((i) => i.type)).toEqual(["written-1", "written-2a", "written-2b", "written-2c"]);
+      expect(pick(emptyProgress(), "endurance")).toEqual(about(5));
+      expect(pick(withAttempts(attempt(about(5)[0]!, 3, true)), "endurance")).toEqual(about(4));
+      for (const mode of ["sprint", "strength", "endurance"] as const) expect(sessionPlaces(emptyProgress(), buildSession(emptyProgress(), mode, on(4), "s")).some((p) => p.item.program)).toBe(false);
+      expect(examSeconds(about(0).map((item) => ({ item })))).toBe(3600);
+    });
+    test("a missed kind of prompt comes first from the next day, about something new, and never as a follow-up", () => {
+      const [one, twoA] = about(0) as [Item, Item];
+      const progress = withAttempts(attempt(one, 4, false));
+      expect(mistakes(progress)).toEqual([]);
+      expect(pick(progress, "strength", 4)).toEqual([twoA]);
+      expect(pick(progress, "strength", 5)).toEqual([about(1)[0]]);
+      expect(pick(withAttempts(attempt(one, 4, false), attempt(about(1)[0]!, 5, true)), "strength", 6)).toEqual([twoA]);
+    });
+    test("when everything has been answered, the longest unseen comes back", () => {
+      const done = withAttempts(...all.map((item, i) => attempt(item, 1 + i, true)));
+      expect(pick(done, "strength", 28)).toEqual([all[0]]);
+      expect(pick(done, "endurance", 28)).toEqual(about(0));
+    });
   });
   test("a sprint on passages is one whole passage, and only then the next", () => {
     const about = (progress: Progress) => sessionPlaces(progress, buildSession(progress, "sprint", on(4), "s", "passages")).map((p) => p.item);

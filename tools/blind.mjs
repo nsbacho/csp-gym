@@ -10,7 +10,7 @@ for (const file of process.argv.slice(2)) {
       const { title, text, charts = [] } = passages[shown = s.passage];
       console.log([`# Passage ${s.passage}: ${title}`, ...text, ...charts.map(({ title, blocks, arrows }) => `Flowchart: ${title}\n${arrows.map(([a, b, label]) => `[${blocks[a][1]}] --${label ?? ""}--> [${blocks[b][1]}]`).join("\n")}`)].join("\n\n") + "\n");
     }
-    const forms = [...s.questions.map((q) => [q.id, s, q]), ["follow-up", s.followUp, s.followUp.question]];
+    const forms = [...s.questions.map((q) => [q.id, s, q]), ...(s.followUp ? [["follow-up", s.followUp, s.followUp.question]] : [])];
     for (const [id, { intro, table, network, code, grid }, q] of forms) {
       if (q.answer.kind !== "choice" || code.length > 0 || grid) continue;
       console.log([
