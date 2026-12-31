@@ -1,7 +1,7 @@
 import { type Difficulty, type ExerciseType, findItem, followUpOf, type Item, ITEMS, type PartName, PROGRAMS, type SectionId, SECTIONS, TYPES } from "./content";
 import type { AiReply, Exchange } from "./feedback";
 import { type Answer, mark, type Verdict } from "./marking";
-import { isAboutOldWording, isOut, type Opinion } from "./opinions";
+import { isAboutOldWording, isOut, type Opinion, opinionOf } from "./opinions";
 
 /** Who decided a rating. The learner can overrule the AI. */
 export type RatedBy = "app" | "self" | "ai";
@@ -283,6 +283,26 @@ function writtenItems(progress: Progress, mode: Mode, now: Date): Item[] {
   return next ? [next] : [];
 }
 
+const isNew = (progress: Progress, missed: Mistake[]) => (item: Item) => isOpen(progress, item) && !missed.some((m) => m.snippet === item.snippet);
+/** Nothing in an endurance session can wait for the learner to rate it, apart from written responses. */
+const fits = (mode: Mode) => (item: Item) =>
+  (MODES[mode].difficulties as readonly Difficulty[]).includes(item.difficulty) && !(mode === "endurance" && item.questions[0].answer.kind === "explain");
+
+/** How many questions a mode can still ask for the first time, in one section or in all. Once there are none, it only repeats. */
+export function newLeft(progress: Progress, mode: Mode, section?: SectionId): number {
+  if (section === "written") return ITEMS.filter((item) => item.program && isOpen(progress, item)).length;
+  return MIXED.filter((item) => !item.program && (section ? item.section === section : mode === "endurance" || !item.passage))
+    .filter(fits(mode)).filter(isNew(progress, mistakes(progress))).length;
+}
+
+/** The questions that the learner hasn't said anything about yet: each main question, its "Go deeper" question and its follow-up. */
+export function toRate(progress: Progress): Item[] {
+  // The answers in an open endurance session have no feedback yet, and a question is rated after its feedback.
+  const open = openSession(progress)?.session;
+  return ITEMS.filter((item) => !opinionOf(progress, item)
+    && !(open?.mode === "endurance" && latest(progress, item)?.session?.id === open.id));
+}
+
 /**
  * Chooses the questions of a new session, from one section or from all: follow-ups that are due, then reviews that are ready, then new questions, and then
  * whatever was seen longest ago. The questions about a passage stay together: a sprint on passages is one passage, and a mixed
@@ -290,29 +310,26 @@ function writtenItems(progress: Progress, mode: Mode, now: Date): Item[] {
  * may be fewer questions than the mode has room for, or none.
  */
 export function buildSession(progress: Progress, mode: Mode, now: Date, id: string, section?: SectionId): Session {
-  const { difficulties } = MODES[mode];
   if (section === "written") return { id, mode, startedAt: now.toISOString(), items: writtenItems(progress, mode, now).map((item) => ({ key: draftKey(item) })) };
   const size = sizeOf(progress, mode);
   const missed = mistakes(progress);
-  const isNew = (item: Item) => isOpen(progress, item) && !missed.some((m) => m.snippet === item.snippet);
+  const unseen = isNew(progress, missed);
   // The next passage with new questions. Only the new ones are asked.
-  const nextPassage = MIXED.find((item) => item.passage && isNew(item))?.passage;
-  const set = MIXED.filter((item) => item.passage && item.passage === nextPassage && isNew(item));
+  const nextPassage = MIXED.find((item) => item.passage && unseen(item))?.passage;
+  const set = MIXED.filter((item) => item.passage && item.passage === nextPassage && unseen(item));
   if (mode === "sprint" && section === "passages" && set.length > 0) return { id, mode, startedAt: now.toISOString(), items: set.map((item) => ({ key: draftKey(item) })) };
   const last = mode === "endurance" && !section ? set : [];
   const candidates = [
     ...missed.filter((m) => m.dueOn <= now).map((m) => ({ item: m.followUp, review: false })),
     ...reviews(progress, now).ready.map((r) => ({ item: r.item, review: true })),
-    ...MIXED.filter((item) => isNew(item) && !item.program && (section === "passages" || !item.passage)).map((item) => ({ item, review: false })),
+    ...MIXED.filter((item) => unseen(item) && !item.program && (section === "passages" || !item.passage)).map((item) => ({ item, review: false })),
     ...reviewQueue(progress, standings(progress).snippets).map((r) => ({ item: r.item, review: true })),
   ];
   const chosen = new Map<string, Session["items"][number]>();
   for (const { item, review } of candidates) {
     if (chosen.size === size - last.length) break;
     if (section && item.section !== section) continue;
-    // Nothing in an endurance session can wait for the learner to rate it.
-    if (mode === "endurance" && item.questions[0].answer.kind === "explain") continue;
-    if (chosen.has(item.snippet) || last.some((l) => l.snippet === item.snippet) || !(difficulties as readonly Difficulty[]).includes(item.difficulty)) continue;
+    if (chosen.has(item.snippet) || last.some((l) => l.snippet === item.snippet) || !fits(mode)(item)) continue;
     chosen.set(item.snippet, { key: draftKey(item), ...(review && { review: true as const }) });
   }
   return { id, mode, startedAt: now.toISOString(), items: [...chosen.values(), ...last.map((item) => ({ key: draftKey(item) }))] };

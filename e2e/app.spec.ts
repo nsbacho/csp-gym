@@ -343,6 +343,30 @@ test("follow-ups lead to the next one that is due, and then back to a page that 
   await expect(page.getByRole("button", { name: "Next question" })).toBeVisible();
 });
 
+test("the questions without a rating are listed, and lead from one to the next", async ({ page }) => {
+  const [first] = snippets;
+  await page.goto("/#/stats");
+  await page.getByRole("link", { name: /^Questions to rate/ }).click();
+  const count = async () => Number(/^(\d+) of/.exec(await page.getByText(/have no rating yet/).innerText())![1]);
+  const before = await count();
+  await noSidewaysScroll(page);
+  await page.locator("summary", { hasText: "Algorithms and Programming" }).click();
+  await noSidewaysScroll(page);
+  await page.getByRole("link", { name: first.title }).first().click();
+  await expect(page.getByRole("link", { name: "Back to Questions to rate" })).toBeVisible();
+  await answer(page, first.questions[0], true);
+  await page.getByRole("button", { name: "Good", exact: true }).click();
+  await page.getByRole("button", { name: "Next question to rate" }).click();
+  await expect(page.locator(".tag")).toHaveText("Review");
+  await answer(page, first.followUp.question, true);
+  await page.getByRole("link", { name: "Back to Questions to rate" }).click();
+  expect(await count()).toBe(before - 1);
+  // It has an answer but no rating, so its link leads to the feedback.
+  await expect(page.locator(".to-rate[open] li").first()).toContainText("Answered");
+  await page.locator(".to-rate[open] li a").first().click();
+  await expect(page.getByText("Rate this question")).toBeVisible();
+});
+
 test("something answered correctly comes back for review a week later", async ({ page }) => {
   await page.clock.setFixedTime(new Date(2027, 0, 4, 20));
   const [first, second] = snippets;
@@ -362,6 +386,7 @@ test("something answered correctly comes back for review a week later", async ({
   await page.getByRole("link", { name: "Follow-ups" }).click();
   await noSidewaysScroll(page);
   await page.getByRole("button", { name: "Try review" }).first().click();
+  await expect(page.locator(".tag")).toHaveText("Review");
   await expect(page.locator(".eyebrow")).toContainText("review");
   await answer(page, first.followUp.question, true);
   await expect(page.getByText("It goes to the back of the line for review.")).toBeVisible();

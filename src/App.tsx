@@ -5,15 +5,15 @@ import { HomeTitle } from "./HomeTitle";
 import { Icon, IconButton, type IconName, IconNames, Titled } from "./Icon";
 import { clearHandled, removeFlags } from "./flags";
 import { CodePanel, InBlocks, Prose } from "./Code";
-import { assessed, findItem, findSnippet, followUpOf, type Item, type PartName, type Question, type SectionId, SECTIONS, TYPES } from "./content";
+import { assessed, findItem, findSnippet, followUpOf, type Item, ITEMS, type PartName, type Question, type SectionId, SECTIONS, TYPES } from "./content";
 import {
   type AiReply, aiIsOn, aiIsOnFor, askAboutCode, askAboutThinking, askForFeedback, MAX_ANSWER, MAX_EARLIER, readPasscode, savePasscode, SERVER, writtenAiIsOn,
 } from "./feedback";
 import { type AiState, AskBox, Badge, Feedback, Thinking } from "./FeedbackView";
 import { type Answer, emptyAnswer, isIncomplete, type Verdict } from "./marking";
 import {
-  answeredSoFar, type Attempt, breakdown, buildSession, draftKey, EXAM_SECONDS, examSeconds, isFollowUp, isOpen, isRated, itemOf, latest, mistakes, type Mode, MODES, openSession, overall, type Progress, results,
-  REVIEW_AFTER_DAYS, reviewIds, type Review as DueReview, reviews, type Session, sessionPlaces, type SessionPlace, sessionResult, submit, unfinished, wouldBeReview,
+  answeredSoFar, type Attempt, breakdown, buildSession, draftKey, EXAM_SECONDS, examSeconds, isFollowUp, isOpen, isRated, itemOf, latest, mistakes, type Mode, MODES, newLeft, openSession, overall, type Progress, results,
+  REVIEW_AFTER_DAYS, reviewIds, type Review as DueReview, reviews, type Session, sessionPlaces, type SessionPlace, sessionResult, submit, toRate, unfinished, wouldBeReview,
 } from "./progress";
 import { feedbackPad, forgetFeedbackNotes, hasInk, moveNotes, questionPad, readNotes } from "./scratch";
 import { type Choice, isBackReworded, opinionOf, setOpinion } from "./opinions";
@@ -79,13 +79,14 @@ export function App() {
   const item = screen === "do" ? findItem(id, extra as PartName) : undefined;
   const attempt = progress.attempts.find((a) => a.id === id);
   const answered = attempt && itemOf(attempt);
-  if (item) content = <Practice key={id + extra} {...props} item={item} asReview={mode === "review"} />;
+  if (item) content = <Practice key={id + extra} {...props} item={item} asReview={mode === "review"} rating={mode === "rate"} />;
   else if (screen === "review" && attempt && answered) content = <Review key={id} {...props} attempt={attempt} item={answered} from={extra} />;
   else if (screen === "session") content = <SessionSummary {...props} id={id} />;
   else if (screen === "practice") content = <PracticeStart {...props} />;
   else if (screen === "follow-ups") content = <FollowUps {...props} finished={id === "done"} />;
   else if (screen === "stats") content = <Stats {...props} />;
   else if (screen === "past") content = <Past {...props} />;
+  else if (screen === "rate") content = <ToRate {...props} open={id} />;
   else if (screen === "flags") content = <Flags {...props} />;
   else if (screen === "ai" && SERVER) content = <ServerSettings />;
 
@@ -108,8 +109,10 @@ const PRACTICE: Up = ["Practice", "/practice"];
 const FOLLOW_UPS: Up = ["Follow-ups", "/follow-ups"];
 const STATS: Up = ["Stats", "/stats"];
 
-/** The list that an answer was opened from, as its link says: "past", or a session. */
-const listOf = (from: string): Up | undefined => (from === "past" ? ["Past answers", "/past"] : from.startsWith("session-") ? ["results", `/session/${from.slice("session-".length)}`] : undefined);
+const rateList = (item: Item): Up => ["Questions to rate", `/rate/${item.section}`];
+
+/** The list that an answer was opened from, as its link says: "past", "rate", or a session. */
+const listOf = (from: string, item: Item): Up | undefined => (from === "past" ? ["Past answers", "/past"] : from === "rate" ? rateList(item) : from.startsWith("session-") ? ["results", `/session/${from.slice("session-".length)}`] : undefined);
 
 /** One metal key. It has two halves on pages with another page between them and Home. */
 const Ways = ({ up }: { up?: Up }) => (
@@ -135,7 +138,7 @@ function Page({ title, eyebrow, up, children }: { title: string; eyebrow?: strin
 }
 
 /** A question or its feedback. It is wider than the other pages, with icons in place of most words. */
-function QuestionPage({ title, eyebrow, place, up, flags, children }: { title: string; eyebrow: string; place?: ReactNode; up: Up; flags?: { update: Update; item: Item }; children: ReactNode }) {
+function QuestionPage({ title, eyebrow, place, tag, up, flags, children }: { title: string; eyebrow: string; place?: ReactNode; /** Says that something like it came up before. */ tag?: string; up: Up; flags?: { update: Update; item: Item }; children: ReactNode }) {
   useEffect(() => { document.title = `${title} · CSP Gym`; }, [title]);
   const [flagging, setFlagging] = useState<"no" | "open" | "saved">("no");
   return (
@@ -143,7 +146,7 @@ function QuestionPage({ title, eyebrow, place, up, flags, children }: { title: s
       <Plate />
       <header>
         <Ways up={up} />
-        <div>{place && <p className="eyebrow">{place}</p>}<p className="eyebrow unseen">{eyebrow}</p><h1>{title}</h1></div>
+        <div>{(place || tag) && <p className="place">{place && <span className="eyebrow">{place}</span>}{tag && <span className="tag">{tag}</span>}</p>}<p className="eyebrow unseen">{eyebrow}</p><h1>{title}</h1></div>
         <SyncIcon />
         {flags && <IconButton icon="flag" label="Flag a problem" aria-pressed={flagging === "open"} onClick={() => setFlagging(flagging === "open" ? "no" : "open")} />}
       </header>
@@ -262,9 +265,10 @@ function PracticeStart({ progress, update }: ScreenProps) {
           {(Object.keys(MODES) as Mode[]).map((mode) => {
             const size = buildSession(progress, mode, now, "", section).items.length;
             const empty = size === 0;
+            const about = (aboutMode(section, mode) ?? (empty ? "Nothing left for today. What you missed comes back tomorrow." : mode === "endurance" ? `${size} easy to medium questions at exam pace, about ${Math.ceil(size * EXAM_SECONDS / 60)} minutes. Feedback at the end.` : MODES[mode].about)).replace(/[^.]$/, "$&.");
             return (
               <li key={mode}>
-                <div><strong>{MODES[mode].name}</strong><span>{aboutMode(section, mode) ?? (empty ? "Nothing left for today. What you missed comes back tomorrow." : mode === "endurance" ? `${size} easy to medium questions at exam pace, about ${Math.ceil(size * EXAM_SECONDS / 60)} minutes. Feedback at the end.` : MODES[mode].about)}</span></div>
+                <div><strong>{MODES[mode].name}</strong><span>{about}{!empty && ` ${left(newLeft(progress, mode, section))}`}</span></div>
                 <button type="button" className="primary" disabled={empty} onClick={() => start(mode)}>Start<span className="unseen"> {MODES[mode].name}</span></button>
                 {open && replacing === mode && (
                   <div className="note" role="status">
@@ -281,6 +285,8 @@ function PracticeStart({ progress, update }: ScreenProps) {
   );
 }
 
+const left = (count: number) => (count === 0 ? "No new questions left here, so this one repeats what you've seen." : `${count} new ${count === 1 ? "question" : "questions"} left.`);
+
 /** What a mode offers in the sections that work differently. */
 const aboutMode = (section: SectionId | undefined, mode: Mode): string | undefined => ({
   passages: { sprint: "One passage with its questions, about 9 minutes", strength: "Not for passages, because their questions come as a set.", endurance: undefined },
@@ -294,9 +300,9 @@ const aboutMode = (section: SectionId | undefined, mode: Mode): string | undefin
  * `hidden` keeps back how they went. `long` lists have the titles, because the kinds of questions repeat. */
 const hasTitles = (places: SessionPlace[], mode: Mode) => mode === "endurance" || places.some((p) => p.item.passage ?? p.item.program);
 const SessionList = ({ places, next, id, hidden, long }: { places: SessionPlace[]; next?: SessionPlace; id?: string; hidden?: boolean; long?: boolean }) => (
-  <ol className="round">{places.map(({ item, attempt }) => (
+  <ol className="round">{places.map(({ item, review, attempt }) => (
     <li key={draftKey(item)} className={item === next?.item ? "next" : undefined}>
-      {attempt && id ? <a href={`#/review/${attempt.id}/session-${id}`}>{long ? item.title : TYPES[item.type]}</a> : <span>{long ? item.title : TYPES[item.type]}</span>}
+      {attempt && id ? <a href={`#/review/${attempt.id}/session-${id}`}>{long ? item.title : TYPES[item.type]}{review && ", review"}</a> : <span>{long ? item.title : TYPES[item.type]}{review && ", review"}</span>}
       {attempt ? hidden ? <span className="state">Answered</span> : isRated(attempt, item) ? <Badge verdict={overall(attempt)} /> : <span className="state">Needs rating</span>
         : item === next?.item ? <span className="state">Next</span> : id ? <span className="state">Not answered</span> : null}
     </li>
@@ -305,6 +311,9 @@ const SessionList = ({ places, next, id, hidden, long }: { places: SessionPlace[
 
 const LABELS = { question: "", deeper: ", go deeper", followUp: ", follow-up" };
 const eyebrow = (item: Item, review = false) => `${TYPES[item.type]}, ${item.difficulty}${review ? ", review" : LABELS[item.kind]}`;
+
+/** Shown above the title of a question that isn't new. Written responses repeat without counting as reviews. */
+const tagOf = (item: Item, review: boolean, answeredBefore: boolean) => (review || (item.program && answeredBefore) ? "Review" : isFollowUp(item) ? "Follow-up" : undefined);
 
 /** Follow-up questions are titled after the trap the learner fell into, which doesn't fit a review. */
 const titleOf = (item: Item, review: boolean) => (review && item.kind === "followUp" ? item.title.replace("Same trap", "Same idea") : item.title);
@@ -344,7 +353,7 @@ function TimeLeft({ progress, session, seconds }: { progress: Progress; session:
   return <span className="time-left">, {minutes > 0 ? `${minutes} min left` : `${1 - minutes} min over`}</span>;
 }
 
-function Practice({ progress, update, item, asReview }: ScreenProps & { item: Item; asReview: boolean }) {
+function Practice({ progress, update, item, asReview, rating }: ScreenProps & { item: Item; asReview: boolean; /** Opened from the list of questions to rate. */ rating: boolean }) {
   const key = draftKey(item);
   const draft = progress.drafts[key] ?? {};
   const thoughts = progress.thoughts?.[key] ?? {};
@@ -356,7 +365,7 @@ function Practice({ progress, update, item, asReview }: ScreenProps & { item: It
   const seenBefore = !review && item.changed && item.kind === "question" && progress.attempts.some((a) => itemOf(a)?.snippet === item.snippet);
   const reworded = isBackReworded(progress, item);
   // In a strength session, saying how you got the answer is part of the exercise.
-  const [session] = useState(() => (progress.session && sessionPlaces(progress, progress.session).some((p) => p.item === item && !p.attempt) ? progress.session : undefined));
+  const [session] = useState(() => (!rating && progress.session && sessionPlaces(progress, progress.session).some((p) => p.item === item && !p.attempt) ? progress.session : undefined));
   const [read] = useState(() => progress.attempts.some((a) => (session ? a.session?.id === session.id : true) && (item.passage ? itemOf(a)?.passage === item.passage : item.program && itemOf(a)?.program === item.program)));
   const mustThink = session?.mode === "strength";
   const timed = session?.mode === "endurance";
@@ -375,7 +384,7 @@ function Practice({ progress, update, item, asReview }: ScreenProps & { item: It
       return { ...p, drafts, thoughts: otherThoughts, attempts: [...p.attempts, attempt] };
     });
     moveNotes(questionPad(key), feedbackPad(attempt.id));
-    if (!timed) return swapTo(`/review/${attempt.id}`);
+    if (!timed) return swapTo(`/review/${attempt.id}${rating ? "/rate" : ""}`);
     const next = openSession({ ...progress, attempts: [...progress.attempts, attempt] })?.next;
     swapTo(next ? pathTo(next) : `/session/${session!.id}`);
   };
@@ -386,7 +395,7 @@ function Practice({ progress, update, item, asReview }: ScreenProps & { item: It
   };
   const think = (id: string, text: string) => update((p) => ({ ...p, thoughts: { ...p.thoughts, [key]: { ...p.thoughts?.[key], [id]: text } } }));
   return (
-    <QuestionPage title={titleOf(item, review)} eyebrow={eyebrow(item, review)} place={session && <>{timed ? placeOf(progress, item)?.replace(/^.*?, /, "") : placeOf(progress, item)}{timed && <TimeLeft progress={progress} session={session} seconds={seconds} />}</>} up={!session && (review || isFollowUp(item)) ? FOLLOW_UPS : PRACTICE} flags={{ update, item }}>
+    <QuestionPage title={titleOf(item, review)} eyebrow={eyebrow(item, review)} place={session && <>{timed ? placeOf(progress, item)?.replace(/^.*?, /, "") : placeOf(progress, item)}{timed && <TimeLeft progress={progress} session={session} seconds={seconds} />}</>} tag={tagOf(item, review, known !== undefined)} up={rating ? rateList(item) : !session && (review || isFollowUp(item)) ? FOLLOW_UPS : PRACTICE} flags={{ update, item }}>
       <Split item={item} pad={questionPad(key)} answering read={read} note={reworded ? "You rated this question unclear, so it has been reworded." : seenBefore ? "You've seen similar code before. Something is different this time." : undefined}>
         {elsewhere && <p className="tip" role="status">You've already answered this question on another device. <a href={`#/review/${elsewhere.id}`}>See that answer</a> or <a href="#/practice">go to the next question</a>.</p>}
         <form onSubmit={(e) => { e.preventDefault(); if (blank && !asking) setAsking(true); else send(); }}>
@@ -447,7 +456,7 @@ function Review({ progress, update, attempt, item, from }: ScreenProps & { attem
   const [askingAbout, setAskingAbout] = useState<string>();
   const rated = isRated(attempt, item);
   // The feedback on a set of written responses comes at the end, one after the other.
-  const toRate = attempt.session && item.program ? progress.attempts.find((a) => a.id !== attempt.id && a.session?.id === attempt.session!.id && !isRated(a, itemOf(a)!)) : undefined;
+  const unratedAnswer = attempt.session && item.program ? progress.attempts.find((a) => a.id !== attempt.id && a.session?.id === attempt.session!.id && !isRated(a, itemOf(a)!)) : undefined;
   const newest = progress.attempts.at(-1)?.id === attempt.id;
   const rate = (questionId: string, verdict: Verdict) => update((p) => ({
     ...p,
@@ -482,9 +491,11 @@ function Review({ progress, update, attempt, item, from }: ScreenProps & { attem
   const session = attempt.session ?? (item.kind === "deeper" && !isReview ? latest(progress, findItem(item.id, "main")!)?.session : undefined);
   // Follow-ups and reviews lead to each other, even while a session is open.
   const inFollowUps = !attempt.session && (isReview || isFollowUp(item));
-  const onward: [label: string, path: string] = inFollowUps
+  const nextToRate = from === "rate" ? toRate(progress).find((other) => other.section === item.section && ITEMS.indexOf(other) > ITEMS.indexOf(item)) : undefined;
+  const onward: [label: string, path: string] = from === "rate" ? nextToRate ? ["Next question to rate", ratePath(progress, nextToRate)] : ["Back to Questions to rate", rateList(item)[1]]
+    : inFollowUps
     ? nextDue ? ["Next follow-up", doPath(nextDue.followUp)] : nextReview ? ["Next review", reviewPath(nextReview.item)] : ["Back to Follow-ups", "/follow-ups/done"]
-    : toRate ? ["Next answer", `/review/${toRate.id}/session-${toRate.session!.id}`]
+    : unratedAnswer ? ["Next answer", `/review/${unratedAnswer.id}/session-${unratedAnswer.session!.id}`]
     : next ? ["Next question", pathTo(next)]
     : session ? ["See your results", `/session/${session.id}`]
     : ["Back to Practice", "/practice"];
@@ -497,7 +508,7 @@ function Review({ progress, update, attempt, item, from }: ScreenProps & { attem
     <AskBox asked={attempt.asked?.[q.id] ?? []} open={askingAbout === q.id} onAsk={(text) => askAbout(q, text)} onClose={() => setAskingAbout(undefined)} />
   );
   return (
-    <QuestionPage title={titleOf(item, isReview)} eyebrow={eyebrow(item, isReview)} place={attempt.session?.id === progress.session?.id && attempt.session ? placeOf(progress, item) : undefined} up={listOf(from) ?? (inFollowUps ? FOLLOW_UPS : PRACTICE)}>
+    <QuestionPage title={titleOf(item, isReview)} eyebrow={eyebrow(item, isReview)} place={attempt.session?.id === progress.session?.id && attempt.session ? placeOf(progress, item) : undefined} tag={tagOf(item, isReview, progress.attempts.some((a) => a.exerciseId === item.id && a.submittedAt < attempt.submittedAt))} up={listOf(from, item) ?? (inFollowUps ? FOLLOW_UPS : PRACTICE)}>
       <Split item={item} read pad={hadNotes ? feedbackPad(attempt.id) : undefined}>
         <ol className="questions">{item.questions.map((q) => (
           <li key={q.id}>
@@ -782,8 +793,42 @@ function Stats({ progress }: ScreenProps) {
       )}
       <nav aria-label="More">
         <a href="#/past">Past answers <span>{progress.attempts.length}</span></a>
+        <a href="#/rate">Questions to rate <span>{toRate(progress).length}</span></a>
         <a href="#/flags">Flagged problems <span>{progress.flags.length}</span></a>
       </nav>
+    </Page>
+  );
+}
+
+const ratePath = (progress: Progress, item: Item) => {
+  const answered = latest(progress, item);
+  return answered && !isOpen(progress, item) ? `/review/${answered.id}/rate` : `${doPath(item)}/rate`;
+};
+
+/** The questions without a rating, by section. `open` is the section that the learner comes back to. */
+function ToRate({ progress, open }: ScreenProps & { open: string }) {
+  const all = toRate(progress);
+  return (
+    <Page title="Questions to rate" up={STATS}>
+      {all.length === 0 ? <p>You've rated every question.</p> : (
+        <>
+          <p>{all.length} of {ITEMS.length} questions have no rating yet. Answer a question, then rate it Good, Unclear or Drop below its feedback. Follow-ups and “Go deeper” questions have their own rating.</p>
+          {(Object.keys(SECTIONS) as SectionId[]).map((section) => {
+            const items = all.filter((item) => item.section === section);
+            return items.length > 0 && (
+              <details key={section} className="to-rate" open={section === open}>
+                <summary>{SECTIONS[section]} <span>{items.length}</span></summary>
+                <ul className="list">{items.map((item) => (
+                  <li key={draftKey(item)}>
+                    <div><a href={`#${ratePath(progress, item)}`}>{findSnippet(item.snippet)!.title}</a><span>{eyebrow(item)}</span></div>
+                    <span className="state">{isOpen(progress, item) ? "New" : "Answered"}</span>
+                  </li>
+                ))}</ul>
+              </details>
+            );
+          })}
+        </>
+      )}
     </Page>
   );
 }

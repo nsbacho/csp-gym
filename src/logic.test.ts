@@ -1,3 +1,4 @@
+import { setOpinion } from "./opinions";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
@@ -7,7 +8,7 @@ import { FITS, MOST_LINES, wrapped } from "./FlowchartDrawing";
 import { Blocks } from "./Blocks";
 import { type Answer, CAPITAL_NOTE, emptyAnswer, isIncomplete, mark, sameValue, valueIsRight } from "./marking";
 import { examSeconds,
-  answeredSoFar, type Attempt, breakdown, buildSession, draftKey, emptyProgress, isRated, mistakes, MODES, openSession, type Progress, results, reviewIds, reviews, sessionPlaces, sessionResult, submit, unfinished,
+  answeredSoFar, type Attempt, breakdown, buildSession, draftKey, emptyProgress, isRated, mistakes, MODES, newLeft, openSession, type Progress, results, reviewIds, reviews, sessionPlaces, sessionResult, submit, toRate, unfinished,
 } from "./progress";
 
 const perfect = (q: Question): Answer => {
@@ -228,6 +229,29 @@ describe("sessions", () => {
     }
     expect(assessed(findItem("positive-average.follow-up", "main")!.topics).map((i) => i.bigIdea)).toEqual(["Big idea 3: Algorithms and Programming"]);
     expect(assessed(["3.10", "1.4"]).map((i) => i.bigIdea)).toEqual(["Big idea 1: Creative Development", "Big idea 3: Algorithms and Programming"]);
+  });
+  test("a mode says how many new questions it has left, and only repeats once there are none", () => {
+    expect(newLeft(emptyProgress(), "sprint")).toBe(81);
+    expect(newLeft(emptyProgress(), "strength")).toBe(19);
+    expect(newLeft(emptyProgress(), "sprint", "written")).toBe(24);
+    const easier = ITEMS.filter((i) => i.kind === "question" && i.section === "creative" && i.difficulty !== "hard");
+    expect(newLeft(emptyProgress(), "sprint", "creative")).toBe(easier.length);
+    const one = withAttempts(...easier.slice(1).map((item) => attempt(item, 4, true)));
+    expect(newLeft(one, "sprint", "creative")).toBe(1);
+    const none = withAttempts(...easier.map((item) => attempt(item, 4, true)));
+    expect(newLeft(none, "sprint", "creative")).toBe(0);
+    expect(buildSession(none, "sprint", on(4), "s", "creative").items.every((i) => i.review)).toBe(true);
+    expect(newLeft(none, "strength", "creative")).toBe(2);
+  });
+  test("the list of questions to rate leaves out what is rated, and what waits for the end of an endurance session", () => {
+    expect(toRate(emptyProgress())).toEqual(ITEMS);
+    const rated = setOpinion(emptyProgress(), ITEMS[0]!, "good", "", on(4));
+    expect(toRate(rated)).toEqual(ITEMS.slice(1));
+    const session = buildSession(emptyProgress(), "endurance", on(4), "s");
+    const [first] = sessionPlaces(emptyProgress(), session);
+    const waiting = { ...withAttempts({ ...attempt(first!.item, 4, true), session }), session };
+    expect(toRate(waiting)).not.toContain(first!.item);
+    expect(toRate({ ...waiting, session: undefined })).toContain(first!.item);
   });
   describe("written responses", () => {
     const pick = (progress: Progress, mode: "sprint" | "strength" | "endurance", day = 4) => sessionPlaces(progress, buildSession(progress, mode, on(day), "s", "written")).map((p) => p.item);

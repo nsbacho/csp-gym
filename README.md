@@ -93,7 +93,7 @@ curl -sS -H "Authorization: Bearer $READ_KEY" https://YOUR-ADDRESS/api/flags
 
 ## Question ratings
 
-After the feedback, a question can be rated Good, Unclear or Drop, with an optional note. Each "Go deeper" question and follow-up has its own rating.
+After the feedback, a question can be rated Good, Unclear or Drop, with an optional note. "Questions to rate", under Stats, lists the ones without a rating. Each "Go deeper" question and follow-up has its own rating.
 
 | Rating | What happens |
 | --- | --- |
