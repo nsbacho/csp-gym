@@ -105,7 +105,7 @@ textarea[rows="2"] { min-height: calc(2lh + 1.2rem); } textarea[rows="3"] { min-
 .code-box .state { flex: 1 1 14rem; font-size: .875rem; }
 .scratch { display: grid; align-content: start; margin-top: .75rem; }
 .scratch canvas {
-  display: block; width: 100%; aspect-ratio: 4 / 3; color: var(--ink); background: light-dark(#ffffff, #0b0e13); border: 1px solid var(--seam); border-top: 0; box-shadow: var(--sunk);
+  display: block; width: 100%; aspect-ratio: 4 / 3; color: light-dark(#000000, #ffffff); background: light-dark(#dcdddf, #313337); border: 1px solid var(--seam); border-top: 0; box-shadow: var(--sunk);
   cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .scratch .finger-draws { touch-action: none; }
