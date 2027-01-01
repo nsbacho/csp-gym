@@ -490,3 +490,48 @@ label.option:has(:focus-visible) { outline: 3px solid var(--accent); outline-off
 .b-box, .b-condition { display: inline-block; margin: .1rem .1rem .1rem .3rem; padding: 0 .35rem; border: 1px solid var(--edge); background: var(--block); } .b-condition { border-radius: 1rem; padding-inline: .55rem; margin-left: 0; }
 .option .blocks { padding-block: .1rem; min-width: 0; font-size: clamp(.7rem, 3vw, .875rem); }
 @media (max-width: 30rem) { .b-inner { margin-left: .4rem; } .b-outer, .b-statement { padding-inline: .35rem; } .b-condition { padding-inline: .4rem; } }
+
+/* Stats. A darker step means a better result in light mode, and a lighter one in dark mode, so the best always stand out most. */
+:root {
+  --level-1: light-dark(#8fb3f5, #3a5c9c); --level-2: light-dark(#6790d8, #5683d6); --level-3: light-dark(#4468ac, #86b0ff); --level-4: light-dark(#223f74, #cfe0ff);
+  --dark-text: #0b1530; --grid: light-dark(#a9b4c6, #5a6880);
+}
+.tabs { margin-bottom: 1.25rem; }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: 0 1rem; margin-top: 1.25rem; }
+.filters label { color: var(--muted); font-size: .9375rem; } .filters select { color: var(--ink); font-size: 1.0625rem; }
+.analysis-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .6rem; }
+.analysis-head .levels { width: 11rem; } .page .analysis-head .levels button { min-height: 2.75rem; padding-inline: .5rem; }
+.analysis > .state { margin-bottom: 1rem; }
+.measure { display: grid; gap: 1.1rem; }
+.measure li { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .35rem 1rem; }
+.measure small { display: block; color: var(--muted); font-size: .9375rem; }
+.measure .value { font: 600 1.25rem/1.2 var(--head); } .measure .none { color: var(--muted); font-size: .9375rem; }
+.measure div { position: relative; grid-column: 1 / -1; height: .8rem; background: var(--recess); }
+.measure i { display: block; height: 100%; min-width: 2px; background: var(--blue); border-radius: 0 4px 4px 0; }
+.measure b { position: absolute; inset: -.2rem auto; border-left: 1.5px dashed var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; margin-bottom: 1rem; color: var(--muted); font-size: .9375rem; }
+.legend i { display: inline-block; width: .9rem; height: .9rem; margin-right: .4rem; vertical-align: -.1rem; border-radius: 2px; }
+.legend .pace { width: 0; height: 1rem; border-left: 1.5px dashed var(--ink); border-radius: 0; }
+.level-1 { --tile: var(--level-1); --on-tile: light-dark(var(--dark-text), #fff); } .level-2 { --tile: var(--level-2); --on-tile: var(--dark-text); }
+.level-3 { --tile: var(--level-3); --on-tile: light-dark(#fff, var(--dark-text)); } .level-4 { --tile: var(--level-4); --on-tile: light-dark(#fff, var(--dark-text)); }
+.level-0 { --tile: transparent; --on-tile: var(--muted); }
+.legend i:is(.level-0, .level-1, .level-2, .level-3, .level-4) { background: var(--tile); } .legend .level-0 { box-shadow: inset 0 0 0 1px var(--field); }
+.tiles { margin-top: 1rem; } .tiles h3, .mistakes h3, .priorities h3 { margin: 0 0 .4rem; font: 600 1.0625rem/1.35 var(--head); }
+.tiles ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.9rem, 1fr)); gap: 2px; } .tiles .note { margin-top: .5rem; display: grid; gap: .5rem; justify-items: start; }
+.page button.tile:not(.icon-button, .quiet) {
+  display: grid; gap: .1rem; place-content: center; justify-items: center; width: 100%; max-width: none; min-height: 3.6rem; padding: .25rem; clip-path: none; border-radius: 4px;
+  background: var(--tile); color: var(--on-tile); text-shadow: none; font: 400 .875rem/1.2 "Inter Variable", system-ui, sans-serif;
+}
+.page button.tile:not(.icon-button, .quiet)::after { display: none; }
+.page button.tile.level-0 { box-shadow: inset 0 0 0 1px var(--field); }
+.page.page:not(.wide) button.tile strong { font-size: 1.0625rem; text-shadow: none; } .page button.tile[aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 1px; z-index: 1; position: relative; }
+.line-chart { position: relative; touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.line-chart svg { display: block; } .line-chart text { fill: var(--muted); font-size: .875rem; } .line-chart .end { fill: var(--ink); font-weight: 600; font-size: 1rem; }
+.line-chart .grid { stroke: var(--grid); } .line-chart .cross { stroke: var(--field); }
+.line-chart polyline { fill: none; stroke: var(--level-3); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .line-chart circle { fill: var(--level-3); stroke: var(--face); stroke-width: 2; }
+.tooltip { position: absolute; display: grid; width: 12rem; padding: .5rem .7rem; pointer-events: none; background: var(--face); border: 1px solid var(--field); font-size: .875rem; line-height: 1.35; } .tooltip strong { font-size: 1.125rem; } .tooltip span { color: var(--muted); }
+.numbers { overflow-x: auto; } .numbers table { width: 100%; font-variant-numeric: tabular-nums; } .numbers :is(th, td) { padding: .5rem .8rem .5rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); } .numbers thead th { color: var(--muted); font-size: .9375rem; font-weight: 600; } .numbers tbody th { font-weight: 500; }
+.mistakes { display: grid; gap: 1.25rem; } .mistakes li { display: grid; gap: .35rem; padding-left: .9rem; border-left: 3px solid var(--blue); } .mistakes h3 { margin: 0; } .mistakes .row { display: flex; flex-wrap: wrap; gap: 0 1.25rem; justify-content: start; } .mistakes .row button { text-align: left; }
+.analysis, .start, .assess { margin-top: 1.5rem; } .assess, .start { display: grid; gap: .75rem; justify-items: start; } .tabs + .assess { margin-top: 0; }
+.assess > div { width: 100%; } .assess summary { cursor: pointer; padding-block: .6rem; font-weight: 600; } .assess details > * + * { margin-top: .75rem; }
+.priorities { display: grid; gap: 1.25rem; counter-reset: priority; } .priorities li { display: grid; gap: .4rem; justify-items: start; } .priorities h3 { margin: 0; } .priorities h3::before { counter-increment: priority; content: counter(priority) ". "; }

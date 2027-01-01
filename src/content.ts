@@ -138,6 +138,11 @@ export const TYPES = {
 } as const;
 export type ExerciseType = keyof typeof TYPES;
 
+export const TOPICS: Record<string, { name: string; about: string }> = topicList.topics;
+export const BIG_IDEAS: Record<string, string> = topicList.bigIdeas;
+/** How much of the multiple-choice section each big idea is, in percent. From the course description. */
+export const WEIGHTS: Record<string, string> = { 1: "10–13%", 2: "17–22%", 3: "30–35%", 4: "11–15%", 5: "21–26%" };
+
 /** The big ideas and topics that some questions assess, in the order of the course description. */
 export function assessed(numbers: string[]): { bigIdea: string; topics: { number: string; name: string; about: string }[] }[] {
   return Object.entries(topicList.bigIdeas).flatMap(([n, name]) => {

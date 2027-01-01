@@ -1,6 +1,7 @@
 import { type Difficulty, type ExerciseType, findItem, followUpOf, type Item, ITEMS, type PartName, PROGRAMS, type SectionId, SECTIONS, TYPES } from "./content";
 import type { AiReply, Exchange } from "./feedback";
 import { type Answer, mark, type Verdict } from "./marking";
+import type { Assessment } from "./analytics";
 import { isAboutOldWording, isOut, type Opinion, opinionOf } from "./opinions";
 
 /** Who decided a rating. The learner can overrule the AI. */
@@ -50,7 +51,9 @@ export interface Attempt {
   review?: true;
   /** The session it was answered in. */
   session?: Pick<Session, "id" | "mode" | "startedAt">;
-  /** How long the question was on the screen. Only kept in endurance sessions. */
+  /** True when it was opened from "Questions to rate". The learner was checking the question, so it doesn't count in the stats. */
+  checking?: true;
+  /** How long the question was on the screen before it was answered. Until January 2027, only endurance sessions kept it. */
   seconds?: number;
   answers: Record<string, Answer>;
   ratings: Record<string, Rating>;
@@ -80,6 +83,11 @@ export interface Progress {
   removedFlags?: string[];
   /** What the learner thinks of the questions, one per question. */
   opinions?: Opinion[];
+  /** The stats only count answers from `since` on. Without it, they count all. `at` is when the learner chose this. */
+  start?: { since?: string; at: string };
+  assessments?: Assessment[];
+  /** The topic chosen for practice on this device, in place of a section. */
+  topic?: string;
   /** What the server had at the last sync. Missing until this device has synced. `format` is the SYNC_FORMAT it was synced in. */
   sync?: { person: string; rev: number; at: string; confirmed: Record<string, string>; format?: number };
 }
@@ -288,11 +296,14 @@ const isNew = (progress: Progress, missed: Mistake[]) => (item: Item) => isOpen(
 const fits = (mode: Mode) => (item: Item) =>
   (MODES[mode].difficulties as readonly Difficulty[]).includes(item.difficulty) && !(mode === "endurance" && item.questions[0].answer.kind === "explain");
 
+/** With a topic, a sprint takes hard questions too, because most topics have only a few questions. */
+const inFocus = (mode: Mode, topic?: string) => (item: Item) => (topic ? item.topics.includes(topic) && (mode === "sprint" || fits(mode)(item)) : fits(mode)(item));
+
 /** How many questions a mode can still ask for the first time, in one section or in all. Once there are none, it only repeats. */
-export function newLeft(progress: Progress, mode: Mode, section?: SectionId): number {
+export function newLeft(progress: Progress, mode: Mode, section?: SectionId, topic?: string): number {
   if (section === "written") return ITEMS.filter((item) => item.program && isOpen(progress, item)).length;
   return MIXED.filter((item) => !item.program && (section ? item.section === section : mode === "endurance" || !item.passage))
-    .filter(fits(mode)).filter(isNew(progress, mistakes(progress))).length;
+    .filter(inFocus(mode, topic)).filter(isNew(progress, mistakes(progress))).length;
 }
 
 /** The questions that the learner hasn't said anything about yet: each main question, its "Go deeper" question and its follow-up. */
@@ -309,7 +320,8 @@ export function toRate(progress: Progress): Item[] {
  * endurance session ends with one, much as the exam does. No two are about the same code. Code that was missed today waits for its follow-up, so there
  * may be fewer questions than the mode has room for, or none.
  */
-export function buildSession(progress: Progress, mode: Mode, now: Date, id: string, section?: SectionId): Session {
+export function buildSession(progress: Progress, mode: Mode, now: Date, id: string, section?: SectionId, topic?: string): Session {
+  if (topic && mode === "endurance") return { id, mode, startedAt: now.toISOString(), items: [] };
   if (section === "written") return { id, mode, startedAt: now.toISOString(), items: writtenItems(progress, mode, now).map((item) => ({ key: draftKey(item) })) };
   const size = sizeOf(progress, mode);
   const missed = mistakes(progress);
@@ -319,6 +331,7 @@ export function buildSession(progress: Progress, mode: Mode, now: Date, id: stri
   const set = MIXED.filter((item) => item.passage && item.passage === nextPassage && unseen(item));
   if (mode === "sprint" && section === "passages" && set.length > 0) return { id, mode, startedAt: now.toISOString(), items: set.map((item) => ({ key: draftKey(item) })) };
   const last = mode === "endurance" && !section ? set : [];
+  const matches = inFocus(mode, topic);
   const candidates = [
     ...missed.filter((m) => m.dueOn <= now).map((m) => ({ item: m.followUp, review: false })),
     ...reviews(progress, now).ready.map((r) => ({ item: r.item, review: true })),
@@ -329,7 +342,7 @@ export function buildSession(progress: Progress, mode: Mode, now: Date, id: stri
   for (const { item, review } of candidates) {
     if (chosen.size === size - last.length) break;
     if (section && item.section !== section) continue;
-    if (chosen.has(item.snippet) || last.some((l) => l.snippet === item.snippet) || !fits(mode)(item)) continue;
+    if (chosen.has(item.snippet) || last.some((l) => l.snippet === item.snippet) || !matches(item)) continue;
     chosen.set(item.snippet, { key: draftKey(item), ...(review && { review: true as const }) });
   }
   return { id, mode, startedAt: now.toISOString(), items: [...chosen.values(), ...last.map((item) => ({ key: draftKey(item) }))] };
@@ -389,10 +402,13 @@ export function breakdown(places: SessionPlace[]) {
 }
 
 /** How many of the practice questions have been answered. Reworded questions count as not answered yet, because they are asked again. */
-export function answeredSoFar(progress: Progress, section?: SectionId) {
-  const items = MIXED.filter((item) => (section ? item.section === section : !item.program));
+export function answeredSoFar(progress: Progress, section?: SectionId, topic?: string) {
+  const items = MIXED.filter((item) => (topic ? !item.program && !item.passage && item.topics.includes(topic) : section ? item.section === section : !item.program));
   return { done: items.filter((item) => !isOpen(progress, item)).length, total: items.length };
 }
+
+/** Answers that were given while checking the questions, or before the learner's fresh start, don't count. */
+export const counts = (progress: Progress, attempt: Attempt) => !attempt.checking && !(progress.start?.since && attempt.submittedAt < progress.start.since);
 
 /** How many practice questions were fully correct, in all, by section, by type and by mode. The latest answer to each question counts, except reviews. */
 export function results(progress: Progress) {
@@ -400,7 +416,7 @@ export function results(progress: Progress) {
   const reviewed = reviewIds(progress);
   for (const attempt of progress.attempts) {
     const item = itemOf(attempt);
-    if (item?.kind === "question" && !reviewed.has(attempt.id) && isRated(attempt, item)) answers.set(item.id, { section: item.section, type: item.type, mode: attempt.session?.mode, correct: overall(attempt) === "correct" });
+    if (item?.kind === "question" && counts(progress, attempt) && !reviewed.has(attempt.id) && isRated(attempt, item)) answers.set(item.id, { section: item.section, type: item.type, mode: attempt.session?.mode, correct: overall(attempt) === "correct" });
   }
   const count = (list: { correct: boolean }[]) => ({ right: list.filter((a) => a.correct).length, total: list.length });
   const all = [...answers.values()];

@@ -923,3 +923,117 @@ test("Back from a follow-up or a review goes to Follow-ups", async ({ page }) =>
   await answer(page, question, true);
   await expect(back).toHaveAccessibleName("Back to Follow-ups");
 });
+
+/** Progress with one answer to each of the first main questions, a minute apart. Every third one is missed. */
+const practiced = (count: number) => {
+  const attempts = snippets.slice(0, count).map((s: any, i: number) => {
+    const [q] = s.questions;
+    const correct = i % 3 > 0;
+    const submittedAt = new Date(Date.now() - (count - i) * 60_000 * 60).toISOString();
+    const options = q.answer.options?.flatMap((o: any, n: number) => (!!o.correct === correct ? [n] : [])) ?? [];
+    return { id: `a${i}`, exerciseId: `${s.id}.${q.id}`, part: "main", submittedAt, seconds: 40 + i * 3, answers: { [q.id]: q.answer.kind === "choice" ? { kind: "choice", picked: options.slice(0, 1) } : { kind: "output", text: "" } }, ratings: { [q.id]: { verdict: correct ? "correct" : "missed", by: "app", at: submittedAt } } };
+  });
+  return { version: 1, attempts, drafts: {}, flags: [] };
+};
+const startWith = (page: Page, progress: object) => page.addInitScript((text) => { if (!localStorage.getItem("csp-gym/progress")) localStorage.setItem("csp-gym/progress", text); }, JSON.stringify(progress));
+
+test("Analytics shows the results in six ways, as charts and tables, and leads to practice by topic", async ({ page }) => {
+  await startWith(page, practiced(30));
+  await page.goto("/#/stats");
+  await page.getByRole("button", { name: "Analytics" }).click();
+  await expect(page.getByRole("heading", { name: "AI assessment" })).toHaveCount(0);
+  const chart = page.getByRole("slider", { name: "Share of correct answers over time" });
+  await chart.focus();
+  await expect(page.locator(".tooltip")).toContainText("Answers 21–30");
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator(".tooltip")).toContainText("Answers 11–20");
+  for (const view of ["Progress over time", "Topic map", "Big ideas", "First tries and reviews", "Time per question"]) {
+    await page.getByRole("combobox", { name: /^Show/ }).selectOption(view);
+    await expect(page.getByRole("heading", { level: 2, name: view })).toBeVisible();
+    await noSidewaysScroll(page);
+    await page.getByRole("button", { name: "Table" }).click();
+    await expect(page.locator(".numbers table")).toBeVisible();
+    await noSidewaysScroll(page);
+    await page.getByRole("button", { name: "Chart" }).click();
+  }
+  await page.getByRole("combobox", { name: /^Show/ }).selectOption("Common mistakes");
+  await expect(page.locator(".mistakes li").first()).toContainText("Still open");
+  await noSidewaysScroll(page);
+  await page.getByRole("combobox", { name: /^Show/ }).selectOption("Topic map");
+  await page.getByRole("button", { name: /^3\.8 Iteration/ }).click();
+  await page.getByRole("button", { name: "Practice this topic" }).click();
+  await expect(page.getByLabel("Section or topic")).toHaveValue("3.8");
+  await expect(page.getByRole("button", { name: "Start Endurance" })).toBeDisabled();
+  await page.getByRole("button", { name: "Start Sprint" }).click();
+  await expect(page).toHaveURL(/#\/do\//);
+});
+
+test("a fresh start leaves earlier answers out of the stats, and can be undone", async ({ page }) => {
+  await startWith(page, practiced(12));
+  await page.goto("/#/stats/analytics");
+  await page.getByRole("button", { name: "Start fresh from now" }).click();
+  await expect(page.getByText("Results appear here after the first answer.")).toBeVisible();
+  await page.goto(mainPath(snippets[20]));
+  await answer(page, snippets[20].questions[0], true);
+  await page.goto("/#/stats");
+  await expect(page.locator(".score")).toHaveText("1 of 1 correct so far");
+  await page.getByRole("button", { name: "Analytics" }).click();
+  await page.getByRole("button", { name: "Count all my answers again" }).click();
+  await page.getByRole("button", { name: "Overview" }).click();
+  await expect(page.locator(".score")).toHaveText("9 of 13 correct so far");
+});
+
+test("the AI assesses the results once, and its advice is kept with its date", async ({ page }) => {
+  const requests: any[] = [];
+  let works = false;
+  await page.route("https://feedback.test/assess", async (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    requests.push(route.request().postDataJSON());
+    if (!works) return route.fulfill({ status: 502, json: { error: "Google's AI is too busy. Try again in a minute." }, headers: cors });
+    await route.fulfill({ headers: cors, json: { summary: "You read loops well.", strength: "", priorities: [{ topic: "3.8", finding: "You stop one pass early.", action: "Trace a loop that runs `n` times." }] } });
+  });
+  await startWith(page, practiced(30));
+  await turnOnAi(page);
+  await page.goto("/#/stats/analytics");
+  await page.getByRole("button", { name: "Get an assessment" }).click();
+  await expect(page.getByRole("alert")).toContainText("Google's AI is too busy");
+  works = true;
+  await page.getByRole("button", { name: "Get an assessment" }).click();
+  await expect(page.getByText("You stop one pass early.")).toBeVisible();
+  await expect(page.getByText(/, based on 30 answers/)).toBeVisible();
+  await noSidewaysScroll(page);
+  expect(JSON.stringify(requests[1])).not.toContain("text");
+  await page.reload();
+  await page.getByText(/, based on 30 answers/).click();
+  await expect(page.getByText("You stop one pass early.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Get a new assessment" })).toBeDisabled();
+  await expect(page.getByText("You have no new answers since the last assessment.")).toBeVisible();
+  await page.locator(".priorities").getByRole("button", { name: "Practice this topic" }).click();
+  await expect(page.getByLabel("Section or topic")).toHaveValue("3.8");
+});
+
+test("the owner can look at the results of someone who shares them, and that person is told", async ({ page }) => {
+  let person = "owner";
+  await page.route("https://feedback.test/**", async (route) => {
+    const url = new URL(route.request().url());
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    if (url.pathname === "/sync") return route.fulfill({ headers: cors, json: { person, ai: true, showResults: person !== "owner", rev: 1, items: [] } });
+    await route.fulfill({ headers: cors, json: url.searchParams.get("person") === "sam" ? { attempts: practiced(20).attempts } : { people: ["sam"] } });
+  });
+  await turnOnAi(page);
+  await page.goto("/#/stats/analytics");
+  await expect(page.getByText("Results appear here after the first answer.")).toBeVisible();
+  await expect(page.getByText(/can see your results/)).toHaveCount(0);
+  await page.getByLabel("Whose results").selectOption("sam");
+  await expect(page.getByRole("slider")).toBeVisible();
+  await expect(page.getByText(/All of sam's answers count here/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI assessment" })).toHaveCount(0);
+  await page.getByRole("combobox", { name: /^Show/ }).selectOption("Common mistakes");
+  await expect(page.locator(".mistakes li").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Practice/ })).toHaveCount(0);
+  person = "sam";
+  await page.evaluate(() => localStorage.removeItem("csp-gym/progress"));
+  await page.reload();
+  await expect(page.getByText(/can see your results/)).toBeVisible();
+  await expect(page.getByLabel("Whose results")).toHaveCount(0);
+});

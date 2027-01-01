@@ -1,6 +1,6 @@
 // Keeps this device's progress in step with the learner's other devices. Everything still works without a connection.
 import { createContext, type RefObject, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { allowAi, readPasscode, SERVER } from "./feedback";
+import { allow, readPasscode, SERVER } from "./feedback";
 import { applyReply, SYNC_FORMAT, syncedUpTo, type SyncReply, type SyncRequest, unsent } from "./merge";
 import type { Progress } from "./progress";
 
@@ -72,7 +72,7 @@ export function useSync(progress: Progress, current: RefObject<Progress>, update
         const items = unsent(current.current);
         const reply = await exchange({ ...(sync && { person: sync.person }), since: syncedUpTo(current.current), items, format: SYNC_FORMAT });
         if (readPasscode() !== passcode) { again.current = true; continue; }
-        allowAi(reply.ai, reply.writtenAi !== false);
+        allow(reply.ai, reply.writtenAi !== false, reply.showResults === true);
         if (sync && reply.rev < sync.rev) {
           // The server has lost its record, so send everything again.
           update(({ sync: _old, ...p }) => p);
@@ -93,14 +93,14 @@ export function useSync(progress: Progress, current: RefObject<Progress>, update
     setTick((n) => n + 1);
   }, [current, update]);
 
-  const { attempts, flags, removedFlags, opinions, sync } = progress;
-  const waiting = useMemo(() => (on ? unsent(current.current).length : 0), [on, attempts, flags, removedFlags, opinions, sync, current]);
+  const { attempts, flags, removedFlags, opinions, start, assessments, sync } = progress;
+  const waiting = useMemo(() => (on ? unsent(current.current).length : 0), [on, attempts, flags, removedFlags, opinions, start, assessments, sync, current]);
   // Send changes shortly after they are made.
   useEffect(() => {
     if (waiting === 0) return;
     const timer = setTimeout(syncNow, AFTER_CHANGE);
     return () => clearTimeout(timer);
-  }, [waiting, attempts, flags, opinions, syncNow]);
+  }, [waiting, attempts, flags, opinions, start, assessments, syncNow]);
 
   useEffect(() => {
     void syncNow();

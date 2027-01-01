@@ -190,17 +190,17 @@ describe("sync", () => {
 
   test("a second device gets what the first one sent, and only what is new after that", async () => {
     const first = await sync({ items: [attempt("a")] });
-    expect(await first.json()).toEqual({ person: "owner", ai: true, writtenAi: true, rev: 1, items: [attempt("a")] });
+    expect(await first.json()).toEqual({ person: "owner", ai: true, writtenAi: true, showResults: false, rev: 1, items: [attempt("a")] });
     expect(await ids(await sync({ items: [attempt("b")] }))).toEqual(["a", "b"]);
     expect(await ids(await sync({ person: "owner", since: 1 }))).toEqual(["b"]);
-    expect(await (await sync({ person: "owner", since: 2, items: [attempt("a")] })).json()).toEqual({ person: "owner", ai: true, writtenAi: true, rev: 2, items: [] });
+    expect(await (await sync({ person: "owner", since: 2, items: [attempt("a")] })).json()).toEqual({ person: "owner", ai: true, writtenAi: true, showResults: false, rev: 2, items: [] });
     expect(model).not.toHaveBeenCalled();
   });
 
   test("each passcode has its own record, and may be without AI", async () => {
     env.PEOPLE = '[{"id":"sam","passcode":"other","ai":false},{"id":"owner","passcode":"sneaky"}]';
     await sync({ items: [attempt("a")] });
-    expect(await (await sync({}, "other")).json()).toEqual({ person: "sam", ai: false, writtenAi: true, rev: 0, items: [] });
+    expect(await (await sync({}, "other")).json()).toEqual({ person: "sam", ai: false, writtenAi: true, showResults: false, rev: 0, items: [] });
     expect((await sync({ person: "owner", items: [attempt("a")] }, "other")).status).toBe(409);
     expect((await sync({}, "sneaky")).status).toBe(401);
     expect((await send(asked, "other")).status).toBe(403);
@@ -225,6 +225,15 @@ describe("sync", () => {
     }
   });
 
+  test("the start of the stats and assessments are synced, but not to an older app", async () => {
+    const start = { kind: "start", id: "stats", body: { since: "2027-01-02T10:00:00.000Z", at: "2027-01-02T10:00:00.000Z" } };
+    const assessment = { kind: "assessment", id: "s", body: { id: "s", at: "2027-01-03T10:00:00.000Z", reply: assessed, answers: 12, topics: { 3.1: { right: 1, total: 5 } } } };
+    expect((await sync({ format: 3, items: [attempt("a"), start, assessment] })).status).toBe(200);
+    expect(await ids(await sync({ format: 3 }))).toEqual(["a", "stats", "s"]);
+    for (const format of [undefined, 1, 2]) expect(await ids(await sync({ format }))).toEqual(["a"]);
+    for (const item of [{ ...start, id: "other" }, { ...start, body: { at: "?" } }, { ...assessment, body: { ...assessment.body, reply: { summary: "" } } }]) expect((await sync({ items: [item] })).status).toBe(400);
+  });
+
   test("a broken list of people doesn't lock out the owner", async () => {
     env.PEOPLE = "oops";
     expect((await sync({})).status).toBe(200);
@@ -239,6 +248,76 @@ describe("sync", () => {
     expect(await ids(await sync({}))).toEqual([]);
     env.SYNC_LIMIT.limit = async () => ({ success: false });
     expect((await sync({})).status).toBe(429);
+  });
+});
+
+const assessed = { summary: "It goes well.", strength: "Lists.", priorities: [{ topic: "3.1", finding: "You swap the sides.", action: "Trace three assignments." }] };
+describe("assessing all results", () => {
+  const wrong = ITEMS.flatMap((i) => (i.questions[0].answer.kind === "choice" ? [{ item: i.id, part: i.part, option: i.questions[0].answer.options.findIndex((o) => !o.correct) }] : []))[0]!;
+  const writtenItem = ITEMS.find((i) => i.program)!;
+  const request = {
+    topics: [{ number: "3.1", right: 2, total: 5 }, { number: "3.2", right: 5, total: 5 }, { number: "5.3", right: 0, total: 1 }], kinds: [{ kind: "first", right: 7, total: 11 }], steps: [40, 60], seconds: 80,
+    mistakes: [{ missed: 2, solved: false, chosen: [wrong] }], written: [{ item: writtenItem.id, correct: false }],
+  };
+  const assess = (body: unknown, passcode?: string) => send(body, passcode, {}, "assess");
+  const input = () => JSON.parse(model.mock.calls.at(-1)![1]!.body as string);
+
+  test("describes the results, and only lets topics with enough answers be priorities", async () => {
+    const one = assessed.priorities[0]!;
+    model.mockImplementation(async () => gemini(JSON.stringify({ ...assessed, priorities: [one, { ...one, topic: "5.3" }, { ...one, extra: 1 }] })));
+    const response = await assess(request);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(assessed);
+    const text = input().contents[0].parts[0].text as string;
+    for (const piece of ["3.1 Variables and Assignments: 2 of 5 correct", "<topics_without_enough_answers>\n- 5.3 Computing Bias", "<can_be_priorities>\n- 3.1 Variables and Assignments\n</can", "oldest first: 40, 60", "80 seconds", "Missed 2 times, still open", writtenItem.title]) expect(text).toContain(piece);
+    expect(input().generationConfig.responseFormat.text.schema.properties.priorities.items.properties.topic.enum).toEqual(["3.1"]);
+  });
+
+  test("leaves written responses out when the AI is off for them, and refuses anything else than results", async () => {
+    model.mockImplementation(async () => gemini(JSON.stringify(assessed)));
+    env.PEOPLE = '[{"id":"sam","passcode":"other","ai":true,"writtenAi":false},{"id":"kim","passcode":"third","ai":false}]';
+    expect((await assess(request, "other")).status).toBe(200);
+    expect(input().contents[0].parts[0].text).not.toContain("written_responses");
+    model.mockClear();
+    expect((await assess(request, "third")).status).toBe(403);
+    expect((await assess(request, "guess")).status).toBe(401);
+    expect((await assess({ ...request, topics: [] })).status).toBe(400);
+    expect((await assess({ ...request, topics: request.topics.slice(1) })).status).toBe(400);
+    expect(model).not.toHaveBeenCalled();
+  });
+
+  test("reports a reply that doesn't follow the form", async () => {
+    model.mockImplementation(async () => gemini('{"summary":"","strength":"","priorities":[]}'));
+    expect((await assess(request)).status).toBe(502);
+  });
+});
+
+describe("seeing someone else's results", () => {
+  const read = (passcode?: string, query = "", method = "GET") => send(undefined, passcode, { method }, `results${query}`);
+  const body = {
+    id: "a", exerciseId: "x", part: "main", submittedAt: "2027-01-04T10:00:00.000Z", seconds: 30, ratings: { q: { verdict: "missed", by: "self", at: "2027-01-04T10:00:00.000Z" } },
+    answers: { q: { kind: "choice", picked: [1] }, w: { kind: "explain", text: "my secret" } }, thinking: { q: "my secret" }, asked: { q: [{ ask: "my secret", reply: "my secret" }] }, ai: { q: { fix: "my secret" } },
+  };
+  beforeEach(async () => {
+    env.PEOPLE = '[{"id":"sam","passcode":"other","ai":true,"showResults":true},{"id":"kim","passcode":"third","ai":true,"showResults":"true"}]';
+    for (const passcode of ["other", "third"]) await send({ since: 0, items: [{ kind: "attempt", id: "a", body }] }, passcode, {}, "sync");
+  });
+
+  test("the owner sees the results of who shares them, without anything they wrote", async () => {
+    expect(await (await read()).json()).toEqual({ people: ["sam"] });
+    const reply = await (await read(undefined, "?person=sam")).text();
+    expect(reply).not.toContain("secret");
+    const { id, exerciseId, part, submittedAt, seconds, ratings } = body;
+    expect(JSON.parse(reply)).toEqual({ attempts: [{ id, exerciseId, part, submittedAt, seconds, ratings, answers: { q: body.answers.q } }] });
+    expect(await (await send({ since: 0, items: [] }, "other", {}, "sync")).json()).toMatchObject({ showResults: true });
+  });
+
+  test("nobody else can, and nothing is shown about who doesn't share", async () => {
+    expect((await read("other", "?person=kim")).status).toBe(403);
+    expect((await read("other")).status).toBe(403);
+    expect((await read("guess", "?person=sam")).status).toBe(401);
+    for (const person of ["kim", "owner", "nobody"]) expect((await read(undefined, `?person=${person}`)).status).toBe(404);
+    expect((await read(undefined, "?person=sam", "DELETE")).status).toBe(405);
   });
 });
 

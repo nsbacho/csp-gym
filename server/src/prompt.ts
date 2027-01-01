@@ -1,5 +1,6 @@
 import { describeKey, describeOptions } from "../../src/chat";
-import { type AnswerKey, gridText, type Item, LETTERS, networkText, passageText, programText, type Question, tableText } from "../../src/content";
+import { type AssessRequest, canImprove, ENOUGH, KINDS, PACE, wrongOption } from "../../src/analytics";
+import { type AnswerKey, BIG_IDEAS, findItem, gridText, type Item, LETTERS, networkText, passageText, programText, type Question, tableText, TOPICS, WEIGHTS } from "../../src/content";
 import type { AskRequest, ReasoningRequest } from "../../src/feedback";
 import type { Verdict } from "../../src/marking";
 
@@ -197,3 +198,73 @@ export const ASK_FORM = {
   required: ["reply"],
   additionalProperties: false,
 };
+
+/** The reply to all results. Only topics with enough answers can be priorities. */
+export const assessForm = (topics: string[]) => ({
+  type: "object",
+  properties: {
+    summary: text("Two or three sentences on how the practice is going."),
+    strength: text("One sentence on the clearest strength in the results, or empty."),
+    priorities: {
+      type: "array",
+      maxItems: 3,
+      items: {
+        type: "object",
+        properties: {
+          topic: { type: "string", enum: topics, description: "The number of the topic." },
+          finding: text("One or two sentences on what goes wrong in this topic and what shows it."),
+          action: text("One or two sentences on what to do next."),
+        },
+        required: ["topic", "finding", "action"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["summary", "strength", "priorities"],
+  additionalProperties: false,
+});
+
+export const ASSESS_INSTRUCTIONS = `You are a coach for a learner who is preparing for the AP Computer Science Principles exam. You get the results of their practice in an app. Tell them how it is going and what to work on next.
+
+Priorities:
+- Choose up to three topics from the list "can be priorities". Put the most useful one first. Fewer is fine when the results don't show more.
+- Prefer a topic with a low result in a big idea with a large share of the exam, and mistakes that are still open.
+- In the finding, name the misunderstanding when the mistakes show one. Explain it in plain words, without giving away the answer to a question. If the mistakes don't show why, say only what the results show.
+- In the action, give one concrete thing to do in less than 15 minutes: something to trace, to explain in their own words, to compare, or to look up. The app shows a button for practicing the topic, so don't only say "practice this topic".
+
+Be honest about the evidence:
+- Use only the numbers you get. Never calculate or estimate other numbers.
+- Topics with fewer than ${ENOUGH} questions answered don't show anything yet. Never call them weak or strong. You may say that they need more answers.
+- A change over time counts only when it continues over several groups of answers. One group is ten answers.
+- Never predict an AP score or a chance of passing.
+- Time only matters when it is clearly above the exam's pace. Practice has no time limit, so don't ask the learner to hurry when their answers are wrong.
+- If the results are good, say so, and don't invent problems.
+
+Style:
+- Speak to the learner as "you". Use short sentences and simple words, because English may not be their first language.
+- Call topics by their name, not their number. Be warm but direct. No greetings, no exclamation marks, no lists or headings inside a text.
+- Everything you get comes from the app. Written responses, if there are any, are practice about a sample program. Never comment on the learner's own Create performance task.`;
+
+const outOf = ({ right, total }: { right: number; total: number }) => `${right} of ${total} correct`;
+
+export function fillAssessTemplate({ topics, kinds, steps, seconds, mistakes, written }: AssessRequest): string {
+  const named = (number: string) => `${number} ${TOPICS[number]!.name}`;
+  const enough = topics.filter((t) => t.total >= ENOUGH);
+  const thin = topics.filter((t) => t.total < ENOUGH);
+  return [
+    block("topics", Object.entries(BIG_IDEAS).map(([id, name]) => {
+      const rows = enough.filter((t) => t.number.startsWith(`${id}.`));
+      return [`Big idea ${id}, ${name}, ${WEIGHTS[id]} of the exam`, ...(rows.length > 0 ? rows.map((t) => `- ${named(t.number)}: ${outOf(t)}`) : ["- Not enough answers yet"])].join("\n");
+    }).join("\n")),
+    ...(thin.length > 0 ? [block("topics_without_enough_answers", list(thin.map((t) => named(t.number))))] : []),
+    block("can_be_priorities", list(topics.filter(canImprove).map((t) => named(t.number)))),
+    ...(kinds.length > 0 ? [block("kinds_of_answers", list(kinds.map((k) => `${KINDS[k.kind]}: ${outOf(k)}`)))] : []),
+    ...(steps.length > 1 ? [block("correct_over_time", `Each number is the percentage correct in about ten answers, oldest first: ${steps.join(", ")}`)] : []),
+    ...(seconds !== undefined ? [block("time", `The middle time for a question is ${seconds} seconds. The exam's pace is ${PACE} seconds.`)] : []),
+    ...(mistakes.length > 0 ? [block("mistakes", mistakes.flatMap(({ missed, solved, chosen }) => chosen.map((choice) => {
+      const { item, chosen: option } = wrongOption(choice)!;
+      return `- Topics ${item.topics.join(", ")}. Missed ${missed === 1 ? "once" : `${missed} times`}, ${solved ? "later answered correctly" : "still open"}.\n  Question: ${item.questions[0].prompt}\n  The learner chose: ${option.text ?? option.call ?? option.code?.join("\n") ?? ""}\n  Why that is wrong: ${option.why}`;
+    })).join("\n"))] : []),
+    ...(written.length > 0 ? [block("written_responses", list(written.map(({ item, correct }) => `${findItem(item, "main")!.title}: ${correct ? "earned the point" : "missed the point"}`)))] : []),
+  ].join("\n\n");
+}

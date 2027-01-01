@@ -1,13 +1,14 @@
 import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { Analytics } from "./AnalyticsView";
 import { AnswerForm, isOneLine } from "./AnswerForm";
 import { chatText, describeAnswer, flagsText } from "./chat";
 import { HomeTitle } from "./HomeTitle";
 import { Icon, IconButton, type IconName, IconNames, Titled } from "./Icon";
 import { clearHandled, removeFlags } from "./flags";
 import { CodePanel, InBlocks, Prose } from "./Code";
-import { assessed, findItem, findSnippet, followUpOf, type Item, ITEMS, type PartName, type Question, type SectionId, SECTIONS, TYPES } from "./content";
+import { assessed, BIG_IDEAS, findItem, findSnippet, followUpOf, type Item, ITEMS, type PartName, type Question, type SectionId, SECTIONS, TOPICS, TYPES } from "./content";
 import {
-  type AiReply, aiIsOn, aiIsOnFor, askAboutCode, askAboutThinking, askForFeedback, MAX_ANSWER, MAX_EARLIER, readPasscode, savePasscode, SERVER, writtenAiIsOn,
+  type AiReply, aiIsOn, aiIsOnFor, askAboutCode, askAboutThinking, askForFeedback, MAX_ANSWER, MAX_EARLIER, ownerSeesResults, readPasscode, savePasscode, SERVER, writtenAiIsOn,
 } from "./feedback";
 import { type AiState, AskBox, Badge, Feedback, Thinking } from "./FeedbackView";
 import { type Answer, emptyAnswer, isIncomplete, type Verdict } from "./marking";
@@ -84,7 +85,7 @@ export function App() {
   else if (screen === "session") content = <SessionSummary {...props} id={id} />;
   else if (screen === "practice") content = <PracticeStart {...props} />;
   else if (screen === "follow-ups") content = <FollowUps {...props} finished={id === "done"} />;
-  else if (screen === "stats") content = <Stats {...props} />;
+  else if (screen === "stats") content = <Stats {...props} tab={id === "analytics" ? "analytics" : "overview"} />;
   else if (screen === "past") content = <Past {...props} />;
   else if (screen === "rate") content = <ToRate {...props} open={id} />;
   else if (screen === "flags") content = <Flags {...props} />;
@@ -215,13 +216,13 @@ function PracticeStart({ progress, update }: ScreenProps) {
   const now = useNow();
   const unrated = unfinished(progress);
   const open = openSession(progress);
-  const { section } = progress;
-  const { done, total } = answeredSoFar(progress, section);
+  const { section, topic } = progress;
+  const { done, total } = answeredSoFar(progress, section, topic);
   const [replacing, setReplacing] = useState<Mode>();
   const start = (mode: Mode) => {
     // An endurance session keeps its feedback for the end, so the learner gets the chance to see it first.
     if (open?.session.mode === "endurance" && open.places.some((p) => p.attempt) && replacing !== mode) return setReplacing(mode);
-    const session = buildSession(progress, mode, new Date(), crypto.randomUUID(), section);
+    const session = buildSession(progress, mode, new Date(), crypto.randomUUID(), section, topic);
     update((p) => ({ ...p, session }));
     go(pathTo(sessionPlaces(progress, session)[0]!));
   };
@@ -255,20 +256,26 @@ function PracticeStart({ progress, update }: ScreenProps) {
         </section>
       )}
       <section className="card">
-        <h2><label htmlFor="section">Section</label></h2>
-        <select id="section" value={section ?? ""} onChange={(e) => update((p) => ({ ...p, section: (e.target.value || undefined) as SectionId | undefined }))}>
+        <h2><label htmlFor="section">Section or topic</label></h2>
+        <select id="section" value={topic ?? section ?? ""} onChange={(e) => {
+          const { value } = e.target;
+          update(({ section: _section, topic: _topic, ...p }) => ({ ...p, ...(value in TOPICS ? { topic: value } : value && { section: value as SectionId }) }));
+        }}>
           <option value="">All sections, mixed</option>
-          {Object.entries(SECTIONS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          <optgroup label="Sections">{Object.entries(SECTIONS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</optgroup>
+          {Object.entries(BIG_IDEAS).map(([id, name]) => (
+            <optgroup key={id} label={`Topics in ${name}`}>{Object.entries(TOPICS).filter(([number]) => number.startsWith(`${id}.`)).map(([number, t]) => <option key={number} value={number}>{number} {t.name}</option>)}</optgroup>
+          ))}
         </select>
         <p className="state">{done} of {total} questions answered</p>
         <ul className="list">
           {(Object.keys(MODES) as Mode[]).map((mode) => {
-            const size = buildSession(progress, mode, now, "", section).items.length;
+            const size = buildSession(progress, mode, now, "", section, topic).items.length;
             const empty = size === 0;
-            const about = (aboutMode(section, mode) ?? (empty ? "Nothing left for today. What you missed comes back tomorrow." : mode === "endurance" ? `${size} easy to medium questions at exam pace, about ${Math.ceil(size * EXAM_SECONDS / 60)} minutes. Feedback at the end.` : MODES[mode].about)).replace(/[^.]$/, "$&.");
+            const about = ((topic ? aboutTopicMode(mode, empty) : aboutMode(section, mode)) ?? (empty ? "Nothing left for today. What you missed comes back tomorrow." : mode === "endurance" ? `${size} easy to medium questions at exam pace, about ${Math.ceil(size * EXAM_SECONDS / 60)} minutes. Feedback at the end.` : MODES[mode].about)).replace(/[^.]$/, "$&.");
             return (
               <li key={mode}>
-                <div><strong>{MODES[mode].name}</strong><span>{about}{!empty && ` ${left(newLeft(progress, mode, section))}`}</span></div>
+                <div><strong>{MODES[mode].name}</strong><span>{about}{!empty && ` ${left(newLeft(progress, mode, section, topic))}`}</span></div>
                 <button type="button" className="primary" disabled={empty} onClick={() => start(mode)}>Start<span className="unseen"> {MODES[mode].name}</span></button>
                 {open && replacing === mode && (
                   <div className="note" role="status">
@@ -286,6 +293,10 @@ function PracticeStart({ progress, update }: ScreenProps) {
 }
 
 const left = (count: number) => (count === 0 ? "No new questions left here, so this one repeats what you've seen." : `${count} new ${count === 1 ? "question" : "questions"} left.`);
+
+const aboutTopicMode = (mode: Mode, empty: boolean) => (mode === "endurance" ? "Not for one topic, because there aren't enough questions about it."
+  : mode === "sprint" ? empty ? undefined : "Up to five questions about this topic, hard ones too"
+  : empty ? "No hard questions about this topic for now." : undefined);
 
 /** What a mode offers in the sections that work differently. */
 const aboutMode = (section: SectionId | undefined, mode: Mode): string | undefined => ({
@@ -377,7 +388,7 @@ function Practice({ progress, update, item, asReview, rating }: ScreenProps & { 
   const elsewhere = !sent && newest && newest.id !== known ? newest : undefined;
   const send = () => {
     setSent(true);
-    const attempt = { ...submit(item, answers, new Date(), crypto.randomUUID(), thoughts, review, session), ...(timed && { seconds: Math.round(seconds.current) }) };
+    const attempt = { ...submit(item, answers, new Date(), crypto.randomUUID(), thoughts, review, session), seconds: Math.round(seconds.current), ...(rating && { checking: true as const }) };
     update((p) => {
       const { [key]: _sent, ...drafts } = p.drafts;
       const { [key]: _alsoSent, ...otherThoughts } = p.thoughts ?? {};
@@ -641,6 +652,7 @@ function ServerSettings() {
       <ul className="facts">
         <li><strong>Sync</strong> saves your answers, ratings and flags on this app's private server. Unfinished answers and scratch pad notes stay on this device.</li>
         <li><strong>AI feedback</strong> checks sentence answers, responds to your thinking on other questions, and answers what you ask about a question. What you write is sent to Google's Gemini, together with your answer, so don't put personal details in it.</li>
+        {ownerSeesResults() && <li><strong>Your results</strong> can be seen by the person who runs this app: which questions you answered, the options you chose, how they went and how long they took. They can't see anything you write.</li>}
       </ul>
       <form className="settings" onSubmit={(e) => { e.preventDefault(); keep(passcode.trim()); }}>
         <label>Passcode<input type="password" autoComplete="off" value={passcode} onChange={(e) => setPasscode(e.target.value)} /></label>
@@ -770,7 +782,7 @@ const Bars = ({ rows }: { rows: readonly { name: string; right: number; total: n
   ))}</ul>
 );
 
-function Stats({ progress }: ScreenProps) {
+function Stats({ progress, update, tab }: ScreenProps & { tab: "overview" | "analytics" }) {
   const { right, total, sections, types, modes } = results(progress);
   const groups = [
     ["By mode", modes.map((m) => ({ ...m, name: MODES[m.mode].name }))],
@@ -779,7 +791,11 @@ function Stats({ progress }: ScreenProps) {
   ] as const;
   return (
     <Page title="Stats">
-      {total === 0 ? <p>Your results appear here after your first answer.</p> : (
+      <div className="levels tabs" role="group" aria-label="Kind of stats">
+        <button type="button" aria-pressed={tab === "overview"} onClick={() => swapTo("/stats")}>Overview</button>
+        <button type="button" aria-pressed={tab === "analytics"} onClick={() => swapTo("/stats/analytics")}>Analytics</button>
+      </div>
+      {tab === "analytics" ? <Analytics progress={progress} update={update} /> : total === 0 ? <p>Your results appear here after your first {progress.start?.since ? "new " : ""}answer.</p> : (
         <>
           <p className="score"><strong>{right} of {total}</strong> correct so far</p>
           {groups.map(([heading, rows]) => rows.length > 0 && (
@@ -788,7 +804,7 @@ function Stats({ progress }: ScreenProps) {
               <Bars rows={rows} />
             </section>
           ))}
-          <p className="state">Each practice question counts once. Follow-ups, reviews and “Go deeper” questions aren't counted.</p>
+          <p className="state">Each practice question counts once. Follow-ups, reviews and “Go deeper” questions aren't counted.{progress.start?.since && ` Only answers since ${day.format(new Date(progress.start.since))} count. You can change that under Analytics.`}</p>
         </>
       )}
       <nav aria-label="More">
@@ -812,7 +828,7 @@ function ToRate({ progress, open }: ScreenProps & { open: string }) {
     <Page title="Questions to rate" up={STATS}>
       {all.length === 0 ? <p>You've rated every question.</p> : (
         <>
-          <p>{all.length} of {ITEMS.length} questions have no rating yet. Answer a question, then rate it Good, Unclear or Drop below its feedback. Follow-ups and “Go deeper” questions have their own rating.</p>
+          <p>{all.length} of {ITEMS.length} questions have no rating yet. Answer a question, then rate it Good, Unclear or Drop below its feedback. Follow-ups and “Go deeper” questions have their own rating. Answers you give from here don't count in your stats.</p>
           {(Object.keys(SECTIONS) as SectionId[]).map((section) => {
             const items = all.filter((item) => item.section === section);
             return items.length > 0 && (

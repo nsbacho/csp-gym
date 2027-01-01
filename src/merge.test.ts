@@ -95,3 +95,17 @@ test("a handled flag disappears everywhere, even on a device with an older app, 
   for (const p of [updated, older]) expect(p.flags.map((f) => f.id)).toEqual(["other", "later"]);
   expect(clearHandled(updated, list)).toBe(updated);
 });
+
+test("a fresh start reaches the other device, and the latest choice wins", () => {
+  const record = newRecord();
+  const one: Progress = { ...device(attempt(0, 1)), start: { since: at(2), at: at(2) } };
+  const send = (p: Progress) => {
+    const items = unsent(p);
+    return applyReply(p, items, { person: "owner", ai: true, ...record.sync({ since: 0, items, format: 3 }) }, new Date());
+  };
+  send(one);
+  const two = send(device());
+  expect(two.start).toEqual(one.start);
+  const taken = send({ ...two, start: { at: at(5) } });
+  expect(send(one).start).toEqual(taken.start);
+});

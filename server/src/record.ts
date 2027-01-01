@@ -1,7 +1,7 @@
 // One learner's progress record. Cloudflare keeps each record in a small database of its own, so records never mix.
-import { type Item, mergeItems, SYNC_FORMAT, type SyncReply, type SyncRequest } from "../../src/merge";
+import { type Item, KIND_SINCE, mergeItems, SYNC_FORMAT, type SyncReply, type SyncRequest } from "../../src/merge";
 import type { Opinion } from "../../src/opinions";
-import type { Flag } from "../../src/progress";
+import type { Attempt, Flag } from "../../src/progress";
 
 /** The part of Cloudflare's storage that a record uses. */
 export interface Storage {
@@ -34,10 +34,10 @@ export class ProgressRecord {
         changed = true;
       }
       const newer = sql.exec("SELECT kind, id, body FROM items WHERE rev > ? ORDER BY rev", since).toArray();
-      const known = newer.filter(({ kind }) => format >= SYNC_FORMAT || kind !== "opinion");
+      const known = newer.filter(({ kind }) => format >= KIND_SINCE[kind as Item["kind"]]);
       return {
         rev: changed ? next : before, items: known.map(({ kind, id, body }) => ({ kind, id, body: JSON.parse(body as string) }) as Item),
-        ...(format >= SYNC_FORMAT && { format: SYNC_FORMAT }),
+        ...(format > 1 && { format: Math.min(format, SYNC_FORMAT) }),
       };
     });
   }
@@ -54,7 +54,17 @@ export class ProgressRecord {
     return bodies.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   }
 
+  /** What the owner may see of a person who shares their results: how each question went, and nothing that the person wrote. Changes nothing. */
+  results(): Attempt[] {
+    const attempts = this.storage.sql.exec("SELECT body FROM items WHERE kind = 'attempt'").toArray().map(({ body }) => JSON.parse(body as string) as Attempt);
+    return attempts.sort((a, b) => Date.parse(a.submittedAt) - Date.parse(b.submittedAt)).map(({ id, exerciseId, part, submittedAt, review, checking, session, seconds, answers, ratings }) => ({
+      id, exerciseId, part, submittedAt, ...(review && { review }), ...(checking && { checking }), ...(session && { session }), ...(seconds !== undefined && { seconds }), ratings,
+      answers: Object.fromEntries(Object.entries(answers).filter(([, answer]) => answer.kind === "choice")),
+    }));
+  }
+
   async fetch(request: Request): Promise<Response> {
+    if (new URL(request.url).pathname === "/results") return Response.json({ attempts: this.results() });
     if (request.method === "GET") return Response.json({ flags: this.flags(), opinions: this.opinions() });
     return Response.json(this.sync(await request.json() as SyncRequest));
   }

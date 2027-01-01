@@ -1,4 +1,5 @@
 // Combines the progress of several devices. The app and the server both use this file, so they always agree on the result.
+import type { Assessment } from "./analytics";
 import type { Opinion } from "./opinions";
 import type { Attempt, Flag, Progress, Rating } from "./progress";
 
@@ -9,18 +10,23 @@ export type Item =
   | { kind: "attempt"; id: string; body: Attempt }
   /** A removed flag is kept as a mark, so that a device that still has the flag removes it too. */
   | { kind: "flag"; id: string; body: Flag | { removed: true } }
-  | { kind: "opinion"; id: string; body: Opinion };
+  | { kind: "opinion"; id: string; body: Opinion }
+  /** From when on the stats count. There is one, with the id "stats". */
+  | { kind: "start"; id: string; body: NonNullable<Progress["start"]> }
+  | { kind: "assessment"; id: string; body: Assessment };
 
 /**
- * 2 added opinions. Apps that don't send a format take every kind they don't know for a flag, so the server leaves
- * opinions out for them. An app that has only synced in an older format asks for everything again.
+ * 2 added opinions, and 3 the start of the stats and AI assessments. Older apps would lose or confuse the kinds they
+ * don't know, so the server leaves those out for them. An app that has only synced in an older format asks for everything again.
  */
-export const SYNC_FORMAT = 2;
+export const SYNC_FORMAT = 3;
+/** The format that first had each kind. */
+export const KIND_SINCE: Record<Item["kind"], number> = { attempt: 1, flag: 1, opinion: 2, start: 3, assessment: 3 };
 
 /** What the app sends: everything the server hasn't confirmed, and the last revision it received. */
 export interface SyncRequest { person?: string; since: number; items: Item[]; format?: number }
 /** `ai` says whether this person may use AI feedback, and `writtenAi` whether also on written responses. `items` holds everything newer than `since`. */
-export interface SyncReply { person: string; ai: boolean; writtenAi?: boolean; rev: number; items: Item[]; format?: number }
+export interface SyncReply { person: string; ai: boolean; writtenAi?: boolean; /** True when the owner can see this person's results. */ showResults?: boolean; rev: number; items: Item[]; format?: number }
 
 /** The learner's own rating wins over the AI's. Otherwise the newer one wins. */
 function betterRating(a: Rating, b: Rating | undefined): Rating {
@@ -48,7 +54,7 @@ function mergeAttempts(a: Attempt, b: Attempt): Attempt {
 export function mergeItems(a: Item, b: Item): Item {
   if (a.kind === "attempt" && b.kind === "attempt") return { ...a, body: mergeAttempts(a.body, b.body) };
   if (a.kind === "flag" && b.kind === "flag") return "removed" in b.body && !("removed" in a.body) ? b : a;
-  if (a.kind === "opinion" && b.kind === "opinion") return b.body.at > a.body.at ? b : a;
+  if ((a.kind === "opinion" && b.kind === "opinion") || (a.kind === "start" && b.kind === "start")) return b.body.at > a.body.at ? b : a;
   return a;
 }
 
@@ -60,6 +66,8 @@ export function toItems(progress: Progress): Item[] {
     ...progress.flags.map((body): Item => ({ kind: "flag", id: body.id, body })),
     ...(progress.removedFlags ?? []).map((id): Item => ({ kind: "flag", id, body: { removed: true } })),
     ...(progress.opinions ?? []).map((body): Item => ({ kind: "opinion", id: opinionId(body), body })),
+    ...(progress.start ? [{ kind: "start", id: "stats", body: progress.start } satisfies Item] : []),
+    ...(progress.assessments ?? []).map((body): Item => ({ kind: "assessment", id: body.id, body })),
   ];
 }
 
@@ -68,9 +76,13 @@ function fromItems(progress: Progress, items: Item[]): Progress {
   const flags: Flag[] = [];
   const removedFlags: string[] = [];
   const opinions: Opinion[] = [];
+  const assessments: Assessment[] = [];
+  let start: Progress["start"];
   for (const item of items) {
     if (item.kind === "attempt") attempts.push(item.body);
     else if (item.kind === "opinion") opinions.push(item.body);
+    else if (item.kind === "start") start = item.body;
+    else if (item.kind === "assessment") assessments.push(item.body);
     else if (item.kind === "flag") {
       if ("removed" in item.body) removedFlags.push(item.id);
       else flags.push(item.body);
@@ -80,7 +92,8 @@ function fromItems(progress: Progress, items: Item[]): Progress {
   const order = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   attempts.sort((a, b) => order(a.submittedAt, b.submittedAt));
   flags.sort((a, b) => order(a.at, b.at));
-  return { ...progress, attempts, flags, removedFlags, opinions };
+  assessments.sort((a, b) => order(a.at, b.at));
+  return { ...progress, attempts, flags, removedFlags, opinions, ...(start && { start }), ...(assessments.length > 0 && { assessments }) };
 }
 
 /** A short fingerprint (cyrb53) of what the server is known to have. It shows which items still have to be sent. */

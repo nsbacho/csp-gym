@@ -59,6 +59,7 @@ From then on, every push to `main` updates the app. If pushes stop reaching the 
 | `tools/check.mjs` | Checks snippets and proves their answers |
 | `src/marking.ts` | How answers are marked |
 | `src/progress.ts` | Modes, sessions, follow-ups, reviews and stats. `MODES` sets the size and difficulty of each mode |
+| `src/analytics.ts` | The numbers behind the Analytics tab, and what the AI gets for an assessment. `ENOUGH` is how many questions a topic needs before it gets a percentage |
 | `src/opinions.ts` | Ratings of the questions themselves, and which questions stay away because of them |
 | `src/merge.ts` | How progress from several devices is combined |
 | `src/App.tsx` | The screens |
@@ -76,6 +77,7 @@ The app syncs when it opens, when you come back to it, and shortly after each ch
 - `server/src/record.ts` keeps one record per person, in a Cloudflare Durable Object. **Renaming or removing its class in `wrangler.jsonc` deletes the synced progress.**
 - `PASSCODE` belongs to the owner. To add people, set the secret `PEOPLE` in the Cloudflare dashboard to a list such as `[{"id":"sam","passcode":"…","ai":false}]`. The `id` names the record, so a passcode can change but an `id` can't. `ai` says whether the person may use AI feedback. Cloudflare doesn't show a saved secret, so keep a copy of the list somewhere safe.
 - `"writtenAi": false` turns off the AI for written responses only. Everything else stays on. Set it for a student from the day they officially start the Create task until all three parts are submitted as final, for example `{"id":"sam","passcode":"…","ai":true,"writtenAi":false}`. The model answers and the criteria still show.
+- `"showResults": true` lets the owner see this person's results under Stats, Analytics, "Whose results". It shows which questions they answered, the options they chose, how each answer went and how long it took, but nothing they wrote. The app tells the person. Without it, results stay private.
 
 ## Flagged problems
 
@@ -93,7 +95,7 @@ curl -sS -H "Authorization: Bearer $READ_KEY" https://YOUR-ADDRESS/api/flags
 
 ## Question ratings
 
-After the feedback, a question can be rated Good, Unclear or Drop, with an optional note. "Questions to rate", under Stats, lists the ones without a rating. Each "Go deeper" question and follow-up has its own rating.
+After the feedback, a question can be rated Good, Unclear or Drop, with an optional note. "Questions to rate", under Stats, lists the ones without a rating. Each "Go deeper" question and follow-up has its own rating. Answers given from that list don't count in the stats.
 
 | Rating | What happens |
 | --- | --- |

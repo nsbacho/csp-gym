@@ -1,4 +1,5 @@
 // The app's server. It hands out the app itself, syncs progress between devices, and asks an AI about the learner's answers. It keeps the AI key out of the app.
+import { type AssessRequest, canImprove, isAssessReply, isAssessRequest } from "../../src/analytics";
 import { findItem, type Item, type Question } from "../../src/content";
 import { type Exchange, type FeedbackRequest, isAiReply, MAX_ANSWER, MAX_EARLIER } from "../../src/feedback";
 import { isHandled, shortId } from "../../src/flags";
@@ -7,9 +8,9 @@ import { type Item as SyncItem, opinionId, type SyncReply, type SyncRequest } fr
 import { isAboutOldWording, type Opinion } from "../../src/opinions";
 import type { Flag } from "../../src/progress";
 import { AiProblem, askModel, type Settings } from "./gemini";
-import { findPerson, type PeopleSettings, samePasscode } from "./people";
+import { findPerson, type PeopleSettings, samePasscode, sharing } from "./people";
 import {
-  ASK_FORM, ASK_INSTRUCTIONS, type ExplainQuestion, fillAskTemplate, fillReasoningTemplate, fillTemplate, INSTRUCTIONS, REASONING_INSTRUCTIONS, REPLY_FORM, WRITTEN_INSTRUCTIONS,
+  ASK_FORM, ASK_INSTRUCTIONS, ASSESS_INSTRUCTIONS, assessForm, type ExplainQuestion, fillAskTemplate, fillAssessTemplate, fillReasoningTemplate, fillTemplate, INSTRUCTIONS, REASONING_INSTRUCTIONS, REPLY_FORM, WRITTEN_INSTRUCTIONS,
 } from "./prompt";
 
 export { ProgressRecord } from "./record";
@@ -38,7 +39,8 @@ const isVerdict = (value: unknown): value is Verdict => ["correct", "partly", "m
 const isExchange = (value: unknown): value is Exchange => isText((value as Exchange | null)?.ask) && isText((value as Exchange | null)?.reply, 4000);
 
 /** What to send to the AI, or why the request can't be answered. */
-type Task = { instructions: string; input: string; form: object } | "invalid" | "unknown";
+interface Ready { instructions: string; input: string; form: object }
+type Task = Ready | "invalid" | "unknown";
 
 /** Each address turns the app's request into one filled-in template. */
 const TASKS: Record<string, (item: Item, question: Question, asked: FeedbackRequest & Fields) => Task> = {
@@ -66,6 +68,12 @@ function readReply(form: object, reply: unknown): object | null {
     const text = (reply as { reply?: unknown } | null)?.reply;
     return isText(text, 4000) ? { reply: text } : null;
   }
+  if ("priorities" in (form as ReturnType<typeof assessForm>).properties) {
+    const allowed = (form as ReturnType<typeof assessForm>).properties.priorities.items.properties.topic.enum;
+    if (!isAssessReply(reply)) return null;
+    const priorities = reply.priorities.filter((p, i, all) => allowed.includes(p.topic) && all.findIndex((other) => other.topic === p.topic) === i);
+    return { summary: reply.summary, strength: reply.strength, priorities: priorities.map(({ topic, finding, action }) => ({ topic, finding, action })) };
+  }
   if (!isAiReply(reply)) return null;
   const { verdict, right, fix, counterexample } = reply;
   return { verdict, right, fix, counterexample };
@@ -84,6 +92,11 @@ function isSyncItem(value: unknown): value is SyncItem {
   if (kind === "opinion") {
     return isText(body.exerciseId) && isText(body.part) && id === `${body.exerciseId}/${body.part}`
       && ["good", "unclear", "drop", "none"].includes(body.choice as string) && typeof body.note === "string" && isDate(body.at);
+  }
+  if (kind === "start") return id === "stats" && isDate(body.at) && (body.since === undefined || isDate(body.since));
+  if (kind === "assessment") {
+    return body.id === id && isDate(body.at) && isAssessReply(body.reply) && Number.isInteger(body.answers)
+      && isObject(body.topics) && Object.values(body.topics).every((t) => isObject(t) && Number.isInteger(t.right) && Number.isInteger(t.total));
   }
   return kind === "attempt" && body.id === id && isText(body.exerciseId) && isText(body.part) && isDate(body.submittedAt)
     && isObject(body.answers) && isObject(body.ratings) && Object.values(body.ratings).every((r) => isObject(r) && isVerdict(r.verdict) && isText(r.by) && isDate(r.at));
@@ -105,8 +118,31 @@ async function sync(request: Request, env: Env): Promise<Result> {
   const record = env.RECORDS.get(env.RECORDS.idFromName(person.id) as never);
   const response = await record.fetch("https://record/", { method: "POST", body: JSON.stringify({ since: asked.since, items: asked.items, format: asked.format }) });
   if (!response.ok) return problem(502, "The progress record couldn't be read");
-  const reply: SyncReply = { person: person.id, ai: person.ai, writtenAi: person.writtenAi, ...await response.json() as Pick<SyncReply, "rev" | "items" | "format"> };
+  const reply: SyncReply = { person: person.id, ai: person.ai, writtenAi: person.writtenAi, showResults: person.showResults, ...await response.json() as Pick<SyncReply, "rev" | "items" | "format"> };
   return { status: 200, body: reply };
+}
+
+/** For the owner only: who shares their results, or how the answers of one of them went. Nothing that the person wrote is in it. */
+async function readResults(request: Request, env: Env): Promise<Result> {
+  if (!env.PASSCODE) return problem(503, "The server is missing its passcode.");
+  if (!(await env.SYNC_LIMIT.limit({ key: "everyone" })).success) return problem(429, "Too many requests");
+  const reader = await findPerson(readPasscode(request), env);
+  if (!reader) return problem(401, "Wrong passcode");
+  if (reader.id !== "owner") return problem(403, "Only the owner can see other people's results");
+  const people = sharing(env);
+  const person = new URL(request.url).searchParams.get("person");
+  if (person === null) return { status: 200, body: { people } };
+  if (!people.includes(person)) return problem(404, "This person doesn't share their results");
+  const response = await env.RECORDS.get(env.RECORDS.idFromName(person) as never).fetch("https://record/results", { method: "GET" });
+  if (!response.ok) return problem(502, "The progress record couldn't be read");
+  return { status: 200, body: await response.json() as object };
+}
+
+/** The task of looking at all results. Written responses are left out when the AI may not respond to them. */
+function assess(asked: unknown, writtenAi: boolean): Ready | undefined {
+  if (!isAssessRequest(asked)) return undefined;
+  const request: AssessRequest = { ...asked, written: writtenAi ? asked.written : [] };
+  return { instructions: ASSESS_INSTRUCTIONS, input: fillAssessTemplate(request), form: assessForm(request.topics.filter(canImprove).map((t) => t.number)) };
 }
 
 /** Lists the owner's open flags, or their ratings of the questions, for whoever fixes the questions. The key for it opens nothing else, and a passcode doesn't work here. */
@@ -130,17 +166,23 @@ async function answer(request: Request, env: Env): Promise<Result> {
   const [, pathname] = /^\/api(\/.*)$/.exec(new URL(request.url).pathname) ?? [];
   if (pathname === undefined) return problem(404, "Not found");
   if (pathname === "/flags" || pathname === "/ratings") return request.method === "GET" ? readList(pathname === "/flags" ? "flags" : "ratings", request, env) : problem(405, "Use GET");
+  if (pathname === "/results") return request.method === "GET" ? readResults(request, env) : problem(405, "Use GET");
   const task = TASKS[pathname];
-  if (!task && pathname !== "/sync") return problem(404, "Not found");
+  if (!task && pathname !== "/sync" && pathname !== "/assess") return problem(404, "Not found");
   if (request.method !== "POST") return problem(405, "Use POST");
-  if (!task) return sync(request, env);
+  if (pathname === "/sync") return sync(request, env);
   if (!env.PASSCODE || !env.AI_KEY) return problem(503, "The AI feedback server is missing its key or passcode.");
   // One shared limit also slows down anyone guessing passcodes.
   if (!(await env.LIMIT.limit({ key: "everyone" })).success) return problem(429, "Too many requests");
   const person = await findPerson(readPasscode(request), env);
   if (!person) return problem(401, "Wrong passcode");
   if (!person.ai) return problem(403, "AI feedback is off for this person");
-  const asked = await request.json().catch(() => null) as (FeedbackRequest & Fields) | null;
+  const body = await request.json().catch(() => null) as unknown;
+  if (!task) {
+    const ready = assess(body, person.writtenAi);
+    return ready ? askAi(env, ready) : problem(400, "The request isn't valid");
+  }
+  const asked = body as (FeedbackRequest & Fields) | null;
   if (!asked || ![asked.item, asked.part, asked.question, asked.answer].every((value) => isText(value))) return problem(400, "The request isn't valid");
   const item = findItem(asked.item, asked.part);
   if (item?.program && !person.writtenAi) return problem(403, "AI feedback on written responses is off for this person");
@@ -148,6 +190,10 @@ async function answer(request: Request, env: Env): Promise<Result> {
   const ready = item && question ? task(item, question, asked) : "unknown";
   if (ready === "unknown") return problem(404, "Unknown question");
   if (ready === "invalid") return problem(400, "The request isn't valid");
+  return askAi(env, ready);
+}
+
+async function askAi(env: Env, ready: Ready): Promise<Result> {
   try {
     const body = readReply(ready.form, await askModel(env, ready.instructions, ready.input, ready.form));
     if (!body) throw new Error("The reply doesn't match the form");
