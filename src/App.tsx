@@ -269,7 +269,7 @@ function PracticeStart({ progress, update }: ScreenProps) {
         </select>
         <p className="state">{done} of {total} questions answered</p>
         <ul className="list">
-          {(Object.keys(MODES) as Mode[]).map((mode) => {
+          {(Object.keys(MODES) as Mode[]).filter((mode) => mode !== (topic ? "endurance" : NOT_OFFERED[section!])).map((mode) => {
             const size = buildSession(progress, mode, now, "", section, topic).items.length;
             const empty = size === 0;
             const about = ((topic ? aboutTopicMode(mode, empty) : aboutMode(section, mode)) ?? (empty ? "Nothing left for today. What you missed comes back tomorrow." : mode === "endurance" ? `${size} easy to medium questions at exam pace, about ${Math.ceil(size * EXAM_SECONDS / 60)} minutes. Feedback at the end.` : MODES[mode].about)).replace(/[^.]$/, "$&.");
@@ -294,18 +294,20 @@ function PracticeStart({ progress, update }: ScreenProps) {
 
 const left = (count: number) => (count === 0 ? "No new questions left here, so this one repeats what you've seen." : `${count} new ${count === 1 ? "question" : "questions"} left.`);
 
-const aboutTopicMode = (mode: Mode, empty: boolean) => (mode === "endurance" ? "Not for one topic, because there aren't enough questions about it."
-  : mode === "sprint" ? empty ? undefined : "Up to five questions about this topic, hard ones too"
+/** The mode that a section never has: the questions about a passage come as a set, and written responses need more time. One topic has too few questions for endurance. */
+const NOT_OFFERED: Partial<Record<SectionId, Mode>> = { passages: "strength", written: "sprint" };
+
+const aboutTopicMode = (mode: Mode, empty: boolean) => (mode === "sprint" ? empty ? undefined : "Up to five questions about this topic, hard ones too"
   : empty ? "No hard questions about this topic for now." : undefined);
 
 /** What a mode offers in the sections that work differently. */
 const aboutMode = (section: SectionId | undefined, mode: Mode): string | undefined => ({
-  passages: { sprint: "One passage with its questions, about 9 minutes", strength: "Not for passages, because their questions come as a set.", endurance: undefined },
+  passages: { sprint: "One passage with its questions, about 9 minutes" },
   written: {
-    sprint: "Not for written responses, because they need more time.", strength: "One prompt about a sample program, no hurry",
+    strength: "One prompt about a sample program, no hurry",
     endurance: "All four prompts about one sample program, 60 minutes like on the exam. Feedback at the end.",
   },
-} as Partial<Record<SectionId, Record<Mode, string | undefined>>>)[section!]?.[mode];
+} as Partial<Record<SectionId, Partial<Record<Mode, string>>>>)[section!]?.[mode];
 
 /** The questions of a session and how they went. With `id`, each answer is a link that leads back to the session's results.
  * `hidden` keeps back how they went. `long` lists have the titles, because the kinds of questions repeat. */

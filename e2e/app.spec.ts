@@ -167,7 +167,7 @@ test("an endurance session goes on without feedback, and ends with all of it", a
 test("a sprint on passages has the five questions about one passage", async ({ page }) => {
   await page.goto("/#/practice");
   await page.getByLabel("Section").selectOption("Reading passages");
-  await expect(page.getByRole("button", { name: "Start Strength" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Start Strength" })).toHaveCount(0);
   await page.getByRole("button", { name: "Start Sprint" }).click();
   await expect(page.getByRole("img", { name: /^Flowchart: / })).toHaveCount(2);
   const wide = page.viewportSize()!.width >= 896;
@@ -203,7 +203,7 @@ test("some code is shown in the exam's block form, and fits on the screen", asyn
 test("written responses come one at a time in Strength, and as a set of four with the feedback at the end in Endurance", async ({ page }) => {
   await page.goto("/#/practice");
   await page.getByLabel("Section").selectOption("Written responses");
-  await expect(page.getByRole("button", { name: "Start Sprint" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Start Sprint" })).toHaveCount(0);
   await page.getByRole("button", { name: "Start Strength" }).click();
   await expect(page.getByRole("heading", { name: "Study days" })).toBeVisible();
   await expect(page.getByLabel("The procedure", { exact: true }).first()).toContainText("PROCEDURE goodDays(list, goal)");
@@ -963,7 +963,7 @@ test("Analytics shows the results in six ways, as charts and tables, and leads t
   await page.getByRole("button", { name: /^3\.8 Iteration/ }).click();
   await page.getByRole("button", { name: "Practice this topic" }).click();
   await expect(page.getByLabel("Section or topic")).toHaveValue("3.8");
-  await expect(page.getByRole("button", { name: "Start Endurance" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Start Endurance" })).toHaveCount(0);
   await page.getByRole("button", { name: "Start Sprint" }).click();
   await expect(page).toHaveURL(/#\/do\//);
 });
